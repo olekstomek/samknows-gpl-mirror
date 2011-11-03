@@ -1,0 +1,103 @@
+--- a/pcap-linux.c
++++ b/pcap-linux.c
+@@ -2179,11 +2179,17 @@ pcap_get_ring_frame(pcap_t *handle, int 
+ 	return h.raw;
+ }
+ 
++#ifndef POLLRDHUP
++#define POLLRDHUP 0
++#endif
++
+ static int
+-pcap_read_linux_mmap(pcap_t *handle, int max_packets, pcap_handler callback, 
++pcap_read_linux_mmap(pcap_t *handle, int max_packets, pcap_handler callback,
+ 		u_char *user)
+ {
++	int timeout;
+ 	int pkts = 0;
++	char c;
+ 
+ 	/* wait for frames availability.*/
+ 	if ((handle->md.timeout >= 0) &&
+@@ -2194,16 +2200,72 @@ pcap_read_linux_mmap(pcap_t *handle, int
+ 		pollinfo.fd = handle->fd;
+ 		pollinfo.events = POLLIN;
+ 
++		if (handle->md.timeout == 0)
++			timeout = -1;	/* block forever */
++		else if (handle->md.timeout > 0)
++			timeout = handle->md.timeout;	/* block for that amount of time */
++		else
++			timeout = 0;	/* non-blocking mode - poll to pick up errors */
+ 		do {
+-			/* poll() requires a negative timeout to wait forever */
+-			ret = poll(&pollinfo, 1, (handle->md.timeout > 0)?
+-			 			handle->md.timeout: -1);
+-			if ((ret < 0) && (errno != EINTR)) {
+-				snprintf(handle->errbuf, PCAP_ERRBUF_SIZE, 
+-					 "can't poll on packet socket fd %d: %d-%s",
+-					handle->fd, errno, pcap_strerror(errno));
+-				return -1;
+-			}
++			ret = poll(&pollinfo, 1, timeout);
++			if (ret < 0 && errno != EINTR) {
++				snprintf(handle->errbuf, PCAP_ERRBUF_SIZE,
++					"can't poll on packet socket: %s",
++					pcap_strerror(errno));
++				return PCAP_ERROR;
++			} else if (ret > 0 &&
++			    (pollinfo.revents & (POLLHUP|POLLRDHUP|POLLERR|POLLNVAL))) {
++				/*
++				 * There's some indication other than
++				 * "you can read on this descriptor" on
++				 * the descriptor.
++				 */
++				if (pollinfo.revents & (POLLHUP | POLLRDHUP)) {
++					snprintf(handle->errbuf,
++						PCAP_ERRBUF_SIZE,
++						"Hangup on packet socket");
++					return PCAP_ERROR;
++				}
++				if (pollinfo.revents & POLLERR) {
++					/*
++					 * A recv() will give us the
++					 * actual error code.
++					 *
++					 * XXX - make the socket non-blocking?
++					 */
++					if (recv(handle->fd, &c, sizeof c,
++					    MSG_PEEK) != -1)
++						continue;	/* what, no error? */
++					if (errno == ENETDOWN) {
++						/*
++						 * The device on which we're
++						 * capturing went away.
++						 *
++						 * XXX - we should really return
++						 * PCAP_ERROR_IFACE_NOT_UP,
++						 * but pcap_dispatch() etc.
++						 * aren't defined to return
++						 * that.
++						 */
++						snprintf(handle->errbuf,
++							PCAP_ERRBUF_SIZE,
++							"The interface went down");
++					} else {
++						snprintf(handle->errbuf,
++							PCAP_ERRBUF_SIZE,
++							"Error condition on packet socket: %s",
++							strerror(errno));
++					}
++					return PCAP_ERROR;
++				}
++				if (pollinfo.revents & POLLNVAL) {
++					snprintf(handle->errbuf,
++						PCAP_ERRBUF_SIZE,
++						"Invalid polling request on packet socket");
++					return PCAP_ERROR;
++				}
++  			}
++
+ 			/* check for break loop condition on interrupted syscall*/
+ 			if (handle->break_loop) {
+ 				handle->break_loop = 0;
