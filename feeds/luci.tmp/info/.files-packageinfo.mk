@@ -1,0 +1,8 @@
+$(eval $(call PackageDir,freifunk-p2pblock,freifunk-p2pblock))
+$(eval $(call PackageDir,remote-update,remote-update))
+$(eval $(call PackageDir,zoneinfo,zoneinfo))
+$(eval $(call PackageDir,freifunk-firewall,freifunk-firewall))
+$(eval $(call PackageDir,luci,luci))
+$(eval $(call PackageDir,iwinfo,iwinfo))
+$(eval $(call PackageDir,freifunk-watchdog,freifunk-watchdog))
+$(eval $(call PackageDir,freifunk-policyrouting,freifunk-policyrouting))
