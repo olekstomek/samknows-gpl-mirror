@@ -1,0 +1,19 @@
+Source-Makefile: feeds/packages/utils/rng-tools/Makefile
+Package: rng-tools
+Version: 3-2
+Depends: +USE_UCLIBC:argp-standalone
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: utils
+Category: Utilities
+Title: Daemon for adding entropy to kernel entropy pool
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: rng-tools-3.tar.gz
+Type: ipkg
+Description: Daemon for adding entropy to kernel entropy pool
+http://sourceforge.net/projects/gkernel/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+

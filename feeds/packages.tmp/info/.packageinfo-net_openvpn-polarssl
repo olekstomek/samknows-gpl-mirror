@@ -1,0 +1,19 @@
+Source-Makefile: feeds/packages/net/openvpn-polarssl/Makefile
+Package: openvpn-polarssl
+Submenu: VPN
+Version: v2.2-RC2-345-g03ab4ea-03ab4ead8295e005f72dbffcffdaa74487d9668c-2
+Depends: +kmod-tun +kmod-ipv6 +libpolarssl +liblzo +ip
+Menu-Depends: 
+Provides: 
+Section: net
+Category: Network
+Title: Open source VPN solution using PolarSSL (Git version)
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: openvpn-polarssl-v2.2-RC2-345-g03ab4ea.tar.bz2
+Type: ipkg
+Description: 	 Open source VPN solution using PolarSSL - DEVEL VERSION, Git v2.2-RC2-345-g03ab4ea
+http://openvpn.net
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+
