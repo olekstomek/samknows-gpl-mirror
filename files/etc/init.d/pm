@@ -1,0 +1,20 @@
+#!/bin/sh /etc/rc.common
+
+# Just before crond
+START=49
+STOP=49
+
+start() {
+        echo -e "*/5 * * * * /usr/lib/samknows/setup.sh > /dev/null 2>&1" | crontab -
+        /usr/lib/samknows/setup.sh &
+}
+
+restart() {
+        stop
+        start
+}
+
+stop() {
+        crontab -d -u root
+        rm -rf /tmp/ispmon
+}
