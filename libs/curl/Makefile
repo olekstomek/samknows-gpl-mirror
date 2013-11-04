@@ -72,6 +72,7 @@ CONFIGURE_ARGS += \
 	--with-random="/dev/urandom" \
 	--with-ssl="$(STAGING_DIR)/usr" \
 	--without-ca-bundle \
+	--with-ca-path=/etc/ssl/certs/ \
 	--without-gnutls \
 	--without-krb4 \
 	--without-libidn \
