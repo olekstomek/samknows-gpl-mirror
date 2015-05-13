@@ -928,7 +928,7 @@ endif
 #
 
 ifeq ($(SUBTARGET),mt7621)
-  TARGET_DEVICES += mt7621 wsr-600 wsr-1166 dir-860l-b1 firewrt pbr-m1 re6500 zbt-wg2626
+  TARGET_DEVICES += mt7621 wsr-600 wsr-1166 dir-860l-b1 firewrt pbr-m1 re6500 zbt-wg2626 sk-wb8
 endif
 
 define Device/mt7621
@@ -976,6 +976,11 @@ endef
 
 define Device/zbt-wg2626
   DTS := ZBT-WG2626
+  IMAGE_SIZE := $(ralink_default_fw_size_16M)
+endef
+
+define Device/sk-wb8
+  DTS := SK-WB8
   IMAGE_SIZE := $(ralink_default_fw_size_16M)
 endef
 

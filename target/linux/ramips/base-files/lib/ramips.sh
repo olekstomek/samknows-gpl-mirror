@@ -433,6 +433,9 @@ ramips_board_detect() {
 			name="linkits7688"
 		fi
 		;;
+	*"SamKnows Whitebox 8")
+		name="sk-wb8"
+		;;
 	*)
 		name="generic"
 		;;
