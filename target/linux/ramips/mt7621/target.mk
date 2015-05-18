@@ -4,6 +4,7 @@
 
 SUBTARGET:=mt7621
 BOARDNAME:=MT7621 based boards
+DEVICE_TYPE:=samknows
 ARCH_PACKAGES:=ramips_1004kc
 FEATURES+=usb
 CPU_TYPE:=1004kc
