@@ -24,7 +24,7 @@ define KernelPackage/mt76
   TITLE:=MediaTek MT76x2 wireless driver
   DEPENDS:=+kmod-mac80211 +@DRIVER_11N_SUPPORT @PCI_SUPPORT
   FILES:=$(PKG_BUILD_DIR)/mt76pci.ko
-  AUTOLOAD:=$(call AutoLoad,50,mac80211 mt76pci)
+  #AUTOLOAD:=$(call AutoLoad,50,mac80211 mt76pci)
 endef
 
 NOSTDINC_FLAGS = \
