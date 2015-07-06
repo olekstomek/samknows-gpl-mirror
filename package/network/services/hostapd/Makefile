@@ -351,7 +351,7 @@ endef
 
 define Build/Compile/supplicant
 	$(call Build/RunMake,wpa_supplicant, \
-		wpa_cli wpa_supplicant \
+		wpa_cli wpa_supplicant libwpa_ctrl.a \
 	)
 endef
 
@@ -429,6 +429,14 @@ ifeq ($(BUILD_VARIANT),supplicant-full)
 	$(CP) $(PKG_BUILD_DIR)/wpa_supplicant/eapol_test $(1)/usr/sbin/
   endef
 endif
+
+define Build/InstallDev
+	$(INSTALL_DIR) $(1)/usr/include
+	$(INSTALL_DATA) $(PKG_BUILD_DIR)/src/common/wpa_ctrl.h $(1)/usr/include/
+
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(INSTALL_DATA) $(PKG_BUILD_DIR)/wpa_supplicant/libwpa_ctrl.a $(1)/usr/lib/
+endef
 
 $(eval $(call BuildPackage,hostapd))
 $(eval $(call BuildPackage,hostapd-mini))
