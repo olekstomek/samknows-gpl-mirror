@@ -110,19 +110,11 @@ detect_mac80211() {
 		cat <<EOF
 config wifi-device  radio$devidx
 	option type     mac80211
-	option channel  ${channel}
-	option hwmode	11${mode_band}
 $dev_id
-$ht_capab
-	# REMOVE THIS LINE TO ENABLE WIFI:
-	option disabled 1
 
 config wifi-iface
 	option device   radio$devidx
-	option network  lan
-	option mode     ap
-	option ssid     OpenWrt
-	option encryption none
+	option mode     sta
 
 EOF
 	devidx=$(($devidx + 1))
