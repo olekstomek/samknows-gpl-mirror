@@ -311,12 +311,17 @@ config FFMPEG_CUSTOM_DEMUXER_ape
 config FFMPEG_CUSTOM_DEMUXER_flac
 	bool "FLAC"
 
+config FFMPEG_CUSTOM_DEMUXER_flv
+	bool "FLV"
+
 config FFMPEG_CUSTOM_DEMUXER_ffm
 	bool "FFM (ffserver live feed)"
 
 config FFMPEG_CUSTOM_DEMUXER_h264
 	bool "H.264"
-	depends on FFMPEG_CUSTOM_PATENTED
+
+config FFMPEG_CUSTOM_DEMUXER_hls
+	bool "HLS"
 
 config FFMPEG_CUSTOM_DEMUXER_matroska
 	bool "Matroska (MKA,MKV)"
@@ -376,7 +381,6 @@ comment "Parsers ---"
 
 config FFMPEG_CUSTOM_PARSER_aac
 	bool "AAC (Advanced Audio Coding)"
-	depends on FFMPEG_CUSTOM_PATENTED
 
 config FFMPEG_CUSTOM_PARSER_ac3
 	bool "AC3"

@@ -79,8 +79,10 @@ FFMPEG_CUSTOM_DEMUXERS:= \
 	ape \
 	avi \
 	flac \
+	flv \
 	ffm \
 	h264 \
+	hls \
 	matroska \
 	mov \
 	mp3 \
@@ -289,7 +291,7 @@ endef
 define Package/libffmpeg-custom
 $(call Package/libffmpeg/Default)
  TITLE+= (custom)
- DEPENDS+= @DEVEL @!ALL +libopus +libspeex
+ DEPENDS+= @DEVEL @!ALL
  VARIANT:=custom
  MENU:=1
 endef
