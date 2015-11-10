@@ -88,6 +88,9 @@ load_led() {
 				echo $port_mask > /sys/class/leds/${sysfs}/port_mask
 			;;
 		esac
+
+		[ $default = 1 ] &&
+			echo 1 >/sys/class/leds/${sysfs}/brightness
 	}
 }
 
