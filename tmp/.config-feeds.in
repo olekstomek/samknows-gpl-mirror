@@ -1,0 +1,14 @@
+	config FEED_packages
+		bool "Enable feed packages"
+		depends on PER_FEED_REPO
+		default y
+		help
+		 Enable the \"packages\" feed at https://github.com/openwrt/packages.git^04d79438d2d4efec74e97b8400cf90320e1ff274.
+
+	config FEED_samknows
+		bool "Enable feed samknows"
+		depends on PER_FEED_REPO
+		default y
+		help
+		 Enable the \"samknows\" feed at bitbucket_script:SamKnows/openwrt_packages.git^44e829694d32bd0b6c17abbe958b55a848c13274.
+

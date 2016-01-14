@@ -1,0 +1,19 @@
+Source-Makefile: package/feeds/samknows/MT7612E_LinuxSTA/Makefile
+Package: kmod-MT7612E_LinuxSTA
+Version: <LINUX_VERSION>+301102-1
+Depends: 
+Conflicts: 
+Menu-Depends: 
+Provides: 
+Section: kernel
+Category: Kernel modules
+Title: Mediatek MT76x2 802.11ac device driver
+Maintainer: 
+Source: MT7612E_LinuxSTA-301102-54d3ff21253dc4e543576fb4b5168caf6d2d2422.tar.xz
+Type: ipkg
+Feed: samknows
+Description: Mediatek MT76x2 802.11ac device driver
+
+@@
+
+

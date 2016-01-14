@@ -1,0 +1,21 @@
+Source-Makefile: package/feeds/samknows/traceroute/Makefile
+Package: traceroute
+Version: 2.0.21-1
+Depends: +libc +SSP_SUPPORT:libssp +USE_GLIBC:librt +USE_GLIBC:libpthread 
+Conflicts: 
+Menu-Depends: 
+Provides: 
+Section: net
+Category: Network
+Title: traceroute
+Maintainer: Cristian Morales Vega <cristian@samknows.com>
+Source: traceroute-2.0.21.tar.gz
+License: GPL-2.0+
+Type: ipkg
+Feed: samknows
+Description:  New implementation of the traceroute utility for modern Linux systems
+http://sourceforge.net/projects/traceroute/
+Cristian Morales Vega <cristian@samknows.com>
+@@
+
+

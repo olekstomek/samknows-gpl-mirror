@@ -1,0 +1,183 @@
+Source-Makefile: feeds/samknows/MT7612E_LinuxSTA/Makefile
+Package: kmod-MT7612E_LinuxSTA
+Version: <LINUX_VERSION>+301102-1
+Depends: 
+Conflicts: 
+Menu-Depends: 
+Provides: 
+Section: kernel
+Category: Kernel modules
+Title: Mediatek MT76x2 802.11ac device driver
+Maintainer: 
+Source: MT7612E_LinuxSTA-301102-54d3ff21253dc4e543576fb4b5168caf6d2d2422.tar.xz
+Type: ipkg
+Description: Mediatek MT76x2 802.11ac device driver
+
+@@
+
+
+Source-Makefile: feeds/samknows/samknows_base-files/Makefile
+Package: samknows_base-files
+Version: 1.0-1
+Depends: +libc +SSP_SUPPORT:libssp +USE_GLIBC:librt +USE_GLIBC:libpthread 
+Conflicts: 
+Menu-Depends: 
+Provides: 
+Section: samknows
+Category: SamKnows
+Title: SamKnows base-files
+Maintainer: 
+Source: 
+Type: ipkg
+Description: SamKnows base-files
+
+@@
+
+
+Source-Makefile: feeds/samknows/samknows_base-files_ac1750/Makefile
+Package: samknows_base-files_ac1750
+Version: 1.0-1
+Depends: +libc +SSP_SUPPORT:libssp +USE_GLIBC:librt +USE_GLIBC:libpthread +samknows_base-files
+Conflicts: 
+Menu-Depends: 
+Provides: 
+Section: samknows
+Category: SamKnows
+Title: SamKnows base-files
+Maintainer: 
+Source: 
+Type: ipkg
+Description: SamKnows base-files
+
+@@
+
+
+Source-Makefile: feeds/samknows/samknows_base-files_ac1750v2/Makefile
+Package: samknows_base-files_ac1750v2
+Version: 1.0-1
+Depends: +libc +SSP_SUPPORT:libssp +USE_GLIBC:librt +USE_GLIBC:libpthread +samknows_base-files
+Conflicts: 
+Menu-Depends: 
+Provides: 
+Section: samknows
+Category: SamKnows
+Title: SamKnows base-files
+Maintainer: 
+Source: 
+Type: ipkg
+Description: SamKnows base-files
+
+@@
+
+
+Source-Makefile: feeds/samknows/samknows_base-files_skwb8/Makefile
+Package: samknows_base-files_skwb8
+Version: 1.0-1
+Depends: +libc +SSP_SUPPORT:libssp +USE_GLIBC:librt +USE_GLIBC:libpthread +samknows_base-files
+Conflicts: 
+Menu-Depends: 
+Provides: 
+Section: samknows
+Category: SamKnows
+Title: SamKnows base-files
+Maintainer: 
+Source: 
+Type: ipkg
+Description: SamKnows base-files
+
+@@
+
+
+Source-Makefile: feeds/samknows/samknows_base-files_turris/Makefile
+Package: samknows_base-files_turris
+Version: 1.0-1
+Depends: +libc +SSP_SUPPORT:libssp +USE_GLIBC:librt +USE_GLIBC:libpthread +samknows_base-files
+Conflicts: 
+Menu-Depends: 
+Provides: 
+Section: samknows
+Category: SamKnows
+Title: SamKnows base-files
+Maintainer: 
+Source: 
+Type: ipkg
+Description: SamKnows base-files
+
+@@
+
+
+Source-Makefile: feeds/samknows/samknows_base-files_wdr3600/Makefile
+Package: samknows_base-files_wdr3600
+Version: 1.0-1
+Depends: +libc +SSP_SUPPORT:libssp +USE_GLIBC:librt +USE_GLIBC:libpthread +samknows_base-files
+Conflicts: 
+Menu-Depends: 
+Provides: 
+Section: samknows
+Category: SamKnows
+Title: SamKnows base-files
+Maintainer: 
+Source: 
+Type: ipkg
+Description: SamKnows base-files
+
+@@
+
+
+Source-Makefile: feeds/samknows/samknows_base-files_wdr4900/Makefile
+Package: samknows_base-files_wdr4900
+Version: 1.0-1
+Depends: +libc +SSP_SUPPORT:libssp +USE_GLIBC:librt +USE_GLIBC:libpthread +samknows_base-files
+Conflicts: 
+Menu-Depends: 
+Provides: 
+Section: samknows
+Category: SamKnows
+Title: SamKnows base-files
+Maintainer: 
+Source: 
+Type: ipkg
+Description: SamKnows base-files
+
+@@
+
+
+Source-Makefile: feeds/samknows/skwps/Makefile
+Package: skwps
+Version: 1.0-1
+Depends: +libc +SSP_SUPPORT:libssp +USE_GLIBC:librt +USE_GLIBC:libpthread +USE_UCLIBCXX:uclibcxx +USE_LIBSTDCXX:libstdcpp wpa-supplicant
+Conflicts: 
+Menu-Depends: 
+Provides: 
+Section: net
+Category: Network
+Title: wps
+Maintainer: Cristian Morales Vega <cristian@samknows.com>
+Source: skwps-1.0-v1.0.tar.gz
+Type: ipkg
+Description: wps
+https://bitbucket.org/SamKnows/wps.git
+Cristian Morales Vega <cristian@samknows.com>
+@@
+
+
+Source-Makefile: feeds/samknows/traceroute/Makefile
+Package: traceroute
+Version: 2.0.21-1
+Depends: +libc +SSP_SUPPORT:libssp +USE_GLIBC:librt +USE_GLIBC:libpthread 
+Conflicts: 
+Menu-Depends: 
+Provides: 
+Section: net
+Category: Network
+Title: traceroute
+Maintainer: Cristian Morales Vega <cristian@samknows.com>
+Source: traceroute-2.0.21.tar.gz
+License: GPL-2.0+
+Type: ipkg
+Description:  New implementation of the traceroute utility for modern Linux systems
+http://sourceforge.net/projects/traceroute/
+Cristian Morales Vega <cristian@samknows.com>
+@@
+
+
