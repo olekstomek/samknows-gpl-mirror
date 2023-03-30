@@ -1,5 +1,5 @@
-/* $Id$ */
-/* 
+/* $Id: siprtp.c 5035 2015-03-27 06:17:27Z nanang $ */
+/*
  * Copyright (C) 2008-2011 Teluu Inc. (http://www.teluu.com)
  * Copyright (C) 2003-2008 Benny Prijono <benny@prijono.org>
  *
@@ -15,2176 +15,867 @@
  *
  * You should have received a copy of the GNU General Public License
  * along with this program; if not, write to the Free Software
- * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA 
+ * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
-
-
-
-
 
 /* Usage */
-static const char *USAGE = 
-" PURPOSE:								    \n"
-"   This program establishes SIP INVITE session and media, and calculate    \n"
-"   the media quality (packet lost, jitter, rtt, etc.). Unlike normal	    \n"
-"   pjmedia applications, this program bypasses all pjmedia stream	    \n"
-"   framework and transmit encoded RTP packets manually using own thread.   \n"
-"\n"
-" USAGE:\n"
-"   siprtp [options]        => to start in server mode\n"
-"   siprtp [options] URL    => to start in client mode\n"
-"\n"
-" Program options:\n"
-"   --count=N,        -c    Set number of calls to create (default:1) \n"
-"   --gap=N           -g    Set call gapping to N msec (default:0)\n"
-"   --duration=SEC,   -d    Set maximum call duration (default:unlimited) \n"
-"   --auto-quit,      -q    Quit when calls have been completed (default:no)\n"
-"   --call-report     -R    Display report on call termination (default:yes)\n"
-"\n"
-" Address and ports options:\n"
-"   --local-port=PORT,-p    Set local SIP port (default: 5060)\n"
-"   --rtp-port=PORT,  -r    Set start of RTP port (default: 4000)\n"
-"   --ip-addr=IP,     -i    Set local IP address to use (otherwise it will\n"
-"                           try to determine local IP address from hostname)\n"
-"\n"
-" Logging Options:\n"
-"   --log-level=N,    -l    Set log verbosity level (default=5)\n"
-"   --app-log-level=N       Set app screen log verbosity (default=3)\n"
-"   --log-file=FILE         Write log to file FILE\n"
-"   --report-file=FILE      Write report to file FILE\n"
-"\n"
-/* Don't support this anymore, because codec is properly examined in
-   pjmedia_session_info_from_sdp() function.
+static const char* USAGE =
+        " PURPOSE:								    \n"
+        "   This program establishes SIP REGISTER and processes incoming calls. \n"
+        "\n"
+        " USAGE:\n"
+        "   siprtpjitter_server [options] 'sip://sip-account:passwd@sip-server[:port]'\n"
+        "\n"
+        " Program options:\n"
+        "   --ims_realm=REALM,   			-R    Set IMS realm (default:'samknows.com') \n"
+        "   --no_register,				-G    Do not register before call (default:disabled) \n"
+        "   --disable_plc,				-C    Disable PLC (default: enabled)\n"
+        "   --ims_alt_ip=IP_ADDR,			-a    Use this ip for IMS \n"
+        "   --digest_username=USER_NAME,		   	-u    Digest username if different from sip-account \n"
+        "\n"
+        " Address and ports options:\n"
+        "   --local_sip_ip_addr=IP_ADDR,			-i    Set local SIP IP address (default: IP address of "
+        "the default interface)\n"
+        "   --local_sip_port=PORT,			-p    Set local SIP port (default: 5060)\n"
+        "   --local_rtp_ip_addr=IP_ADDR,			-m    Set local RTP IP address (default: IP address of "
+        "the default interface)\n"
+        "   --local_rtp_port=PORT,		  	-r    Set local RTP port (default: 0, which effectively lets "
+        "pjsip use the first available port from 4000)\n"
+        "   --sip_ipv6,					-I    Force ipv6 (default: disabled)\n"
+        "\n"
+        " QoS options:\n"
+        "   --sip_dscp_value=DSCP_CODE,			-s    DSCP for SIP messages (BE, CS3, CS5. Default: BE.)\n"
+        "   --voice_media_dscp_value=DSCP_CODE,		-e    DSCP for RTP/SRTP and RTCP/SRTCP packets (BE, CS6, EF. "
+        "Default: CS6)\n"
+        "\n"
+        " Logging Options:\n"
+        "   --log-level=LOG_LEVEL,    			-l    Set log verbosity level (default=0, disabled)\n"
+        "   --debug_file=FILE_NAME,    			-f    Set debug log file (default: debug logging is disabled)\n"
+        "\n";
 
-" Codec Options:\n"
-"   --a-pt=PT               Set audio payload type to PT (default=0)\n"
-"   --a-name=NAME           Set audio codec name to NAME (default=pcmu)\n"
-"   --a-clock=RATE          Set audio codec rate to RATE Hz (default=8000Hz)\n"
-"   --a-bitrate=BPS         Set audio codec bitrate to BPS (default=64000bps)\n"
-"   --a-ptime=MS            Set audio frame time to MS msec (default=20ms)\n"
-*/
-;
-
+int error_code;
+static char error_buf[300];
 
 /* Include all headers. */
-#include <pjsip.h>
-#include <pjmedia.h>
-#include <pjmedia-codec.h>
-#include <pjsip_ua.h>
-#include <pjsip_simple.h>
+#include <pj/config.h>
+#include <pj/string.h>
 #include <pjlib-util.h>
 #include <pjlib.h>
-
+#include <pjmedia-codec.h>
+#include <pjmedia.h>
+#include <pjsip.h>
+#include <pjsip/sip_types.h>
+#include <pjsip_ua.h>
+#include <pjsua-lib/pjsua.h>
 #include <stdlib.h>
 
-/* Uncomment these to disable threads.
- * NOTE:
- *   when threading is disabled, siprtp won't transmit any
- *   RTP packets.
- */
-/*
-#undef PJ_HAS_THREADS
-#define PJ_HAS_THREADS 0
-*/
+#include "error_code.h"
+#include <errno.h>
+#include <fcntl.h>
+#include <netdb.h>
+#include <signal.h>
+#include <stdbool.h>
+#include <sys/resource.h>
+#include <sys/stat.h>
+#include <sys/sysinfo.h>
+#include <syslog.h>
+#include <time.h>
+#include <unistd.h>
 
-
-#if PJ_HAS_HIGH_RES_TIMER==0
-#   error "High resolution timer is needed for this sample"
+#if PJ_HAS_HIGH_RES_TIMER == 0
+#error "High resolution timer is needed for this sample"
 #endif
 
-#define THIS_FILE	"siprtp.c"
-#define MAX_CALLS	1024
-#define RTP_START_PORT	4000
+#define THIS_FILE "siprtpjitter_server.c"
 
+#define DEFAULT_IMS_REALM "samknows.com"
 
-/* Codec descriptor: */
-struct codec
+#define DEFAULT_IMS_PORT 5060
+#define DEFAULT_LOCAL_SIP_PORT 5991
+#define DEFAULT_LOG_LEVEL 0
+
+#define MAX_CALL_DURATION_SECS 120
+#define IMS_MIN_EXPIRES 3600
+
+/* Max randomized value to be added/substracted to/from the registration retry
+ * interval specified in reg_retry_interval and reg_first_retry_interval, in
+ * second. */
+#define REGISTRATION_RETRY_RANDOM_INTERVAL 0
+/* Interval for the first registration retry, in second. */
+#define REGISTRATION_FIRST_RETRY_INTERVAL 30
+/* Interval of auto registration retry upon registration failure, in second. */
+#define REGISTRATION_RETRY_INTERVAL 30
+
+typedef enum dscp_t
 {
-    unsigned	pt;
-    char*	name;
-    unsigned	clock_rate;
-    unsigned	bit_rate;
-    unsigned	ptime;
-    char*	description;
-};
-
-
-/* A bidirectional media stream created when the call is active. */
-struct media_stream
-{
-    /* Static: */
-    unsigned		 call_index;	    /* Call owner.		*/
-    unsigned		 media_index;	    /* Media index in call.	*/
-    pjmedia_transport   *transport;	    /* To send/recv RTP/RTCP	*/
-
-    /* Active? */
-    pj_bool_t		 active;	    /* Non-zero if is in call.	*/
-
-    /* Current stream info: */
-    pjmedia_stream_info	 si;		    /* Current stream info.	*/
-
-    /* More info: */
-    unsigned		 clock_rate;	    /* clock rate		*/
-    unsigned		 samples_per_frame; /* samples per frame	*/
-    unsigned		 bytes_per_frame;   /* frame size.		*/
-
-    /* RTP session: */
-    pjmedia_rtp_session	 out_sess;	    /* outgoing RTP session	*/
-    pjmedia_rtp_session	 in_sess;	    /* incoming RTP session	*/
-
-    /* RTCP stats: */
-    pjmedia_rtcp_session rtcp;		    /* incoming RTCP session.	*/
-
-    /* Thread: */
-    pj_bool_t		 thread_quit_flag;  /* Stop media thread.	*/
-    pj_thread_t		*thread;	    /* Media thread.		*/
-};
-
-
-/* This is a call structure that is created when the application starts
- * and only destroyed when the application quits.
- */
-struct call
-{
-    unsigned		 index;
-    pjsip_inv_session	*inv;
-    unsigned		 media_count;
-    struct media_stream	 media[1];
-    pj_time_val		 start_time;
-    pj_time_val		 response_time;
-    pj_time_val		 connect_time;
-
-    pj_timer_entry	 d_timer;	    /**< Disconnect timer.	*/
-};
-
+    DSCP_BE = 0x00,  /* Best effort */
+    DSCP_CS3 = 0x18, /* Class Selector 3 (Broadcast TV & live events) */
+    DSCP_CS5 = 0x28, /* Class Selector 5 (IP Telephony signaling) */
+    DSCP_CS6 = 0x30, /* Class Selector 6 (Network routing) */
+    DSCP_EF = 0x2E,  /* Expedited Forwarding (IP Telephony bearer) */
+    DEFAULT_SIP_DSCP = DSCP_BE,
+    DEFAULT_VOICE_MEDIA_DSCP = DSCP_CS6,
+} dscp_t;
 
 /* Application's global variables */
-static struct app
+static struct params
 {
-    unsigned		 max_calls;
-    unsigned		 call_gap;
-    pj_bool_t		 call_report;
-    unsigned		 uac_calls;
-    unsigned		 duration;
-    pj_bool_t		 auto_quit;
-    unsigned		 thread_count;
-    int			 sip_port;
-    int			 rtp_start_port;
-    pj_str_t		 local_addr;
-    pj_str_t		 local_uri;
-    pj_str_t		 local_contact;
-    
-    int			 app_log_level;
-    int			 log_level;
-    char		*log_filename;
-    char		*report_filename;
+    pjsua_acc_config cfg;
+    pjsua_acc_id acc_id;
+    pj_str_t ims;
+    unsigned ims_port;
+    pj_str_t local_sip_ip_addr;
+    unsigned local_sip_port;
+    pj_str_t local_sip_account;
+    pj_str_t account_passwd;
+    unsigned log_level;
+    pj_str_t local_rtp_ip_addr;
+    unsigned local_rtp_port;
+    pj_pool_t* pool;
+    pj_bool_t exiting;
+    pj_str_t ims_realm;
+    pj_time_val call_expires[PJSUA_MAX_CALLS];
+    pj_str_t ims_alt_ip;
+    pj_bool_t sip_ipv6;
+    pj_str_t digest_username;
+    pj_bool_t no_register;
+    pj_str_t debug_file;
+    pj_bool_t disable_plc;
+    dscp_t sip_dscp;
+    dscp_t voice_media_dscp;
+} params;
 
-    struct codec	 audio_codec;
-
-    pj_str_t		 uri_to_call;
-
-    pj_caching_pool	 cp;
-    pj_pool_t		*pool;
-
-    pjsip_endpoint	*sip_endpt;
-    pj_bool_t		 thread_quit;
-    pj_thread_t		*sip_thread[1];
-
-    pjmedia_endpt	*med_endpt;
-    struct call		 call[MAX_CALLS];
-} app;
-
-
-
-/*
- * Prototypes:
- */
-
-/* Callback to be called when SDP negotiation is done in the call: */
-static void call_on_media_update( pjsip_inv_session *inv,
-				  pj_status_t status);
-
-/* Callback to be called when invite session's state has changed: */
-static void call_on_state_changed( pjsip_inv_session *inv, 
-				   pjsip_event *e);
-
-/* Callback to be called when dialog has forked: */
-static void call_on_forked(pjsip_inv_session *inv, pjsip_event *e);
-
-/* Callback to be called to handle incoming requests outside dialogs: */
-static pj_bool_t on_rx_request( pjsip_rx_data *rdata );
-
-/* Worker thread prototype */
-static int sip_worker_thread(void *arg);
-
-/* Create SDP for call */
-static pj_status_t create_sdp( pj_pool_t *pool,
-			       struct call *call,
-			       pjmedia_sdp_session **p_sdp);
-
-/* Hangup call */
-static void hangup_call(unsigned index);
-
-/* Destroy the call's media */
-static void destroy_call_media(unsigned call_index);
-
-/* Destroy media. */
-static void destroy_media();
-
-/* This callback is called by media transport on receipt of RTP packet. */
-static void on_rx_rtp(void *user_data, void *pkt, pj_ssize_t size);
-
-/* This callback is called by media transport on receipt of RTCP packet. */
-static void on_rx_rtcp(void *user_data, void *pkt, pj_ssize_t size);
-
-/* Display error */
-static void app_perror(const char *sender, const char *title, 
-		       pj_status_t status);
-
-/* Print call */
-static void print_call(int call_index);
-
-
-/* This is a PJSIP module to be registered by application to handle
- * incoming requests outside any dialogs/transactions. The main purpose
- * here is to handle incoming INVITE request message, where we will
- * create a dialog and INVITE session for it.
- */
-static pjsip_module mod_siprtp =
+static void
+unregister()
 {
-    NULL, NULL,			    /* prev, next.		*/
-    { "mod-siprtpapp", 13 },	    /* Name.			*/
-    -1,				    /* Id			*/
-    PJSIP_MOD_PRIORITY_APPLICATION, /* Priority			*/
-    NULL,			    /* load()			*/
-    NULL,			    /* start()			*/
-    NULL,			    /* stop()			*/
-    NULL,			    /* unload()			*/
-    &on_rx_request,		    /* on_rx_request()		*/
-    NULL,			    /* on_rx_response()		*/
-    NULL,			    /* on_tx_request.		*/
-    NULL,			    /* on_tx_response()		*/
-    NULL,			    /* on_tsx_state()		*/
-};
-
-
-/* Codec constants */
-struct codec audio_codecs[] = 
-{
-    { 0,  "PCMU", 8000, 64000, 20, "G.711 ULaw" },
-    { 3,  "GSM",  8000, 13200, 20, "GSM" },
-    { 4,  "G723", 8000, 6400,  30, "G.723.1" },
-    { 8,  "PCMA", 8000, 64000, 20, "G.711 ALaw" },
-    { 18, "G729", 8000, 8000,  20, "G.729" },
-};
-
-
-/*
- * Init SIP stack
- */
-static pj_status_t init_sip()
-{
-    unsigned i;
-    pj_status_t status;
-
-    /* init PJLIB-UTIL: */
-    status = pjlib_util_init();
-    PJ_ASSERT_RETURN(status == PJ_SUCCESS, status);
-
-    /* Must create a pool factory before we can allocate any memory. */
-    pj_caching_pool_init(&app.cp, &pj_pool_factory_default_policy, 0);
-
-    /* Create application pool for misc. */
-    app.pool = pj_pool_create(&app.cp.factory, "app", 1000, 1000, NULL);
-
-    /* Create the endpoint: */
-    status = pjsip_endpt_create(&app.cp.factory, pj_gethostname()->ptr, 
-				&app.sip_endpt);
-    PJ_ASSERT_RETURN(status == PJ_SUCCESS, status);
-
-
-    /* Add UDP transport. */
-    {
-	pj_sockaddr_in addr;
-	pjsip_host_port addrname;
-	pjsip_transport *tp;
-
-	pj_bzero(&addr, sizeof(addr));
-	addr.sin_family = pj_AF_INET();
-	addr.sin_addr.s_addr = 0;
-	addr.sin_port = pj_htons((pj_uint16_t)app.sip_port);
-
-	if (app.local_addr.slen) {
-
-	    addrname.host = app.local_addr;
-	    addrname.port = app.sip_port;
-
-	    status = pj_sockaddr_in_init(&addr, &app.local_addr, 
-					 (pj_uint16_t)app.sip_port);
-	    if (status != PJ_SUCCESS) {
-		app_perror(THIS_FILE, "Unable to resolve IP interface", status);
-		return status;
-	    }
-	}
-
-	status = pjsip_udp_transport_start( app.sip_endpt, &addr, 
-					    (app.local_addr.slen ? &addrname:NULL),
-					    1, &tp);
-	if (status != PJ_SUCCESS) {
-	    app_perror(THIS_FILE, "Unable to start UDP transport", status);
-	    return status;
-	}
-
-	PJ_LOG(3,(THIS_FILE, "SIP UDP listening on %.*s:%d",
-		  (int)tp->local_name.host.slen, tp->local_name.host.ptr,
-		  tp->local_name.port));
-    }
-
-    /* 
-     * Init transaction layer.
-     * This will create/initialize transaction hash tables etc.
-     */
-    status = pjsip_tsx_layer_init_module(app.sip_endpt);
-    PJ_ASSERT_RETURN(status == PJ_SUCCESS, status);
-
-    /*  Initialize UA layer. */
-    status = pjsip_ua_init_module( app.sip_endpt, NULL );
-    PJ_ASSERT_RETURN(status == PJ_SUCCESS, status);
-
-    /* Initialize 100rel support */
-    status = pjsip_100rel_init_module(app.sip_endpt);
-    PJ_ASSERT_RETURN(status == PJ_SUCCESS, status);
-
-    /*  Init invite session module. */
-    {
-	pjsip_inv_callback inv_cb;
-
-	/* Init the callback for INVITE session: */
-	pj_bzero(&inv_cb, sizeof(inv_cb));
-	inv_cb.on_state_changed = &call_on_state_changed;
-	inv_cb.on_new_session = &call_on_forked;
-	inv_cb.on_media_update = &call_on_media_update;
-
-	/* Initialize invite session module:  */
-	status = pjsip_inv_usage_init(app.sip_endpt, &inv_cb);
-	PJ_ASSERT_RETURN(status == PJ_SUCCESS, 1);
-    }
-
-    /* Register our module to receive incoming requests. */
-    status = pjsip_endpt_register_module( app.sip_endpt, &mod_siprtp);
-    PJ_ASSERT_RETURN(status == PJ_SUCCESS, status);
-
-    /* Init calls */
-    for (i=0; i<app.max_calls; ++i)
-	app.call[i].index = i;
-
-    /* Done */
-    return PJ_SUCCESS;
+    params.exiting = PJ_TRUE;
+    pjsua_acc_set_registration(params.acc_id, PJ_FALSE);
 }
 
-
-/*
- * Destroy SIP
- */
-static void destroy_sip()
+/* Display error and exit application */
+static void
+clean_exit()
 {
-    unsigned i;
-
-    app.thread_quit = 1;
-    for (i=0; i<app.thread_count; ++i) {
-	if (app.sip_thread[i]) {
-	    pj_thread_join(app.sip_thread[i]);
-	    pj_thread_destroy(app.sip_thread[i]);
-	    app.sip_thread[i] = NULL;
-	}
+    fprintf(stdout, "%s", error_buf);
+    params.exiting = PJ_TRUE;
+    if (params.pool) {
+        pj_pool_release(params.pool);
+        params.pool = NULL;
     }
 
-    if (app.sip_endpt) {
-	pjsip_endpt_destroy(app.sip_endpt);
-	app.sip_endpt = NULL;
-    }
-
+    /* Destroy pjsua */
+    pj_log_set_level(0);
+    pjsua_destroy();
+    exit(0);
 }
 
-
-/*
- * Init media stack.
- */
-static pj_status_t init_media()
+/* Callback called by the library upon receiving incoming call */
+static void
+on_incoming_call(pjsua_acc_id acc_id, pjsua_call_id call_id, pjsip_rx_data* rdata)
 {
-    unsigned	i, count;
-    pj_uint16_t	rtp_port;
-    pj_status_t	status;
+    PJ_UNUSED_ARG(acc_id);
+    PJ_UNUSED_ARG(rdata);
 
+    pjsua_call_info ci;
+    pjsua_call_get_info(call_id, &ci);
 
-    /* Initialize media endpoint so that at least error subsystem is properly
-     * initialized.
-     */
-#if PJ_HAS_THREADS
-    status = pjmedia_endpt_create(&app.cp.factory, NULL, 1, &app.med_endpt);
-#else
-    status = pjmedia_endpt_create(&app.cp.factory, 
-				  pjsip_endpt_get_ioqueue(app.sip_endpt),
-				  0, &app.med_endpt);
-#endif
-    PJ_ASSERT_RETURN(status == PJ_SUCCESS, status);
+    PJ_LOG(5,
+           (THIS_FILE,
+            "Incoming call from %.*s to account %d!!",
+            (int)ci.remote_info.slen,
+            ci.remote_info.ptr,
+            acc_id));
 
+    /* Automatically answer incoming calls with 200/OK */
+    pjsua_call_answer2(call_id, NULL, 200, NULL, NULL);
 
-    /* Must register codecs to be supported */
-#if defined(PJMEDIA_HAS_G711_CODEC) && PJMEDIA_HAS_G711_CODEC!=0
-    pjmedia_codec_g711_init(app.med_endpt);
-#endif
-
-    /* RTP port counter */
-    rtp_port = (pj_uint16_t)(app.rtp_start_port & 0xFFFE);
-
-    /* Init media transport for all calls. */
-    for (i=0, count=0; i<app.max_calls; ++i, ++count) {
-
-	unsigned j;
-
-	/* Create transport for each media in the call */
-	for (j=0; j<PJ_ARRAY_SIZE(app.call[0].media); ++j) {
-	    /* Repeat binding media socket to next port when fails to bind
-	     * to current port number.
-	     */
-	    int retry;
-
-	    app.call[i].media[j].call_index = i;
-	    app.call[i].media[j].media_index = j;
-
-	    status = -1;
-	    for (retry=0; retry<100; ++retry,rtp_port+=2)  {
-		struct media_stream *m = &app.call[i].media[j];
-		
-		status = pjmedia_transport_udp_create2(app.med_endpt, 
-						       "siprtp",
-						       &app.local_addr,
-						       rtp_port, 0, 
-						       &m->transport);
-		if (status == PJ_SUCCESS) {
-		    rtp_port += 2;
-		    break;
-		}
-	    }
-	}
-
-	if (status != PJ_SUCCESS)
-	    goto on_error;
-    }
-
-    /* Done */
-    return PJ_SUCCESS;
-
-on_error:
-    destroy_media();
-    return status;
+    pj_time_val delay;
+    delay.sec = MAX_CALL_DURATION_SECS;
+    delay.msec = 0;
+    pj_gettimeofday(&params.call_expires[call_id]);
+    PJ_TIME_VAL_ADD(params.call_expires[call_id], delay);
 }
 
-
-/*
- * Destroy media.
- */
-static void destroy_media()
+/* Callback called by the library when call's state has changed */
+static void
+on_call_state(pjsua_call_id call_id, pjsip_event* e)
 {
-    unsigned i;
-
-    for (i=0; i<app.max_calls; ++i) {
-	unsigned j;
-	for (j=0; j<PJ_ARRAY_SIZE(app.call[0].media); ++j) {
-	    struct media_stream *m = &app.call[i].media[j];
-
-	    if (m->transport) {
-		pjmedia_transport_close(m->transport);
-		m->transport = NULL;
-	    }
-	}
-    }
-
-    if (app.med_endpt) {
-	pjmedia_endpt_destroy(app.med_endpt);
-	app.med_endpt = NULL;
-    }
-}
-
-
-/*
- * Make outgoing call.
- */
-static pj_status_t make_call(const pj_str_t *dst_uri)
-{
-    unsigned i;
-    struct call *call;
-    pjsip_dialog *dlg;
-    pjmedia_sdp_session *sdp;
-    pjsip_tx_data *tdata;
-    pj_status_t status;
-
-
-    /* Find unused call slot */
-    for (i=0; i<app.max_calls; ++i) {
-	if (app.call[i].inv == NULL)
-	    break;
-    }
-
-    if (i == app.max_calls)
-	return PJ_ETOOMANY;
-
-    call = &app.call[i];
-
-    /* Create UAC dialog */
-    status = pjsip_dlg_create_uac( pjsip_ua_instance(), 
-				   &app.local_uri,	/* local URI	    */
-				   &app.local_contact,	/* local Contact    */
-				   dst_uri,		/* remote URI	    */
-				   dst_uri,		/* remote target    */
-				   &dlg);		/* dialog	    */
-    if (status != PJ_SUCCESS) {
-	++app.uac_calls;
-	return status;
-    }
-
-    /* Create SDP */
-    create_sdp( dlg->pool, call, &sdp);
-
-    /* Create the INVITE session. */
-    status = pjsip_inv_create_uac( dlg, sdp, 0, &call->inv);
-    if (status != PJ_SUCCESS) {
-	pjsip_dlg_terminate(dlg);
-	++app.uac_calls;
-	return status;
-    }
-
-
-    /* Attach call data to invite session */
-    call->inv->mod_data[mod_siprtp.id] = call;
-
-    /* Mark start of call */
-    pj_gettimeofday(&call->start_time);
-
-
-    /* Create initial INVITE request.
-     * This INVITE request will contain a perfectly good request and 
-     * an SDP body as well.
-     */
-    status = pjsip_inv_invite(call->inv, &tdata);
-    PJ_ASSERT_RETURN(status == PJ_SUCCESS, status);
-
-
-    /* Send initial INVITE request. 
-     * From now on, the invite session's state will be reported to us
-     * via the invite session callbacks.
-     */
-    status = pjsip_inv_send_msg(call->inv, tdata);
-    PJ_ASSERT_RETURN(status == PJ_SUCCESS, status);
-
-
-    return PJ_SUCCESS;
-}
-
-
-/*
- * Receive incoming call
- */
-static void process_incoming_call(pjsip_rx_data *rdata)
-{
-    unsigned i, options;
-    struct call *call;
-    pjsip_dialog *dlg;
-    pjmedia_sdp_session *sdp;
-    pjsip_tx_data *tdata;
-    pj_status_t status;
-
-    /* Find free call slot */
-    for (i=0; i<app.max_calls; ++i) {
-	if (app.call[i].inv == NULL)
-	    break;
-    }
-
-    if (i == app.max_calls) {
-	const pj_str_t reason = pj_str("Too many calls");
-	pjsip_endpt_respond_stateless( app.sip_endpt, rdata, 
-				       500, &reason,
-				       NULL, NULL);
-	return;
-    }
-
-    call = &app.call[i];
-
-    /* Verify that we can handle the request. */
-    options = 0;
-    status = pjsip_inv_verify_request(rdata, &options, NULL, NULL,
-  				   app.sip_endpt, &tdata);
-    if (status != PJ_SUCCESS) {
-	/*
-	 * No we can't handle the incoming INVITE request.
-	 */
-	if (tdata) {
-	    pjsip_response_addr res_addr;
-	    
-	    pjsip_get_response_addr(tdata->pool, rdata, &res_addr);
-	    pjsip_endpt_send_response(app.sip_endpt, &res_addr, tdata,
-		NULL, NULL);
-	    
-	} else {
-	    
-	    /* Respond with 500 (Internal Server Error) */
-	    pjsip_endpt_respond_stateless(app.sip_endpt, rdata, 500, NULL,
-		NULL, NULL);
-	}
-	
-	return;
-    }
-
-    /* Create UAS dialog */
-    status = pjsip_dlg_create_uas( pjsip_ua_instance(), rdata,
-				   &app.local_contact, &dlg);
-    if (status != PJ_SUCCESS) {
-	const pj_str_t reason = pj_str("Unable to create dialog");
-	pjsip_endpt_respond_stateless( app.sip_endpt, rdata, 
-				       500, &reason,
-				       NULL, NULL);
-	return;
-    }
-
-    /* Create SDP */
-    create_sdp( dlg->pool, call, &sdp);
-
-    /* Create UAS invite session */
-    status = pjsip_inv_create_uas( dlg, rdata, sdp, 0, &call->inv);
-    if (status != PJ_SUCCESS) {
-	pjsip_dlg_create_response(dlg, rdata, 500, NULL, &tdata);
-	pjsip_dlg_send_response(dlg, pjsip_rdata_get_tsx(rdata), tdata);
-	return;
-    }
-    
-
-    /* Attach call data to invite session */
-    call->inv->mod_data[mod_siprtp.id] = call;
-
-    /* Mark start of call */
-    pj_gettimeofday(&call->start_time);
-
-
-
-    /* Create 200 response .*/
-    status = pjsip_inv_initial_answer(call->inv, rdata, 200, 
-				      NULL, NULL, &tdata);
-    if (status != PJ_SUCCESS) {
-	status = pjsip_inv_initial_answer(call->inv, rdata, 
-					  PJSIP_SC_NOT_ACCEPTABLE,
-					  NULL, NULL, &tdata);
-	if (status == PJ_SUCCESS)
-	    pjsip_inv_send_msg(call->inv, tdata); 
-	else
-	    pjsip_inv_terminate(call->inv, 500, PJ_FALSE);
-	return;
-    }
-
-
-    /* Send the 200 response. */  
-    status = pjsip_inv_send_msg(call->inv, tdata); 
-    PJ_ASSERT_ON_FAIL(status == PJ_SUCCESS, return);
-
-
-    /* Done */
-}
-
-
-/* Callback to be called when dialog has forked: */
-static void call_on_forked(pjsip_inv_session *inv, pjsip_event *e)
-{
-    PJ_UNUSED_ARG(inv);
     PJ_UNUSED_ARG(e);
+    pjsua_call_info ci;
+    pjsua_call_get_info(call_id, &ci);
+    PJ_LOG(5, (THIS_FILE, "Call %d state=%.*s", call_id, (int)ci.state_text.slen, ci.state_text.ptr));
 
-    PJ_TODO( HANDLE_FORKING );
+    if (ci.state == PJSIP_INV_STATE_CONFIRMED) {
+        pj_time_val delay;
+        delay.sec = MAX_CALL_DURATION_SECS;
+        delay.msec = 0;
+        pj_gettimeofday(&params.call_expires[call_id]);
+        PJ_TIME_VAL_ADD(params.call_expires[call_id], delay);
+    }
 }
 
-
-/* Callback to be called to handle incoming requests outside dialogs: */
-static pj_bool_t on_rx_request( pjsip_rx_data *rdata )
+/* Callback called by the library when call's media state has changed */
+static void
+on_call_media_state(pjsua_call_id call_id)
 {
-    /* Ignore strandled ACKs (must not send respone */
-    if (rdata->msg_info.msg->line.req.method.id == PJSIP_ACK_METHOD)
-	return PJ_FALSE;
+    pjsua_call_info ci;
+    pjsua_call_get_info(call_id, &ci);
 
-    /* Respond (statelessly) any non-INVITE requests with 500  */
-    if (rdata->msg_info.msg->line.req.method.id != PJSIP_INVITE_METHOD) {
-	pj_str_t reason = pj_str("Unsupported Operation");
-	pjsip_endpt_respond_stateless( app.sip_endpt, rdata, 
-				       500, &reason,
-				       NULL, NULL);
-	return PJ_TRUE;
+    if (ci.media_status == PJSUA_CALL_MEDIA_ACTIVE) {
+        pjsua_conf_connect(ci.conf_slot, 0);
+        pjsua_conf_connect(0, ci.conf_slot);
     }
+}
 
-    /* Handle incoming INVITE */
-    process_incoming_call(rdata);
-
-    /* Done */
+int
+verify_number_format(char* ns)
+{
+    int i = 0, dot_count = 0;
+    int len = strlen(ns);
+    for (i = 0; i < len; ++i) {
+        if ((*(ns + i)) == '.') {
+            dot_count++;
+            if (dot_count == 1)
+                continue;
+            else
+                return PJ_FALSE;
+        } else if ((*(ns + i)) == 'K' || (*(ns + i)) == 'k') {
+            break;
+        } else if ((*(ns + i)) == 'M' || (*(ns + i)) == 'm') {
+            break;
+        } else if (!isdigit(*(ns + i)))
+            return PJ_FALSE;
+    }
     return PJ_TRUE;
 }
 
-
-/* Callback timer to disconnect call (limiting call duration) */
-static void timer_disconnect_call( pj_timer_heap_t *timer_heap,
-				   struct pj_timer_entry *entry)
+static pj_status_t
+parse_sip_url(pj_str_t sip_url)
 {
-    struct call *call = entry->user_data;
+    //	static const char *ERR_MSG = "Expected sip url format: 'sip://sip-account:passwd@sip-server:port'\nor
+    //'sip://sip-account:passwd@[ipv6 address]:port'";
+    pj_status_t status = PJ_EINVAL;
+    pj_ssize_t l;
 
-    PJ_UNUSED_ARG(timer_heap);
+    char* copy = strdup(sip_url.ptr);
 
-    entry->id = 0;
-    hangup_call(call->index);
-}
+    char* sub1 = strchr(copy, '[');
+    char* sub2 = strchr(copy, ']');
 
+    if (sub1 == NULL && sub2 == NULL) {
+        const char* delim = "://@[]";
+        char* pch;
+        pch = strtok(sip_url.ptr, delim);
+        if (pch == NULL)
+            return status;
 
-/* Callback to be called when invite session's state has changed: */
-static void call_on_state_changed( pjsip_inv_session *inv, 
-				   pjsip_event *e)
-{
-    struct call *call = inv->mod_data[mod_siprtp.id];
+        pch = strtok(NULL, delim);
+        if (pch == NULL)
+            return status;
+        params.local_sip_account = pj_str(pch);
 
-    PJ_UNUSED_ARG(e);
+        pch = strtok(NULL, delim);
+        if (pch == NULL)
+            return status;
+        params.account_passwd = pj_str(pch);
 
-    if (!call)
-	return;
+        pch = strtok(NULL, delim);
+        if (pch == NULL)
+            return status;
+        params.ims = pj_str(pch);
 
-    if (inv->state == PJSIP_INV_STATE_DISCONNECTED) {
-	
-	pj_time_val null_time = {0, 0};
+        pch = strtok(NULL, delim);
+        if (pch != NULL && verify_number_format(pch))
+            params.ims_port = atoi(pch);
+        else
+            params.ims_port = DEFAULT_IMS_PORT;
+    } else if (sub1 != NULL && sub2 != NULL) {
+        pj_str_t s;
+        char* close_bracket = (char*)"]:";
+        char* open_bracket = (char*)"@[";
+        char* sip = (char*)"sip://";
+        const pj_str_t port_token = pj_str(close_bracket);
+        const pj_str_t ip_token = pj_str(open_bracket);
+        const pj_str_t sip_token = pj_str(sip);
+        sub2 = strstr(copy, port_token.ptr);
+        if (sub2 == NULL)
+            return status;
+        if (verify_number_format(sub2 + port_token.slen))
+            params.ims_port = atoi(sub2 + port_token.slen);
 
-	if (call->d_timer.id != 0) {
-	    pjsip_endpt_cancel_timer(app.sip_endpt, &call->d_timer);
-	    call->d_timer.id = 0;
-	}
+        sub1 = strstr(copy, ip_token.ptr);
+        if (sub1 == NULL)
+            return status;
+        l = sub2 - (sub1 + ip_token.slen) + 1;
+        s = pj_str(sub1 + ip_token.slen);
+        pj_strncpy_with_null(&s, &s, l);
+        params.ims = pj_str(s.ptr);
 
-	PJ_LOG(3,(THIS_FILE, "Call #%d disconnected. Reason=%d (%.*s)",
-		  call->index,
-		  inv->cause,
-		  (int)inv->cause_text.slen,
-		  inv->cause_text.ptr));
+        sub1 = strchr(copy + sip_token.slen, ':');
+        if (sub1 == NULL)
+            return status;
+        l = sub1 - (copy + sip_token.slen) + 1;
+        s = pj_str(copy + sip_token.slen);
+        pj_strncpy_with_null(&s, &s, l);
+        params.local_sip_account = pj_str(s.ptr);
 
-	if (app.call_report) {
-	    PJ_LOG(3,(THIS_FILE, "Call #%d statistics:", call->index));
-	    print_call(call->index);
-	}
-
-
-	call->inv = NULL;
-	inv->mod_data[mod_siprtp.id] = NULL;
-
-	destroy_call_media(call->index);
-
-	call->start_time = null_time;
-	call->response_time = null_time;
-	call->connect_time = null_time;
-
-	++app.uac_calls;
-
-    } else if (inv->state == PJSIP_INV_STATE_CONFIRMED) {
-
-	pj_time_val t;
-
-	pj_gettimeofday(&call->connect_time);
-	if (call->response_time.sec == 0)
-	    call->response_time = call->connect_time;
-
-	t = call->connect_time;
-	PJ_TIME_VAL_SUB(t, call->start_time);
-
-	PJ_LOG(3,(THIS_FILE, "Call #%d connected in %d ms", call->index,
-		  PJ_TIME_VAL_MSEC(t)));
-
-	if (app.duration != 0) {
-	    call->d_timer.id = 1;
-	    call->d_timer.user_data = call;
-	    call->d_timer.cb = &timer_disconnect_call;
-
-	    t.sec = app.duration;
-	    t.msec = 0;
-
-	    pjsip_endpt_schedule_timer(app.sip_endpt, &call->d_timer, &t);
-	}
-
-    } else if (	inv->state == PJSIP_INV_STATE_EARLY ||
-		inv->state == PJSIP_INV_STATE_CONNECTING) {
-
-	if (call->response_time.sec == 0)
-	    pj_gettimeofday(&call->response_time);
-
+        sub1 = strchr(sip_url.ptr + sip_token.slen, ':');
+        sub2 = strstr(sip_url.ptr, ip_token.ptr);
+        l = sub2 - (sub1 + 1) + 1;
+        s = pj_str(sub1 + 1);
+        pj_strncpy_with_null(&s, &s, l);
+        params.account_passwd = pj_str(s.ptr);
     }
+    copy = NULL;
+    free(copy);
+    return PJ_SUCCESS;
 }
 
-
-/* Utility */
-static void app_perror(const char *sender, const char *title, 
-		       pj_status_t status)
+static int
+parse_dscp(const char* arg, dscp_t* dscp)
 {
-    char errmsg[PJ_ERR_MSG_SIZE];
-
-    pj_strerror(status, errmsg, sizeof(errmsg));
-    PJ_LOG(3,(sender, "%s: %s [status=%d]", title, errmsg, status));
-}
-
-
-/* Worker thread for SIP */
-static int sip_worker_thread(void *arg)
-{
-    PJ_UNUSED_ARG(arg);
-
-    while (!app.thread_quit) {
-	pj_time_val timeout = {0, 10};
-	pjsip_endpt_handle_events(app.sip_endpt, &timeout);
+    if (strcmp(arg, "BE") == 0) {
+        *dscp = DSCP_BE;
+    } else if (strcmp(arg, "EF") == 0) {
+        *dscp = DSCP_EF;
+    } else if (strcmp(arg, "CS3") == 0) {
+        *dscp = DSCP_CS3;
+    } else if (strcmp(arg, "CS5") == 0) {
+        *dscp = DSCP_CS5;
+    } else if (strcmp(arg, "CS6") == 0) {
+        *dscp = DSCP_CS6;
+    } else {
+        return -1;
     }
 
     return 0;
 }
 
+static int
+parse_dscp_valid_values(const char* arg, dscp_t* dscp, dscp_t* valid_dscp_list, size_t valid_dscp_list_size)
+{
+    int ret = parse_dscp(arg, dscp);
+    if (ret != 0) {
+        return ret;
+    }
+
+    for (size_t i = 0; i < valid_dscp_list_size; ++i) {
+        if (*dscp == valid_dscp_list[i]) {
+            return 0;
+        }
+    }
+
+    return -1;
+}
+
+static int
+parse_rtp_dscp(const char* arg, dscp_t* dscp)
+{
+    assert(arg);
+    assert(dscp);
+    /* These are the values BT requested. You can add more, but don't delete these */
+    dscp_t valid_rtp_dscp_values[] = { DSCP_BE, DSCP_EF, DSCP_CS6 };
+
+    return parse_dscp_valid_values(
+            arg, dscp, valid_rtp_dscp_values, sizeof(valid_rtp_dscp_values) / sizeof(*valid_rtp_dscp_values));
+}
+
+static int
+parse_sip_dscp(const char* arg, dscp_t* dscp)
+{
+    assert(arg);
+    assert(dscp);
+    /* These are the values BT requested. You can add more, but don't delete these */
+    dscp_t valid_sip_dscp_values[] = { DSCP_BE, DSCP_CS3, DSCP_CS5 };
+
+    return parse_dscp_valid_values(
+            arg, dscp, valid_sip_dscp_values, sizeof(valid_sip_dscp_values) / sizeof(*valid_sip_dscp_values));
+}
 
 /* Init application options */
-static pj_status_t init_options(int argc, char *argv[])
+static pj_status_t
+init_options(int argc, char* argv[])
 {
-    static char ip_addr[32];
-    static char local_uri[64];
-
-    enum { OPT_START,
-	   OPT_APP_LOG_LEVEL, OPT_LOG_FILE, 
-	   OPT_A_PT, OPT_A_NAME, OPT_A_CLOCK, OPT_A_BITRATE, OPT_A_PTIME,
-	   OPT_REPORT_FILE };
-
     struct pj_getopt_option long_options[] = {
-	{ "count",	    1, 0, 'c' },
-	{ "gap",            1, 0, 'g' },
-	{ "call-report",    0, 0, 'R' },
-	{ "duration",	    1, 0, 'd' },
-	{ "auto-quit",	    0, 0, 'q' },
-	{ "local-port",	    1, 0, 'p' },
-	{ "rtp-port",	    1, 0, 'r' },
-	{ "ip-addr",	    1, 0, 'i' },
-
-	{ "log-level",	    1, 0, 'l' },
-	{ "app-log-level",  1, 0, OPT_APP_LOG_LEVEL },
-	{ "log-file",	    1, 0, OPT_LOG_FILE },
-
-	{ "report-file",    1, 0, OPT_REPORT_FILE },
-
-	/* Don't support this anymore, see comments in USAGE above.
-	{ "a-pt",	    1, 0, OPT_A_PT },
-	{ "a-name",	    1, 0, OPT_A_NAME },
-	{ "a-clock",	    1, 0, OPT_A_CLOCK },
-	{ "a-bitrate",	    1, 0, OPT_A_BITRATE },
-	{ "a-ptime",	    1, 0, OPT_A_PTIME },
-	*/
-
-	{ NULL, 0, 0, 0 },
+        { "ims_alt_ip", 1, 0, 'a' },
+        { "debug_file", 1, 0, 'f' },
+        { "no_register", 0, 0, 'G' },
+        { "log_level", 1, 0, 'l' },
+        { "local_sip_port", 1, 0, 'p' },
+        { "local_sip_ip_addr", 1, 0, 'i' },
+        { "ims_realm", 1, 0, 'R' },
+        { "local_rtp_ip_addr", 1, 0, 'm' },
+        { "local_rtp_port", 1, 0, 'r' },
+        { "digest_username", 1, 0, 'u' },
+        { "disable_plc", 0, 0, 'C' },
+        { "sip_dscp_value", 1, 0, 's' },
+        { "voice_media_dscp_value", 1, 0, 'e' },
+        { NULL, 0, 0, 0 },
     };
     int c;
     int option_index;
 
-    /* Get local IP address for the default IP address */
-    {
-	const pj_str_t *hostname;
-	pj_sockaddr_in tmp_addr;
-	char *addr;
-
-	hostname = pj_gethostname();
-	pj_sockaddr_in_init(&tmp_addr, hostname, 0);
-	addr = pj_inet_ntoa(tmp_addr.sin_addr);
-	pj_ansi_strcpy(ip_addr, addr);
-    }
-
     /* Init defaults */
-    app.max_calls = 1;
-    app.thread_count = 1;
-    app.sip_port = 5060;
-    app.rtp_start_port = RTP_START_PORT;
-    app.local_addr = pj_str(ip_addr);
-    app.log_level = 5;
-    app.app_log_level = 3;
-    app.log_filename = NULL;
-
-    /* Default codecs: */
-    app.audio_codec = audio_codecs[0];
+    params.local_sip_port = DEFAULT_LOCAL_SIP_PORT;
+    params.local_sip_ip_addr.ptr = NULL;
+    params.log_level = DEFAULT_LOG_LEVEL;
+    params.ims_realm = pj_str((char*)DEFAULT_IMS_REALM);
+    params.local_rtp_port = 0;
+    params.local_rtp_ip_addr.ptr = NULL;
+    params.local_sip_account.ptr = NULL;
+    params.debug_file.ptr = NULL;
+    params.digest_username.ptr = NULL;
+    params.account_passwd.ptr = NULL;
+    params.exiting = PJ_FALSE;
+    params.sip_ipv6 = PJ_FALSE;
+    params.no_register = PJ_FALSE;
+    params.ims_alt_ip.ptr = NULL;
+    params.disable_plc = PJ_FALSE;
+    params.sip_dscp = DEFAULT_SIP_DSCP;
+    params.voice_media_dscp = DEFAULT_VOICE_MEDIA_DSCP;
+    pj_bzero(&params.call_expires, sizeof(params.call_expires));
 
     /* Parse options */
     pj_optind = 0;
-    while((c=pj_getopt_long(argc,argv, "c:d:p:r:i:l:g:qR", 
-			    long_options, &option_index))!=-1) 
-    {
-	switch (c) {
-	case 'c':
-	    app.max_calls = atoi(pj_optarg);
-	    if (app.max_calls > MAX_CALLS) {
-		PJ_LOG(3,(THIS_FILE,"Invalid max calls value %s "
-				    "(must be <= %d)", pj_optarg, MAX_CALLS));
-		return 1;
-	    }
-	    break;
-	case 'g':
-	    app.call_gap = atoi(pj_optarg);
-	    break;
-	case 'R':
-	    app.call_report = PJ_TRUE;
-	    break;
-	case 'd':
-	    app.duration = atoi(pj_optarg);
-	    break;
-	case 'q':
-	    app.auto_quit = 1;
-	    break;
+    while ((c = pj_getopt_long(argc, argv, "a:Ce:f:Gi:l:m:p:R:r:s:u:", long_options, &option_index)) != -1) {
+        switch (c) {
+            case 'a':
+                params.ims_alt_ip = pj_str(pj_optarg);
+                break;
+            case 'C':
+                params.disable_plc = PJ_TRUE;
+                break;
+            case 'e':
+                if (parse_rtp_dscp(pj_optarg, &params.voice_media_dscp) == -1) {
+                    PJ_LOG(3,
+                           (THIS_FILE, "ERROR: Unsupported DSCP \'%s\' specified for voice media packets.", pj_optarg));
 
-	case 'p':
-	    app.sip_port = atoi(pj_optarg);
-	    break;
-	case 'r':
-	    app.rtp_start_port = atoi(pj_optarg);
-	    break;
-	case 'i':
-	    app.local_addr = pj_str(pj_optarg);
-	    break;
+                    return PJ_CLI_EINVARG;
+                }
+                break;
+            case 'f':
+                params.debug_file = pj_str(pj_optarg);
+                break;
+            case 'i':
+                params.local_sip_ip_addr = pj_str(pj_optarg);
+                break;
+            case 'G':
+                params.no_register = PJ_TRUE;
+                break;
+            case 'l':
+                params.log_level = atoi(pj_optarg);
+                break;
+            case 'm':
+                params.local_rtp_ip_addr = pj_str(pj_optarg);
+                break;
+            case 'p':
+                params.local_sip_port = atoi(pj_optarg);
+                break;
+            case 'R':
+                params.ims_realm = pj_str(pj_optarg);
+                break;
+            case 'r':
+                params.local_rtp_port = atoi(pj_optarg);
+                break;
+            case 's':
+                if (parse_sip_dscp(pj_optarg, &params.sip_dscp) == -1) {
+                    PJ_LOG(3, (THIS_FILE, "ERROR: Unsupported DSCP \'%s\' specified for SIP messages.", pj_optarg));
 
-	case 'l':
-	    app.log_level = atoi(pj_optarg);
-	    break;
-	case OPT_APP_LOG_LEVEL:
-	    app.app_log_level = atoi(pj_optarg);
-	    break;
-	case OPT_LOG_FILE:
-	    app.log_filename = pj_optarg;
-	    break;
-
-	case OPT_A_PT:
-	    app.audio_codec.pt = atoi(pj_optarg);
-	    break;
-	case OPT_A_NAME:
-	    app.audio_codec.name = pj_optarg;
-	    break;
-	case OPT_A_CLOCK:
-	    app.audio_codec.clock_rate = atoi(pj_optarg);
-	    break;
-	case OPT_A_BITRATE:
-	    app.audio_codec.bit_rate = atoi(pj_optarg);
-	    break;
-	case OPT_A_PTIME:
-	    app.audio_codec.ptime = atoi(pj_optarg);
-	    break;
-	case OPT_REPORT_FILE:
-	    app.report_filename = pj_optarg;
-	    break;
-
-	default:
-	    puts(USAGE);
-	    return 1;
-	}
+                    return PJ_CLI_EINVARG;
+                }
+                break;
+            case 'u':
+                params.digest_username = pj_str(pj_optarg);
+                break;
+            default:
+                return PJ_EINVAL;
+        }
     }
 
-    /* Check if URL is specified */
-    if (pj_optind < argc)
-	app.uri_to_call = pj_str(argv[pj_optind]);
+    pj_status_t status = PJ_EINVAL;
 
-    /* Build local URI and contact */
-    pj_ansi_sprintf( local_uri, "sip:%s:%d", app.local_addr.ptr, app.sip_port);
-    app.local_uri = pj_str(local_uri);
-    app.local_contact = app.local_uri;
-
-
-    return PJ_SUCCESS;
-}
-
-
-/*****************************************************************************
- * MEDIA STUFFS
- */
-
-/*
- * Create SDP session for a call.
- */
-static pj_status_t create_sdp( pj_pool_t *pool,
-			       struct call *call,
-			       pjmedia_sdp_session **p_sdp)
-{
-    pj_time_val tv;
-    pjmedia_sdp_session *sdp;
-    pjmedia_sdp_media *m;
-    pjmedia_sdp_attr *attr;
-    pjmedia_transport_info tpinfo;
-    struct media_stream *audio = &call->media[0];
-
-    PJ_ASSERT_RETURN(pool && p_sdp, PJ_EINVAL);
-
-
-    /* Get transport info */
-    pjmedia_transport_info_init(&tpinfo);
-    pjmedia_transport_get_info(audio->transport, &tpinfo);
-
-    /* Create and initialize basic SDP session */
-    sdp = pj_pool_zalloc (pool, sizeof(pjmedia_sdp_session));
-
-    pj_gettimeofday(&tv);
-    sdp->origin.user = pj_str("pjsip-siprtp");
-    sdp->origin.version = sdp->origin.id = tv.sec + 2208988800UL;
-    sdp->origin.net_type = pj_str("IN");
-    sdp->origin.addr_type = pj_str("IP4");
-    sdp->origin.addr = *pj_gethostname();
-    sdp->name = pj_str("pjsip");
-
-    /* Since we only support one media stream at present, put the
-     * SDP connection line in the session level.
-     */
-    sdp->conn = pj_pool_zalloc (pool, sizeof(pjmedia_sdp_conn));
-    sdp->conn->net_type = pj_str("IN");
-    sdp->conn->addr_type = pj_str("IP4");
-    sdp->conn->addr = app.local_addr;
-
-
-    /* SDP time and attributes. */
-    sdp->time.start = sdp->time.stop = 0;
-    sdp->attr_count = 0;
-
-    /* Create media stream 0: */
-
-    sdp->media_count = 1;
-    m = pj_pool_zalloc (pool, sizeof(pjmedia_sdp_media));
-    sdp->media[0] = m;
-
-    /* Standard media info: */
-    m->desc.media = pj_str("audio");
-    m->desc.port = pj_ntohs(tpinfo.sock_info.rtp_addr_name.ipv4.sin_port);
-    m->desc.port_count = 1;
-    m->desc.transport = pj_str("RTP/AVP");
-
-    /* Add format and rtpmap for each codec. */
-    m->desc.fmt_count = 1;
-    m->attr_count = 0;
-
-    {
-	pjmedia_sdp_rtpmap rtpmap;
-	pjmedia_sdp_attr *attr;
-	char ptstr[10];
-
-	sprintf(ptstr, "%d", app.audio_codec.pt);
-	pj_strdup2(pool, &m->desc.fmt[0], ptstr);
-	rtpmap.pt = m->desc.fmt[0];
-	rtpmap.clock_rate = app.audio_codec.clock_rate;
-	rtpmap.enc_name = pj_str(app.audio_codec.name);
-	rtpmap.param.slen = 0;
-
-	pjmedia_sdp_rtpmap_to_attr(pool, &rtpmap, &attr);
-	m->attr[m->attr_count++] = attr;
+    if (pj_optind < argc) {
+        status = parse_sip_url(pj_str(argv[pj_optind]));
     }
-
-    /* Add sendrecv attribute. */
-    attr = pj_pool_zalloc(pool, sizeof(pjmedia_sdp_attr));
-    attr->name = pj_str("sendrecv");
-    m->attr[m->attr_count++] = attr;
-
-#if 1
-    /*
-     * Add support telephony event
-     */
-    m->desc.fmt[m->desc.fmt_count++] = pj_str("121");
-    /* Add rtpmap. */
-    attr = pj_pool_zalloc(pool, sizeof(pjmedia_sdp_attr));
-    attr->name = pj_str("rtpmap");
-    attr->value = pj_str("121 telephone-event/8000");
-    m->attr[m->attr_count++] = attr;
-    /* Add fmtp */
-    attr = pj_pool_zalloc(pool, sizeof(pjmedia_sdp_attr));
-    attr->name = pj_str("fmtp");
-    attr->value = pj_str("121 0-15");
-    m->attr[m->attr_count++] = attr;
-#endif
-
-    /* Done */
-    *p_sdp = sdp;
-
-    return PJ_SUCCESS;
+    params.digest_username = (params.digest_username.ptr == NULL) ? params.local_sip_account : params.digest_username;
+    pj_ansi_sprintf(error_buf, "Server error - ");
+    return status;
 }
 
-
-#if (defined(PJ_WIN32) && PJ_WIN32 != 0) || (defined(PJ_WIN64) && PJ_WIN64 != 0)
-#include <windows.h>
-static void boost_priority(void)
+static void
+disable_plc()
 {
-    SetPriorityClass( GetCurrentProcess(), REALTIME_PRIORITY_CLASS);
-    SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_HIGHEST);
+    const pjmedia_codec_info* codec_info[PJMEDIA_CODEC_MGR_MAX_CODECS];
+    pjmedia_codec_mgr* codec_mgr;
+    codec_mgr = pjmedia_endpt_get_codec_mgr(pjsua_get_pjmedia_endpt());
+    pj_str_t codec_id = pj_str((char*)"");
+    unsigned i = 0, count = PJMEDIA_CODEC_MGR_MAX_CODECS;
+    pj_status_t status = pjmedia_codec_mgr_find_codecs_by_id(codec_mgr, &codec_id, &count, codec_info, NULL);
+    for (i = 0; i < count; ++i) {
+        pjmedia_codec_param codec_param;
+        status = pjmedia_codec_mgr_get_default_param(codec_mgr, codec_info[i], &codec_param);
+        codec_param.setting.plc = PJ_FALSE;
+        status = pjmedia_codec_mgr_set_default_param(codec_mgr, codec_info[i], &codec_param);
+    }
 }
 
-#elif defined(PJ_LINUX) && PJ_LINUX != 0
-#include <pthread.h>
-static void boost_priority(void)
+static void
+add_credentials(pjsua_acc_config* cfg)
 {
-#define POLICY	SCHED_FIFO
-    struct sched_param tp;
-    int max_prio;
-    int policy;
-    int rc;
+    cfg->cred_count = 1;
+    cfg->cred_info[0].realm = params.ims_realm;
+    cfg->cred_info[0].scheme = pj_str((char*)"digest");
 
-    if (sched_get_priority_min(POLICY) < sched_get_priority_max(POLICY))
-	max_prio = sched_get_priority_max(POLICY)-1;
+    cfg->cred_info[0].username = params.digest_username;
+
+    cfg->cred_info[0].data_type = PJSIP_CRED_DATA_PLAIN_PASSWD;
+    cfg->cred_info[0].data = params.account_passwd;
+}
+
+static void
+configure_rtp(pjsua_transport_config* cfg)
+{
+    cfg->public_addr = params.local_rtp_ip_addr;
+    cfg->bound_addr = params.local_rtp_ip_addr;
+    cfg->port = params.local_rtp_port;
+    cfg->port_range = 0;
+
+    cfg->sockopt_params.cnt = 1;
+    cfg->sockopt_params.options[0].level = SOL_SOCKET;
+    int on = 1;
+    cfg->sockopt_params.options[0].optlen = sizeof(on);
+    cfg->sockopt_params.options[0].optname = PJ_SO_REUSEADDR;
+    cfg->sockopt_params.options[0].optval = (char*)&on;
+
+    /* pjsip dscp type enum does not support DSCP EF (Expedited forwarding / high priority)
+       so we can not simply set qos_type using a pre-existing EF enum */
+    cfg->qos_params.flags = PJ_QOS_PARAM_HAS_DSCP;
+    cfg->qos_params.dscp_val = params.voice_media_dscp;
+}
+
+static void
+configure_registration(pjsua_acc_config* cfg)
+{
+    char reg_uri[50];
+
+    if (params.ims_alt_ip.ptr == NULL)
+        pj_ansi_sprintf(reg_uri, "sip:%s:%d", params.ims.ptr, params.ims_port);
     else
-	max_prio = sched_get_priority_max(POLICY)+1;
-
-    /*
-     * Adjust process scheduling algorithm and priority
-     */
-    rc = sched_getparam(0, &tp);
-    if (rc != 0) {
-	app_perror( THIS_FILE, "sched_getparam error",
-		    PJ_RETURN_OS_ERROR(rc));
-	return;
-    }
-    tp.__sched_priority = max_prio;
-
-    rc = sched_setscheduler(0, POLICY, &tp);
-    if (rc != 0) {
-	app_perror( THIS_FILE, "sched_setscheduler error",
-		    PJ_RETURN_OS_ERROR(rc));
-    }
-
-    PJ_LOG(4, (THIS_FILE, "New process policy=%d, priority=%d",
-	      policy, tp.__sched_priority));
-
-    /*
-     * Adjust thread scheduling algorithm and priority
-     */
-    rc = pthread_getschedparam(pthread_self(), &policy, &tp);
-    if (rc != 0) {
-	app_perror( THIS_FILE, "pthread_getschedparam error",
-		    PJ_RETURN_OS_ERROR(rc));
-	return;
-    }
-
-    PJ_LOG(4, (THIS_FILE, "Old thread policy=%d, priority=%d",
-	      policy, tp.__sched_priority));
-
-    policy = POLICY;
-    tp.__sched_priority = max_prio;
-
-    rc = pthread_setschedparam(pthread_self(), policy, &tp);
-    if (rc != 0) {
-	app_perror( THIS_FILE, "pthread_setschedparam error",
-		    PJ_RETURN_OS_ERROR(rc));
-	return;
-    }
-
-    PJ_LOG(4, (THIS_FILE, "New thread policy=%d, priority=%d",
-	      policy, tp.__sched_priority));
-}
-
-#else
-#  define boost_priority()
-#endif
-
-
-/*
- * This callback is called by media transport on receipt of RTP packet.
- */
-static void on_rx_rtp(void *user_data, void *pkt, pj_ssize_t size)
-{
-    struct media_stream *strm;
-    pj_status_t status;
-    const pjmedia_rtp_hdr *hdr;
-    const void *payload;
-    unsigned payload_len;
-
-    strm = user_data;
-
-    /* Discard packet if media is inactive */
-    if (!strm->active)
-	return;
-
-    /* Check for errors */
-    if (size < 0) {
-	app_perror(THIS_FILE, "RTP recv() error", (pj_status_t)-size);
-	return;
-    }
-
-    /* Decode RTP packet. */
-    status = pjmedia_rtp_decode_rtp(&strm->in_sess, 
-				    pkt, (int)size, 
-				    &hdr, &payload, &payload_len);
+        pj_ansi_sprintf(reg_uri, "sip:%s:%d", params.ims_alt_ip.ptr, params.ims_port);
+    pj_strdup2_with_null(params.pool, &cfg->reg_uri, reg_uri);
+    pj_status_t status = pjsua_verify_url(cfg->reg_uri.ptr);
     if (status != PJ_SUCCESS) {
-	app_perror(THIS_FILE, "RTP decode error", status);
-	return;
+        error_code = INVALID_ARGUMENT;
+        pj_ansi_sprintf(error_buf, "%s%d - %s\n", error_buf, error_code, error_msgs[error_code]);
+        clean_exit();
     }
 
-    //PJ_LOG(4,(THIS_FILE, "Rx seq=%d", pj_ntohs(hdr->seq)));
+    cfg->register_on_acc_add = !params.no_register;
+    cfg->reg_timeout = IMS_MIN_EXPIRES;
 
-    /* Update the RTCP session. */
-    pjmedia_rtcp_rx_rtp(&strm->rtcp, pj_ntohs(hdr->seq),
-			pj_ntohl(hdr->ts), payload_len);
-
-    /* Update RTP session */
-    pjmedia_rtp_session_update(&strm->in_sess, hdr, NULL);
-
+    /* Parameters for retrying registration */
+#if PJ_VERSION_NUM >= ((2 << 24) | (4 << 16))
+    cfg->reg_retry_random_interval = REGISTRATION_RETRY_RANDOM_INTERVAL;
+#endif
+    cfg->reg_first_retry_interval = REGISTRATION_FIRST_RETRY_INTERVAL;
+    cfg->reg_retry_interval = REGISTRATION_RETRY_INTERVAL;
 }
 
-/*
- * This callback is called by media transport on receipt of RTCP packet.
- */
-static void on_rx_rtcp(void *user_data, void *pkt, pj_ssize_t size)
+static pj_str_t
+create_account_url()
 {
-    struct media_stream *strm;
+    pj_str_t result;
 
-    strm = user_data;
-
-    /* Discard packet if media is inactive */
-    if (!strm->active)
-	return;
-
-    /* Check for errors */
-    if (size < 0) {
-	app_perror(THIS_FILE, "Error receiving RTCP packet",(pj_status_t)-size);
-	return;
+    char acc_uri[50];
+    pj_ansi_sprintf(acc_uri, "sip:%s@%s:%d", params.local_sip_account.ptr, params.ims.ptr, params.local_sip_port);
+    pj_strdup2_with_null(params.pool, &result, acc_uri);
+    pj_status_t status = pjsua_verify_url(result.ptr);
+    if (status != PJ_SUCCESS) {
+        error_code = INVALID_ARGUMENT;
+        pj_ansi_sprintf(error_buf, "%s%d - %s\n", error_buf, error_code, error_msgs[error_code]);
+        clean_exit();
     }
 
-    /* Update RTCP session */
-    pjmedia_rtcp_rx_rtcp(&strm->rtcp, pkt, size);
+    return result;
 }
 
-
-/* 
- * Media thread 
- *
- * This is the thread to send and receive both RTP and RTCP packets.
- */
-static int media_thread(void *arg)
+static pj_str_t
+create_contact_uri()
 {
-    enum { RTCP_INTERVAL = 5000, RTCP_RAND = 2000 };
-    struct media_stream *strm = arg;
-    char packet[1500];
-    unsigned msec_interval;
-    pj_timestamp freq, next_rtp, next_rtcp;
+    pj_str_t result;
 
+    result.ptr = pj_pool_alloc(params.pool, PJSIP_MAX_URL_SIZE);
+    result.slen = pj_ansi_snprintf(result.ptr,
+                                   PJSIP_MAX_URL_SIZE,
+                                   "<sip:%s@%s:%d>",
+                                   params.local_sip_account.ptr,
+                                   params.local_sip_ip_addr.ptr,
+                                   params.local_sip_port);
 
-    /* Boost thread priority if necessary */
-    boost_priority();
+    return result;
+}
 
-    /* Let things settle */
-    pj_thread_sleep(100);
+static void
+create_account()
+{
+    pjsua_acc_config_default(&params.cfg);
 
-    msec_interval = strm->samples_per_frame * 1000 / strm->clock_rate;
-    pj_get_timestamp_freq(&freq);
+    params.cfg.id = create_account_url();
 
-    pj_get_timestamp(&next_rtp);
-    next_rtp.u64 += (freq.u64 * msec_interval / 1000);
+    if (params.local_sip_ip_addr.ptr != NULL) {
+        /* Since we can't tell to pjsip what IP/interface to use to create the URI we need to create it ourselves */
+        params.cfg.force_contact = create_contact_uri();
+    }
 
-    next_rtcp = next_rtp;
-    next_rtcp.u64 += (freq.u64 * (RTCP_INTERVAL+(pj_rand()%RTCP_RAND)) / 1000);
+    add_credentials(&params.cfg);
 
+    configure_rtp(&params.cfg.rtp_cfg);
 
-    while (!strm->thread_quit_flag) {
-	pj_timestamp now, lesser;
-	pj_time_val timeout;
-	pj_bool_t send_rtp, send_rtcp;
+    configure_registration(&params.cfg);
 
-	send_rtp = send_rtcp = PJ_FALSE;
+    if (params.sip_ipv6) {
+        params.cfg.ipv6_media_use = PJSUA_IPV6_ENABLED;
+    }
 
-	/* Determine how long to sleep */
-	if (next_rtp.u64 < next_rtcp.u64) {
-	    lesser = next_rtp;
-	    send_rtp = PJ_TRUE;
-	} else {
-	    lesser = next_rtcp;
-	    send_rtcp = PJ_TRUE;
-	}
+    pj_status_t status = pjsua_acc_add(&params.cfg, PJ_TRUE, &params.acc_id);
+    if (status != PJ_SUCCESS) {
+        error_code = PJSUA_ACC_ADD;
+        pj_ansi_sprintf(error_buf, "%s%d - %s\n", error_buf, error_code, error_msgs[error_code]);
+        clean_exit();
+    }
+    PJ_LOG(5, (THIS_FILE, "Added account: %d", params.acc_id));
+}
 
-	pj_get_timestamp(&now);
-	if (lesser.u64 <= now.u64) {
-	    timeout.sec = timeout.msec = 0;
-	    //printf("immediate "); fflush(stdout);
-	} else {
-	    pj_uint64_t tick_delay;
-	    tick_delay = lesser.u64 - now.u64;
-	    timeout.sec = 0;
-	    timeout.msec = (pj_uint32_t)(tick_delay * 1000 / freq.u64);
-	    pj_time_val_normalize(&timeout);
+static pjsua_transport_config
+create_transport_config()
+{
+    pjsua_transport_config cfg;
+    pjsua_transport_config_default(&cfg);
 
-	    //printf("%d:%03d ", timeout.sec, timeout.msec); fflush(stdout);
-	}
+    cfg.public_addr = params.local_sip_ip_addr;
+    cfg.bound_addr = params.local_sip_ip_addr;
+    cfg.port = params.local_sip_port;
+    cfg.port_range = 0;
 
-	/* Wait for next interval */
-	//if (timeout.sec!=0 && timeout.msec!=0) {
-	    pj_thread_sleep(PJ_TIME_VAL_MSEC(timeout));
-	    if (strm->thread_quit_flag)
-		break;
-	//}
+    cfg.sockopt_params.cnt = 1;
+    cfg.sockopt_params.options[0].level = SOL_SOCKET;
+    int on = 1;
+    cfg.sockopt_params.options[0].optlen = sizeof(on);
+    cfg.sockopt_params.options[0].optname = SO_REUSEADDR;
+    cfg.sockopt_params.options[0].optval = (char*)&on;
 
-	pj_get_timestamp(&now);
+    pj_qos_params* qos_params_ptr = &(cfg.qos_params);
+    qos_params_ptr->flags = PJ_QOS_PARAM_HAS_DSCP;
+    qos_params_ptr->dscp_val = params.sip_dscp;
 
-	if (send_rtp || next_rtp.u64 <= now.u64) {
-	    /*
-	     * Time to send RTP packet.
-	     */
-	    pj_status_t status;
-	    const void *p_hdr;
-	    const pjmedia_rtp_hdr *hdr;
-	    pj_ssize_t size;
-	    int hdrlen;
+    return cfg;
+}
 
-	    /* Format RTP header */
-	    status = pjmedia_rtp_encode_rtp( &strm->out_sess, strm->si.tx_pt,
-					     0, /* marker bit */
-					     strm->bytes_per_frame, 
-					     strm->samples_per_frame,
-					     &p_hdr, &hdrlen);
-	    if (status == PJ_SUCCESS) {
+static int
+create_transports()
+{
+    pjsua_transport_config cfg = create_transport_config();
 
-		//PJ_LOG(4,(THIS_FILE, "\t\tTx seq=%d", pj_ntohs(hdr->seq)));
-		
-		hdr = (const pjmedia_rtp_hdr*) p_hdr;
+    pjsip_transport_type_e tcp_transport = PJSIP_TRANSPORT_TCP;
+    pjsip_transport_type_e udp_transport = PJSIP_TRANSPORT_UDP;
+    if (params.sip_ipv6) {
+        tcp_transport += PJSIP_TRANSPORT_IPV6;
+        udp_transport += PJSIP_TRANSPORT_IPV6;
+    }
 
-		/* Copy RTP header to packet */
-		pj_memcpy(packet, hdr, hdrlen);
+    if (pjsua_transport_create(tcp_transport, &cfg, NULL) != PJ_SUCCESS) {
+        return -1;
+    }
 
-		/* Zero the payload */
-		pj_bzero(packet+hdrlen, strm->bytes_per_frame);
-
-		/* Send RTP packet */
-		size = hdrlen + strm->bytes_per_frame;
-		status = pjmedia_transport_send_rtp(strm->transport, 
-						    packet, size);
-		if (status != PJ_SUCCESS)
-		    app_perror(THIS_FILE, "Error sending RTP packet", status);
-
-	    } else {
-		pj_assert(!"RTP encode() error");
-	    }
-
-	    /* Update RTCP SR */
-	    pjmedia_rtcp_tx_rtp( &strm->rtcp, (pj_uint16_t)strm->bytes_per_frame);
-
-	    /* Schedule next send */
-	    next_rtp.u64 += (msec_interval * freq.u64 / 1000);
-	}
-
-
-	if (send_rtcp || next_rtcp.u64 <= now.u64) {
-	    /*
-	     * Time to send RTCP packet.
-	     */
-	    void *rtcp_pkt;
-	    int rtcp_len;
-	    pj_ssize_t size;
-	    pj_status_t status;
-
-	    /* Build RTCP packet */
-	    pjmedia_rtcp_build_rtcp(&strm->rtcp, &rtcp_pkt, &rtcp_len);
-
-    
-	    /* Send packet */
-	    size = rtcp_len;
-	    status = pjmedia_transport_send_rtcp(strm->transport,
-						 rtcp_pkt, size);
-	    if (status != PJ_SUCCESS) {
-		app_perror(THIS_FILE, "Error sending RTCP packet", status);
-	    }
-	    
-	    /* Schedule next send */
-    	    next_rtcp.u64 += (freq.u64 * (RTCP_INTERVAL+(pj_rand()%RTCP_RAND)) /
-			      1000);
-	}
+    if (pjsua_transport_create(udp_transport, &cfg, NULL) != PJ_SUCCESS) {
+        return -1;
     }
 
     return 0;
 }
 
-
-/* Callback to be called when SDP negotiation is done in the call: */
-static void call_on_media_update( pjsip_inv_session *inv,
-				  pj_status_t status)
+static pjsua_config
+init_pjsua_config()
 {
-    struct call *call;
-    pj_pool_t *pool;
-    struct media_stream *audio;
-    const pjmedia_sdp_session *local_sdp, *remote_sdp;
-    struct codec *codec_desc = NULL;
-    unsigned i;
+    pjsua_config cfg;
 
-    call = inv->mod_data[mod_siprtp.id];
-    pool = inv->dlg->pool;
-    audio = &call->media[0];
+    pjsua_config_default(&cfg);
+    cfg.cb.on_incoming_call = &on_incoming_call;
+    cfg.cb.on_call_media_state = &on_call_media_state;
+    cfg.cb.on_call_state = &on_call_state;
+    cfg.max_calls = PJSUA_MAX_CALLS;
 
-    /* If this is a mid-call media update, then destroy existing media */
-    if (audio->thread != NULL)
-	destroy_call_media(call->index);
-
-
-    /* Do nothing if media negotiation has failed */
-    if (status != PJ_SUCCESS) {
-	app_perror(THIS_FILE, "SDP negotiation failed", status);
-	return;
-    }
-
-    
-    /* Capture stream definition from the SDP */
-    pjmedia_sdp_neg_get_active_local(inv->neg, &local_sdp);
-    pjmedia_sdp_neg_get_active_remote(inv->neg, &remote_sdp);
-
-    status = pjmedia_stream_info_from_sdp(&audio->si, inv->pool, app.med_endpt,
-					  local_sdp, remote_sdp, 0);
-    if (status != PJ_SUCCESS) {
-	app_perror(THIS_FILE, "Error creating stream info from SDP", status);
-	return;
-    }
-
-    /* Get the remainder of codec information from codec descriptor */
-    if (audio->si.fmt.pt == app.audio_codec.pt)
-	codec_desc = &app.audio_codec;
-    else {
-	/* Find the codec description in codec array */
-	for (i=0; i<PJ_ARRAY_SIZE(audio_codecs); ++i) {
-	    if (audio_codecs[i].pt == audio->si.fmt.pt) {
-		codec_desc = &audio_codecs[i];
-		break;
-	    }
-	}
-
-	if (codec_desc == NULL) {
-	    PJ_LOG(3, (THIS_FILE, "Error: Invalid codec payload type"));
-	    return;
-	}
-    }
-
-    audio->clock_rate = audio->si.fmt.clock_rate;
-    audio->samples_per_frame = audio->clock_rate * codec_desc->ptime / 1000;
-    audio->bytes_per_frame = codec_desc->bit_rate * codec_desc->ptime / 1000 / 8;
-
-
-    pjmedia_rtp_session_init(&audio->out_sess, audio->si.tx_pt, 
-			     pj_rand());
-    pjmedia_rtp_session_init(&audio->in_sess, audio->si.fmt.pt, 0);
-    pjmedia_rtcp_init(&audio->rtcp, "rtcp", audio->clock_rate, 
-		      audio->samples_per_frame, 0);
-
-
-    /* Attach media to transport */
-    status = pjmedia_transport_attach(audio->transport, audio, 
-				      &audio->si.rem_addr, 
-				      &audio->si.rem_rtcp, 
-				      sizeof(pj_sockaddr_in),
-				      &on_rx_rtp,
-				      &on_rx_rtcp);
-    if (status != PJ_SUCCESS) {
-	app_perror(THIS_FILE, "Error on pjmedia_transport_attach()", status);
-	return;
-    }
-
-    /* Start media thread. */
-    audio->thread_quit_flag = 0;
-#if PJ_HAS_THREADS
-    status = pj_thread_create( inv->pool, "media", &media_thread, audio,
-			       0, 0, &audio->thread);
-    if (status != PJ_SUCCESS) {
-	app_perror(THIS_FILE, "Error creating media thread", status);
-	return;
-    }
-#endif
-
-    /* Set the media as active */
-    audio->active = PJ_TRUE;
+    return cfg;
 }
 
-
-
-/* Destroy call's media */
-static void destroy_call_media(unsigned call_index)
+static pjsua_media_config
+init_pjsua_media_config()
 {
-    struct media_stream *audio = &app.call[call_index].media[0];
+    pjsua_media_config media_cfg;
 
-    if (audio) {
-	audio->active = PJ_FALSE;
+    pjsua_media_config_default(&media_cfg);
+    media_cfg.no_vad = PJ_TRUE;
+    media_cfg.ec_tail_len = 0;
+    media_cfg.thread_cnt = get_nprocs();
+    media_cfg.jb_max = 100;
+    media_cfg.clock_rate = 8000;
 
-	if (audio->thread) {
-	    audio->thread_quit_flag = 1;
-	    pj_thread_join(audio->thread);
-	    pj_thread_destroy(audio->thread);
-	    audio->thread = NULL;
-	    audio->thread_quit_flag = 0;
-	}
-
-	pjmedia_transport_detach(audio->transport, audio);
-    }
+    return media_cfg;
 }
 
- 
-/*****************************************************************************
- * USER INTERFACE STUFFS
- */
-
-static void call_get_duration(int call_index, pj_time_val *dur)
+static int
+init_pjsua()
 {
-    struct call *call = &app.call[call_index];
-    pjsip_inv_session *inv;
+    pjsua_config cfg = init_pjsua_config();
+    pjsua_media_config media_cfg = init_pjsua_media_config();
 
-    dur->sec = dur->msec = 0;
-
-    if (!call)
-	return;
-
-    inv = call->inv;
-    if (!inv)
-	return;
-
-    if (inv->state >= PJSIP_INV_STATE_CONFIRMED && call->connect_time.sec) {
-
-	pj_gettimeofday(dur);
-	PJ_TIME_VAL_SUB((*dur), call->connect_time);
+    if (pjsua_init(&cfg, NULL, &media_cfg) != PJ_SUCCESS) {
+        return -1;
     }
+
+    return 0;
 }
 
-
-static const char *good_number(char *buf, pj_int32_t val)
+static bool
+should_use_ipv6()
 {
-    if (val < 1000) {
-	pj_ansi_sprintf(buf, "%d", val);
-    } else if (val < 1000000) {
-	pj_ansi_sprintf(buf, "%d.%02dK", 
-			val / 1000,
-			(val % 1000) / 100);
-    } else {
-	pj_ansi_sprintf(buf, "%d.%02dM", 
-			val / 1000000,
-			(val % 1000000) / 10000);
-    }
+    bool result = false;
 
-    return buf;
-}
-
-
-
-static void print_avg_stat(void)
-{
-#define MIN_(var,val)	   if ((int)val < (int)var) var = val
-#define MAX_(var,val)	   if ((int)val > (int)var) var = val
-#define AVG_(var,val)	   var = ( ((var * count) + val) / (count+1) )
-#define BIGVAL		    0x7FFFFFFFL
-    struct stat_entry
-    {
-	int min, avg, max;
-    };
-
-    struct stat_entry call_dur, call_pdd;
-    pjmedia_rtcp_stat min_stat, avg_stat, max_stat;
-
-    char srx_min[16], srx_avg[16], srx_max[16];
-    char brx_min[16], brx_avg[16], brx_max[16];
-    char stx_min[16], stx_avg[16], stx_max[16];
-    char btx_min[16], btx_avg[16], btx_max[16];
-
-
-    unsigned i, count;
-
-    pj_bzero(&call_dur, sizeof(call_dur)); 
-    call_dur.min = BIGVAL;
-
-    pj_bzero(&call_pdd, sizeof(call_pdd)); 
-    call_pdd.min = BIGVAL;
-
-    pj_bzero(&min_stat, sizeof(min_stat));
-    min_stat.rx.pkt = min_stat.tx.pkt = BIGVAL;
-    min_stat.rx.bytes = min_stat.tx.bytes = BIGVAL;
-    min_stat.rx.loss = min_stat.tx.loss = BIGVAL;
-    min_stat.rx.dup = min_stat.tx.dup = BIGVAL;
-    min_stat.rx.reorder = min_stat.tx.reorder = BIGVAL;
-    min_stat.rx.jitter.min = min_stat.tx.jitter.min = BIGVAL;
-    min_stat.rtt.min = BIGVAL;
-
-    pj_bzero(&avg_stat, sizeof(avg_stat));
-    pj_bzero(&max_stat, sizeof(max_stat));
-
-
-    for (i=0, count=0; i<app.max_calls; ++i) {
-
-	struct call *call = &app.call[i];
-	struct media_stream *audio = &call->media[0];
-	pj_time_val dur;
-	unsigned msec_dur;
-
-	if (call->inv == NULL || 
-	    call->inv->state < PJSIP_INV_STATE_CONFIRMED ||
-	    call->connect_time.sec == 0) 
-	{
-	    continue;
-	}
-
-	/* Duration */
-	call_get_duration(i, &dur);
-	msec_dur = PJ_TIME_VAL_MSEC(dur);
-
-	MIN_(call_dur.min, msec_dur);
-	MAX_(call_dur.max, msec_dur);
-	AVG_(call_dur.avg, msec_dur);
-
-	/* Connect delay */
-	if (call->connect_time.sec) {
-	    pj_time_val t = call->connect_time;
-	    PJ_TIME_VAL_SUB(t, call->start_time);
-	    msec_dur = PJ_TIME_VAL_MSEC(t);
-	} else {
-	    msec_dur = 10;
-	}
-
-	MIN_(call_pdd.min, msec_dur);
-	MAX_(call_pdd.max, msec_dur);
-	AVG_(call_pdd.avg, msec_dur);
-
-	/* RX Statistisc: */
-
-	/* Packets */
-	MIN_(min_stat.rx.pkt, audio->rtcp.stat.rx.pkt);
-	MAX_(max_stat.rx.pkt, audio->rtcp.stat.rx.pkt);
-	AVG_(avg_stat.rx.pkt, audio->rtcp.stat.rx.pkt);
-
-	/* Bytes */
-	MIN_(min_stat.rx.bytes, audio->rtcp.stat.rx.bytes);
-	MAX_(max_stat.rx.bytes, audio->rtcp.stat.rx.bytes);
-	AVG_(avg_stat.rx.bytes, audio->rtcp.stat.rx.bytes);
-
-
-	/* Packet loss */
-	MIN_(min_stat.rx.loss, audio->rtcp.stat.rx.loss);
-	MAX_(max_stat.rx.loss, audio->rtcp.stat.rx.loss);
-	AVG_(avg_stat.rx.loss, audio->rtcp.stat.rx.loss);
-
-	/* Packet dup */
-	MIN_(min_stat.rx.dup, audio->rtcp.stat.rx.dup);
-	MAX_(max_stat.rx.dup, audio->rtcp.stat.rx.dup);
-	AVG_(avg_stat.rx.dup, audio->rtcp.stat.rx.dup);
-
-	/* Packet reorder */
-	MIN_(min_stat.rx.reorder, audio->rtcp.stat.rx.reorder);
-	MAX_(max_stat.rx.reorder, audio->rtcp.stat.rx.reorder);
-	AVG_(avg_stat.rx.reorder, audio->rtcp.stat.rx.reorder);
-
-	/* Jitter  */
-	MIN_(min_stat.rx.jitter.min, audio->rtcp.stat.rx.jitter.min);
-	MAX_(max_stat.rx.jitter.max, audio->rtcp.stat.rx.jitter.max);
-	AVG_(avg_stat.rx.jitter.mean, audio->rtcp.stat.rx.jitter.mean);
-
-
-	/* TX Statistisc: */
-
-	/* Packets */
-	MIN_(min_stat.tx.pkt, audio->rtcp.stat.tx.pkt);
-	MAX_(max_stat.tx.pkt, audio->rtcp.stat.tx.pkt);
-	AVG_(avg_stat.tx.pkt, audio->rtcp.stat.tx.pkt);
-
-	/* Bytes */
-	MIN_(min_stat.tx.bytes, audio->rtcp.stat.tx.bytes);
-	MAX_(max_stat.tx.bytes, audio->rtcp.stat.tx.bytes);
-	AVG_(avg_stat.tx.bytes, audio->rtcp.stat.tx.bytes);
-
-	/* Packet loss */
-	MIN_(min_stat.tx.loss, audio->rtcp.stat.tx.loss);
-	MAX_(max_stat.tx.loss, audio->rtcp.stat.tx.loss);
-	AVG_(avg_stat.tx.loss, audio->rtcp.stat.tx.loss);
-
-	/* Packet dup */
-	MIN_(min_stat.tx.dup, audio->rtcp.stat.tx.dup);
-	MAX_(max_stat.tx.dup, audio->rtcp.stat.tx.dup);
-	AVG_(avg_stat.tx.dup, audio->rtcp.stat.tx.dup);
-
-	/* Packet reorder */
-	MIN_(min_stat.tx.reorder, audio->rtcp.stat.tx.reorder);
-	MAX_(max_stat.tx.reorder, audio->rtcp.stat.tx.reorder);
-	AVG_(avg_stat.tx.reorder, audio->rtcp.stat.tx.reorder);
-
-	/* Jitter  */
-	MIN_(min_stat.tx.jitter.min, audio->rtcp.stat.tx.jitter.min);
-	MAX_(max_stat.tx.jitter.max, audio->rtcp.stat.tx.jitter.max);
-	AVG_(avg_stat.tx.jitter.mean, audio->rtcp.stat.tx.jitter.mean);
-
-
-	/* RTT */
-	MIN_(min_stat.rtt.min, audio->rtcp.stat.rtt.min);
-	MAX_(max_stat.rtt.max, audio->rtcp.stat.rtt.max);
-	AVG_(avg_stat.rtt.mean, audio->rtcp.stat.rtt.mean);
-
-	++count;
-    }
-
-    if (count == 0) {
-	puts("No active calls");
-	return;
-    }
-
-    printf("Total %d call(s) active.\n"
-	   "                    Average Statistics\n"
-	   "                    min     avg     max \n"
-	   "                -----------------------\n"
-	   " call duration: %7d %7d %7d %s\n"
-	   " connect delay: %7d %7d %7d %s\n"
-	   " RX stat:\n"
-	   "       packets: %7s %7s %7s %s\n"
-	   "       payload: %7s %7s %7s %s\n"
-	   "          loss: %7d %7d %7d %s\n"
-	   "  percent loss: %7.3f %7.3f %7.3f %s\n"
-	   "           dup: %7d %7d %7d %s\n"
-	   "       reorder: %7d %7d %7d %s\n"
-	   "        jitter: %7.3f %7.3f %7.3f %s\n"
-	   " TX stat:\n"
-	   "       packets: %7s %7s %7s %s\n"
-	   "       payload: %7s %7s %7s %s\n"
-	   "          loss: %7d %7d %7d %s\n"
-	   "  percent loss: %7.3f %7.3f %7.3f %s\n"
-	   "           dup: %7d %7d %7d %s\n"
-	   "       reorder: %7d %7d %7d %s\n"
-	   "        jitter: %7.3f %7.3f %7.3f %s\n"
-	   " RTT          : %7.3f %7.3f %7.3f %s\n"
-	   ,
-	   count,
-	   call_dur.min/1000, call_dur.avg/1000, call_dur.max/1000, 
-	   "seconds",
-
-	   call_pdd.min, call_pdd.avg, call_pdd.max, 
-	   "ms",
-
-	   /* rx */
-
-	   good_number(srx_min, min_stat.rx.pkt),
-	   good_number(srx_avg, avg_stat.rx.pkt),
-	   good_number(srx_max, max_stat.rx.pkt),
-	   "packets",
-
-	   good_number(brx_min, min_stat.rx.bytes),
-	   good_number(brx_avg, avg_stat.rx.bytes),
-	   good_number(brx_max, max_stat.rx.bytes),
-	   "bytes",
-
-	   min_stat.rx.loss, avg_stat.rx.loss, max_stat.rx.loss,
-	   "packets",
-	   
-	   min_stat.rx.loss*100.0/(min_stat.rx.pkt+min_stat.rx.loss),
-	   avg_stat.rx.loss*100.0/(avg_stat.rx.pkt+avg_stat.rx.loss),
-	   max_stat.rx.loss*100.0/(max_stat.rx.pkt+max_stat.rx.loss),
-	   "%",
-
-
-	   min_stat.rx.dup, avg_stat.rx.dup, max_stat.rx.dup,
-	   "packets",
-
-	   min_stat.rx.reorder, avg_stat.rx.reorder, max_stat.rx.reorder,
-	   "packets",
-
-	   min_stat.rx.jitter.min/1000.0, 
-	   avg_stat.rx.jitter.mean/1000.0, 
-	   max_stat.rx.jitter.max/1000.0,
-	   "ms",
-	
-	   /* tx */
-
-	   good_number(stx_min, min_stat.tx.pkt),
-	   good_number(stx_avg, avg_stat.tx.pkt),
-	   good_number(stx_max, max_stat.tx.pkt),
-	   "packets",
-
-	   good_number(btx_min, min_stat.tx.bytes),
-	   good_number(btx_avg, avg_stat.tx.bytes),
-	   good_number(btx_max, max_stat.tx.bytes),
-	   "bytes",
-
-	   min_stat.tx.loss, avg_stat.tx.loss, max_stat.tx.loss,
-	   "packets",
-	   
-	   min_stat.tx.loss*100.0/(min_stat.tx.pkt+min_stat.tx.loss),
-	   avg_stat.tx.loss*100.0/(avg_stat.tx.pkt+avg_stat.tx.loss),
-	   max_stat.tx.loss*100.0/(max_stat.tx.pkt+max_stat.tx.loss),
-	   "%",
-
-	   min_stat.tx.dup, avg_stat.tx.dup, max_stat.tx.dup,
-	   "packets",
-
-	   min_stat.tx.reorder, avg_stat.tx.reorder, max_stat.tx.reorder,
-	   "packets",
-
-	   min_stat.tx.jitter.min/1000.0, 
-	   avg_stat.tx.jitter.mean/1000.0, 
-	   max_stat.tx.jitter.max/1000.0,
-	   "ms",
-
-	   /* rtt */
-	   min_stat.rtt.min/1000.0, 
-	   avg_stat.rtt.mean/1000.0, 
-	   max_stat.rtt.max/1000.0,
-	   "ms"
-	   );
-
-}
-
-
-#include "siprtp_report.c"
-
-
-static void list_calls()
-{
-    unsigned i;
-    puts("List all calls:");
-    for (i=0; i<app.max_calls; ++i) {
-	if (!app.call[i].inv)
-	    continue;
-	print_call(i);
-    }
-}
-
-static void hangup_call(unsigned index)
-{
-    pjsip_tx_data *tdata;
     pj_status_t status;
 
-    if (app.call[index].inv == NULL)
-	return;
-
-    status = pjsip_inv_end_session(app.call[index].inv, 603, NULL, &tdata);
-    if (status==PJ_SUCCESS && tdata!=NULL)
-	pjsip_inv_send_msg(app.call[index].inv, tdata);
-}
-
-static void hangup_all_calls()
-{
-    unsigned i;
-    for (i=0; i<app.max_calls; ++i) {
-	if (!app.call[i].inv)
-	    continue;
-	hangup_call(i);
-	pj_thread_sleep(app.call_gap);
-    }
-    
-    /* Wait until all calls are terminated */
-    for (i=0; i<app.max_calls; ++i) {
-	while (app.call[i].inv)
-	    pj_thread_sleep(10);
-    }
-}
-
-static pj_bool_t simple_input(const char *title, char *buf, pj_size_t len)
-{
-    char *p;
-
-    printf("%s (empty to cancel): ", title); fflush(stdout);
-    if (fgets(buf, (int)len, stdin) == NULL)
-	return PJ_FALSE;
-
-    /* Remove trailing newlines. */
-    for (p=buf; ; ++p) {
-	if (*p=='\r' || *p=='\n') *p='\0';
-	else if (!*p) break;
+    unsigned count;
+    pj_addrinfo ai[8];
+    count = PJ_ARRAY_SIZE(ai);
+    int af = pj_AF_UNSPEC();
+    if (params.ims_alt_ip.ptr == NULL)
+        status = pj_getaddrinfo(af, &params.ims, &count, ai);
+    else
+        status = pj_getaddrinfo(af, &params.ims_alt_ip, &count, ai);
+    if (status == PJ_SUCCESS) {
+        unsigned i;
+        for (i = 0; i < count; ++i) {
+            status = PJ_ERESOLVE;
+            const pj_addr_hdr* h = (const pj_addr_hdr*)&ai[i].ai_addr;
+            status = PJ_SUCCESS;
+            if (h->sa_family == pj_AF_INET6())
+                result = PJ_TRUE;
+            break;
+        }
     }
 
-    if (!*buf)
-	return PJ_FALSE;
-    
-    return PJ_TRUE;
+    return result;
 }
 
-
-static const char *MENU =
-"\n"
-"Enter menu character:\n"
-"  s    Summary\n"
-"  l    List all calls\n"
-"  h    Hangup a call\n"
-"  H    Hangup all calls\n"
-"  q    Quit\n"
-"\n";
-
-
-/* Main screen menu */
-static void console_main()
+static int
+pjsua_disable_telephone_event()
 {
-    char input1[10];
-    unsigned i;
-
-    printf("%s", MENU);
-
-    for (;;) {
-	printf(">>> "); fflush(stdout);
-	if (fgets(input1, sizeof(input1), stdin) == NULL) {
-	    puts("EOF while reading stdin, will quit now..");
-	    break;
-	}
-
-	switch (input1[0]) {
-
-	case 's':
-	    print_avg_stat();
-	    break;
-
-	case 'l':
-	    list_calls();
-	    break;
-
-	case 'h':
-	    if (!simple_input("Call number to hangup", input1, sizeof(input1)))
-		break;
-
-	    i = atoi(input1);
-	    hangup_call(i);
-	    break;
-
-	case 'H':
-	    hangup_all_calls();
-	    break;
-
-	case 'q':
-	    goto on_exit;
-
-	default:
-	    puts("Invalid command");
-	    printf("%s", MENU);
-	    break;
-	}
-
-	fflush(stdout);
+    pjmedia_endpt* endpoint = pjsua_get_pjmedia_endpt();
+    if (endpoint == NULL) {
+        return -1;
     }
 
-on_exit:
-    hangup_all_calls();
+    int val = PJ_FALSE;
+    pjmedia_endpt_set_flag(endpoint, PJMEDIA_ENDPT_HAS_TELEPHONE_EVENT_FLAG, &val);
+
+    return 0;
 }
 
-
-/*****************************************************************************
- * Below is a simple module to log all incoming and outgoing SIP messages
- */
-
-
-/* Notification on incoming messages */
-static pj_bool_t logger_on_rx_msg(pjsip_rx_data *rdata)
+int
+main(int argc, char* argv[])
 {
-    PJ_LOG(4,(THIS_FILE, "RX %d bytes %s from %s:%d:\n"
-			 "%s\n"
-			 "--end msg--",
-			 rdata->msg_info.len,
-			 pjsip_rx_data_get_info(rdata),
-			 rdata->pkt_info.src_name,
-			 rdata->pkt_info.src_port,
-			 rdata->msg_info.msg_buf));
-    
-    /* Always return false, otherwise messages will not get processed! */
-    return PJ_FALSE;
-}
-
-/* Notification on outgoing messages */
-static pj_status_t logger_on_tx_msg(pjsip_tx_data *tdata)
-{
-    
-    /* Important note:
-     *	tp_info field is only valid after outgoing messages has passed
-     *	transport layer. So don't try to access tp_info when the module
-     *	has lower priority than transport layer.
-     */
-
-    PJ_LOG(4,(THIS_FILE, "TX %d bytes %s to %s:%d:\n"
-			 "%s\n"
-			 "--end msg--",
-			 (tdata->buf.cur - tdata->buf.start),
-			 pjsip_tx_data_get_info(tdata),
-			 tdata->tp_info.dst_name,
-			 tdata->tp_info.dst_port,
-			 tdata->buf.start));
-
-    /* Always return success, otherwise message will not get sent! */
-    return PJ_SUCCESS;
-}
-
-/* The module instance. */
-static pjsip_module msg_logger = 
-{
-    NULL, NULL,				/* prev, next.		*/
-    { "mod-siprtp-log", 14 },		/* Name.		*/
-    -1,					/* Id			*/
-    PJSIP_MOD_PRIORITY_TRANSPORT_LAYER-1,/* Priority	        */
-    NULL,				/* load()		*/
-    NULL,				/* start()		*/
-    NULL,				/* stop()		*/
-    NULL,				/* unload()		*/
-    &logger_on_rx_msg,			/* on_rx_request()	*/
-    &logger_on_rx_msg,			/* on_rx_response()	*/
-    &logger_on_tx_msg,			/* on_tx_request.	*/
-    &logger_on_tx_msg,			/* on_tx_response()	*/
-    NULL,				/* on_tsx_state()	*/
-
-};
-
-
-
-/*****************************************************************************
- * Console application custom logging:
- */
-
-
-static FILE *log_file;
-
-
-static void app_log_writer(int level, const char *buffer, int len)
-{
-    /* Write to both stdout and file. */
-
-    if (level <= app.app_log_level)
-	pj_log_write(level, buffer, len);
-
-    if (log_file) {
-	pj_size_t count = fwrite(buffer, len, 1, log_file);
-	PJ_UNUSED_ARG(count);
-	fflush(log_file);
-    }
-}
-
-
-pj_status_t app_logging_init(void)
-{
-    /* Redirect log function to ours */
-
-    pj_log_set_log_func( &app_log_writer );
-
-    /* If output log file is desired, create the file: */
-
-    if (app.log_filename) {
-	log_file = fopen(app.log_filename, "wt");
-	if (log_file == NULL) {
-	    PJ_LOG(1,(THIS_FILE, "Unable to open log file %s", 
-		      app.log_filename));   
-	    return -1;
-	}
-    }
-
-    return PJ_SUCCESS;
-}
-
-
-void app_logging_shutdown(void)
-{
-    /* Close logging file, if any: */
-
-    if (log_file) {
-	fclose(log_file);
-	log_file = NULL;
-    }
-}
-
-
-/*
- * main()
- */
-int main(int argc, char *argv[])
-{
-    unsigned i;
     pj_status_t status;
-
-    /* Must init PJLIB first */
-    status = pj_init();
-    if (status != PJ_SUCCESS)
-	return 1;
 
     /* Get command line options */
     status = init_options(argc, argv);
-    if (status != PJ_SUCCESS)
-	return 1;
-
-    /* Verify options: */
-
-    /* Auto-quit can not be specified for UAS */
-    if (app.auto_quit && app.uri_to_call.slen == 0) {
-	printf("Error: --auto-quit option only valid for outgoing "
-	       "mode (UAC) only\n");
-	return 1;
-    }
-
-    /* Init logging */
-    status = app_logging_init();
-    if (status != PJ_SUCCESS)
-	return 1;
-
-    /* Init SIP etc */
-    status = init_sip();
     if (status != PJ_SUCCESS) {
-	app_perror(THIS_FILE, "Initialization has failed", status);
-	destroy_sip();
-	return 1;
+        error_code = INVALID_ARGUMENT;
+        pj_ansi_sprintf(error_buf, "%s%d - %s\n", error_buf, error_code, error_msgs[error_code]);
+        puts(error_buf);
+        puts(USAGE);
+        return 1;
     }
 
-    /* Register module to log incoming/outgoing messages */
-    pjsip_endpt_register_module(app.sip_endpt, &msg_logger);
+    pj_log_set_level(params.log_level);
 
-    /* Init media */
-    status = init_media();
+    /* Create pjsua first! */
+    status = pjsua_create();
     if (status != PJ_SUCCESS) {
-	app_perror(THIS_FILE, "Media initialization failed", status);
-	destroy_sip();
-	return 1;
+        error_code = PJSUA_CREATE;
+        pj_ansi_sprintf(error_buf, "%s%d - %s\n", error_buf, error_code, error_msgs[error_code]);
+        clean_exit();
     }
 
-    /* Start worker threads */
-#if PJ_HAS_THREADS
-    for (i=0; i<app.thread_count; ++i) {
-	pj_thread_create( app.pool, "app", &sip_worker_thread, NULL,
-			  0, 0, &app.sip_thread[i]);
-    }
-#endif
-
-    /* If URL is specified, then make call immediately */
-    if (app.uri_to_call.slen) {
-	unsigned i;
-
-	PJ_LOG(3,(THIS_FILE, "Making %d calls to %s..", app.max_calls,
-		  app.uri_to_call.ptr));
-
-	for (i=0; i<app.max_calls; ++i) {
-	    status = make_call(&app.uri_to_call);
-	    if (status != PJ_SUCCESS) {
-		app_perror(THIS_FILE, "Error making call", status);
-		break;
-	    }
-	    pj_thread_sleep(app.call_gap);
-	}
-
-	if (app.auto_quit) {
-	    /* Wait for calls to complete */
-	    while (app.uac_calls < app.max_calls)
-		pj_thread_sleep(100);
-	    pj_thread_sleep(200);
-	} else {
-#if PJ_HAS_THREADS
-	    /* Start user interface loop */
-	    console_main();
-#endif
-	}
-
-    } else {
-
-	PJ_LOG(3,(THIS_FILE, "Ready for incoming calls (max=%d)", 
-		  app.max_calls));
-
-#if PJ_HAS_THREADS
-	/* Start user interface loop */
-	console_main();
-#endif
+    if (init_pjsua() != 0) {
+        error_code = PJSUA_INIT;
+        pj_ansi_sprintf(error_buf, "%s%d - %s\n", error_buf, error_code, error_msgs[error_code]);
+        clean_exit();
     }
 
-#if !PJ_HAS_THREADS
-    PJ_LOG(3,(THIS_FILE, "Press Ctrl-C to quit"));
+    params.sip_ipv6 = should_use_ipv6();
+
+    if (create_transports() != 0) {
+        error_code = PJSUA_TRANSPORT_CREATE;
+        pj_ansi_sprintf(error_buf, "%s%d - %s\n", error_buf, error_code, error_msgs[error_code]);
+        clean_exit();
+    }
+
+    pjsua_set_null_snd_dev();
+
+    /* Create application pool for misc. */
+    params.pool = pjsua_pool_create("params", 1000, 1000);
+    if (params.pool == NULL) {
+        error_code = PJPOOL_CREATE;
+        pj_ansi_sprintf(error_buf, "%s%d - %s\n", error_buf, error_code, error_msgs[error_code]);
+        clean_exit();
+    }
+
+    create_account();
+
+    if (params.disable_plc)
+        disable_plc();
+
+    if (pjsua_disable_telephone_event() != 0) {
+        exit(EXIT_FAILURE);
+    }
+
+    /* Initialization is done, now start pjsua */
+    status = pjsua_start();
+    if (status != PJ_SUCCESS) {
+        error_code = PJSUA_START;
+        pj_ansi_sprintf(error_buf, "%s%d - %s\n", error_buf, error_code, error_msgs[error_code]);
+        clean_exit();
+    }
+
+    pj_time_val cleanup_time;
+    pj_gettimeofday(&cleanup_time);
+    pj_time_val delay;
+    delay.sec = MAX_CALL_DURATION_SECS;
+    delay.msec = 0;
+    PJ_TIME_VAL_ADD(cleanup_time, delay);
+
     for (;;) {
-	pj_time_val t = {0, 10};
-	pjsip_endpt_handle_events(app.sip_endpt, &t);
+        pj_thread_sleep(10);
+
+        pj_time_val now;
+        pj_gettimeofday(&now);
+        if (!PJ_TIME_VAL_LTE(now, cleanup_time)) {
+            unsigned i, active_calls = pjsua_call_get_count();
+            PJ_LOG(5, (THIS_FILE, "%d active calls", active_calls));
+            pjsua_call_id call_ids[PJSUA_MAX_CALLS];
+            unsigned call_cnt = PJ_ARRAY_SIZE(call_ids);
+            pj_bzero(&call_ids, sizeof(call_ids));
+            pjsua_enum_calls(call_ids, &call_cnt);
+            for (i = 0; i < call_cnt; ++i) {
+                pj_bool_t active = pjsua_call_is_active(call_ids[i]);
+                if (active && !PJ_TIME_VAL_LTE(now, params.call_expires[call_ids[i]])) {
+                    PJ_LOG(5, (THIS_FILE, "Hanging up expired call %d", call_ids[i]));
+                    pjsua_call_hangup(call_ids[i], 0, NULL, NULL);
+                }
+            }
+            pj_gettimeofday(&cleanup_time);
+            PJ_TIME_VAL_ADD(cleanup_time, delay);
+        }
     }
-#endif
-    
-    /* Shutting down... */
-    destroy_sip();
-    destroy_media();
-
-    if (app.pool) {
-	pj_pool_release(app.pool);
-	app.pool = NULL;
-	pj_caching_pool_destroy(&app.cp);
-    }
-
-    app_logging_shutdown();
-
-    /* Shutdown PJLIB */
-    pj_shutdown();
-
-    return 0;
+    if (!params.no_register)
+        unregister();
 }
-
