@@ -44,12 +44,6 @@
 			linux,code = <KEY_RESTART>;
 			gpios = <&pio 0 GPIO_ACTIVE_LOW>;
 		};
-
-		wps {
-			label = "wps";
-			linux,code = <KEY_WPS_BUTTON>;
-			gpios = <&pio 102 GPIO_ACTIVE_LOW>;
-		};
 	};
 
 	gpio-leds {
