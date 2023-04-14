@@ -14,6 +14,10 @@
 	aliases {
 		serial0 = &uart0;
 		label-mac-device = &gmac1;
+		led-boot = &led_power;
+		led-failsafe = &led_power;
+		led-running = &led_power;
+		led-upgrade = &led_power;
 	};
 
 	chosen {
@@ -51,39 +55,27 @@
 	gpio-leds {
 		compatible = "gpio-leds";
 
-		wifi2g {
-			label = "wifi2g";
-			gpios = <&pio 85 GPIO_ACTIVE_LOW>;
-			default-state = "off";
-		};
-
-		syswhite {
-			label = "sys:white";
+		led_power: sys {
+			label = "sys";
 			gpios = <&pio 16 GPIO_ACTIVE_LOW>;
 			default-state = "off";
 		};
 
-		sysorange {
-			label = "sys:orange";
-			gpios = <&pio 19 GPIO_ACTIVE_LOW>;
-			default-state = "on";
+		sync {
+			label = "sync";
+			gpios = <&pio 18 GPIO_ACTIVE_LOW>;
+			default-state = "off";
 		};
 
-		wanwhite {
-			label = "wan:white";
+		wan {
+			label = "wan";
 			gpios = <&pio 20 GPIO_ACTIVE_LOW>;
 			default-state = "off";
 		};
 
-		wanorange {
-			label = "wan:orange";
-			gpios = <&pio 17 GPIO_ACTIVE_LOW>;
-			default-state = "off";
-		};
-
-		usb {
-			label = "usb:white";
-			gpios = <&pio 18 GPIO_ACTIVE_LOW>;
+		wifi2g {
+			label = "wifi2g";
+			gpios = <&pio 85 GPIO_ACTIVE_LOW>;
 			default-state = "off";
 		};
 	};

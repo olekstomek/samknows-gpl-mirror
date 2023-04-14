@@ -14,8 +14,8 @@ Index: u-boot-2022.10/samknows_whitebox-v9plus_snand_env
 +bootfile_bl2=openwrt-mediatek-mt7622-samknows_whitebox-v9plus-preloader.bin
 +bootfile_fip=openwrt-mediatek-mt7622-samknows_whitebox-v9plus-bl31-uboot.fip
 +bootfile_upg=openwrt-mediatek-mt7622-samknows_whitebox-v9plus-squashfs-sysupgrade.itb
-+bootled_pwr=sys:white
-+bootled_rec=sys:orange on
++bootled_pwr=sys
++bootled_rec=sync
 +bootmenu_confirm_return=askenv - Press ENTER to return to menu ; bootmenu 60
 +bootmenu_default=0
 +bootmenu_delay=0
@@ -79,7 +79,7 @@ Index: u-boot-2022.10/arch/arm/dts/mt7622-samknows-whitebox-v9plus.dts
 ===================================================================
 --- /dev/null
 +++ u-boot-2022.10/arch/arm/dts/mt7622-samknows-whitebox-v9plus.dts
-@@ -0,0 +1,245 @@
+@@ -0,0 +1,233 @@
 +// SPDX-License-Identifier: GPL-2.0
 +/*
 + * Copyright (c) 2022 Alexander Couzens <lynxis@fe80.eu>
@@ -122,39 +122,27 @@ Index: u-boot-2022.10/arch/arm/dts/mt7622-samknows-whitebox-v9plus.dts
 +	gpio-leds {
 +		compatible = "gpio-leds";
 +
-+		wifi2g {
-+			label = "wifi2g";
-+			gpios = <&gpio 85 GPIO_ACTIVE_LOW>;
-+			default-state = "off";
-+		};
-+
-+		syswhite {
-+			label = "sys:white";
++		led_power: sys {
++			label = "sys";
 +			gpios = <&gpio 16 GPIO_ACTIVE_LOW>;
-+			default-state = "off";
-+		};
-+
-+		sysorange {
-+			label = "sys:orange";
-+			gpios = <&gpio 19 GPIO_ACTIVE_LOW>;
 +			default-state = "on";
 +		};
 +
-+		wanwhite {
-+			label = "wan:white";
++		sync {
++			label = "sync";
++			gpios = <&gpio 18 GPIO_ACTIVE_LOW>;
++			default-state = "off";
++		};
++
++		wan {
++			label = "wan";
 +			gpios = <&gpio 20 GPIO_ACTIVE_LOW>;
 +			default-state = "off";
 +		};
 +
-+		wanorange {
-+			label = "wan:orange";
-+			gpios = <&gpio 17 GPIO_ACTIVE_LOW>;
-+			default-state = "off";
-+		};
-+
-+		usb {
-+			label = "usb:white";
-+			gpios = <&gpio 18 GPIO_ACTIVE_LOW>;
++		wifi2g {
++			label = "wifi2g";
++			gpios = <&gpio 85 GPIO_ACTIVE_LOW>;
 +			default-state = "off";
 +		};
 +	};
