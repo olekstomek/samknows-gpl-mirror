@@ -1,5 +1,7 @@
 #!/bin/sh
 
+. /lib/functions.sh
+. /lib/functions/system.sh
 . /lib/functions/uci-defaults.sh
 
 ucidef_set_hostname() {
@@ -12,7 +14,7 @@ ucidef_set_hostname() {
 
 board_config_update
 
-mac=$(cat /sys/class/net/eth0/address)
+mac=$(get_mac_label_dt)
 
 ucidef_set_hostname "SKWB-$mac"
 
