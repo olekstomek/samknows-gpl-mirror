@@ -27,6 +27,9 @@ mediatek_setup_interfaces()
 	xiaomi,redmi-router-ax6s)
 		ucidef_set_interfaces_lan_wan "lan1 lan2 lan3" wan
 		;;
+	samknows,whitebox-v9plus)
+		ucidef_set_interface_wan "lan1 lan2 lan3 lan4 eth0"
+		;;
 	*)
 		ucidef_add_switch "switch0" \
 				  "0:lan" "1:lan" "2:lan" "3:lan" "4:wan" "6u@eth0" "5u@eth1"
@@ -56,11 +59,16 @@ mediatek_setup_macs()
 	ruijie,rg-ew3200gx-pro)
 		lan_mac=$(macaddr_add $(get_mac_label) 1)
 		;;
+	samknows,whitebox-v9plus)
+		wan_mac=$(get_mac_label_dt)
+		;;
 	xiaomi,redmi-router-ax6s)
 		wan_mac=$(mtd_get_mac_ascii bdata ethaddr_wan)
 		label_mac=$wan_mac
 		;;
 	esac
+
+	[ -z "$label_mac" ] && label_mac=$(get_mac_label_dt)
 
 	[ -n "$lan_mac" ] && ucidef_set_interface_macaddr "lan" $lan_mac
 	[ -n "$wan_mac" ] && ucidef_set_interface_macaddr "wan" $wan_mac
