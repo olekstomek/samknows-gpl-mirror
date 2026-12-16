@@ -50,6 +50,8 @@ Każdy katalog to zawartość archiwum bez jednego katalogu najwyższego poziomu
 
 Kompletne, oryginalne archiwa są pod <https://files.samknows.com/~gpl/> ([stan strony](#strona-źródłowa-stan-z-16122026)),
 a ich sumy kontrolne z dnia pobrania w [`SHA256SUMS`](SHA256SUMS).
+Kopia tych samych 14 plików (bez zmian, sumy się zgadzają) jest w release [`gpl-archives-2026-12-16`](https://github.com/olekstomek/samknows-gpl-mirror/releases/tag/gpl-archives-2026-12-16),
+na wypadek gdyby serwer SamKnows przestał działać.
 
 ## Strona źródłowa (stan z 16.12.2026)
 
