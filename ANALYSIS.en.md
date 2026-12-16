@@ -1,6 +1,6 @@
 # Technical analysis of the SamKnows Whitebox GPL code (2011–2023)
 
-**Wersja polska:** [ANALYSIS.md](ANALYSIS.md)
+**Wersja polska:** [ANALYSIS.md](ANALYSIS.md) · The UKE probe in practice: [SMJI.en.md](SMJI.en.md)
 
 This document describes what is in the archives from <https://files.samknows.com/~gpl/> mirrored in this repository.
 It covers how the SamKnows measurement probe ("Whitebox") works, what role OpenWrt plays in it,
@@ -416,7 +416,9 @@ Observations from the code, without testing a live device:
 - **The same service address for 12 years:** `10.98.11.62/24` is an alias in the WR741ND network config (2011), in the WB8 `02_network` (2016)
   and in WB9+ `99_add_factory_ip` (2023, "only for board validation").
 - **Copy-paste traces:** the WB8 WPS script drives `tp-link:blue:wlan2g/5g` LEDs, which exist on the TP-Link Archer C7 (AC1750)
-  but not on the WB8, whose LEDs are named `twsz:green:*`. The `twsz` prefix probably refers to the ODM manufacturer T&W (Shenzhen).
+  but not on the WB8, whose LEDs are named `twsz:green:*`. The `twsz` prefix probably refers to the ODM manufacturer T&W (Shenzhen). Two clues support this: `twsz.com` is the domain
+  of Shenzhen Gongjin Electronics (T&W), and the MAC prefix of the 2025 UKE probe (`24:0B:88`) belongs to its Taicang T&W factory
+  ([SMJI.en.md](SMJI.en.md#3-hardware-the-whitebox-8-up-close)).
 - **The SamKnows feed reveals the hardware fleet:** it has profiles `ac1750`, `ac1750v2` (TP-Link Archer C7), `wdr3600`, `wdr4900`
   (a PowerPC TP-Link), `turris` (CZ.NIC router) and `skwb8`. `pcap.c` adds the WRT54GL, WRT160NL, WNR3500L and ALIX.
 - **"Git everything":** one of the 35 commits removes almost all of `.gitignore`. That explains why the archives contain `bin/`,
@@ -448,6 +450,10 @@ In September 2026 the media described the distribution of "Whitebox 8+" devices
 The code alone does not show which firmware runs in UKE's probes. The closest candidates are `skwb8_v5` (Whitebox 8)
 and `skwb9p_v2` (Whitebox 9+). On a device they can be told apart by the host name (`SKWB8-<mac>` or `SKWB-<mac>`), the banner
 and the file `/etc/samknows/firmwareversion`.
+
+The probe borrowed from UKE in 2025 is the SK-WB8+ model ("Samknows Whitebox 8.0", FCC ID 2AGPP-SKWB8V3) with the same port layout
+as the WB8 on an MT7621, so the closest code is `skwb8_v5` (profile `sk-wb8`). [SMJI.en.md](SMJI.en.md) describes the test of that probe,
+30 days of results, an experiment with traffic that bypasses the probe, the 1 Gb/s limit, and the costs and reception of SMJI.
 
 ## 13. How to reproduce the comparisons
 

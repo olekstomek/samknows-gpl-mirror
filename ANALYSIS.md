@@ -1,6 +1,6 @@
 # Analiza techniczna kodu GPL SamKnows Whitebox (2011–2023)
 
-**English version:** [ANALYSIS.en.md](ANALYSIS.en.md)
+**English version:** [ANALYSIS.en.md](ANALYSIS.en.md) · Test sondy UKE w praktyce: [SMJI.md](SMJI.md)
 
 Ten dokument opisuje, co jest w paczkach z <https://files.samknows.com/~gpl/> zmirrorowanych w tym repozytorium.
 Odpowiada na pytania: jak działa sonda pomiarowa SamKnows („Whitebox”), jaką rolę pełni w niej OpenWrt
@@ -416,7 +416,9 @@ Obserwacje z kodu, bez testów na żywym urządzeniu:
 - **Ten sam adres serwisowy od 12 lat:** `10.98.11.62/24` jest aliasem w sieci WR741ND (2011), w `02_network` WB8 (2016)
   i w `99_add_factory_ip` WB9+ (2023, „only for board validation”).
 - **Ślady kopiuj-wklej:** skrypt WPS w WB8 steruje diodami `tp-link:blue:wlan2g/5g`, które istnieją w TP-Link Archer C7 (AC1750),
-  a nie w WB8, gdzie diody nazywają się `twsz:green:*`. Prefiks `twsz` to prawdopodobnie producent ODM T&W (Shenzhen).
+  a nie w WB8, gdzie diody nazywają się `twsz:green:*`. Prefiks `twsz` to prawdopodobnie producent ODM T&W (Shenzhen). Potwierdzają to dwa tropy: `twsz.com` to domena
+  Shenzhen Gongjin Electronics (T&W), a prefiks MAC sondy UKE z 2025 r. (`24:0B:88`) należy do jej fabryki Taicang T&W
+  ([SMJI.md](SMJI.md#3-sprzęt-whitebox-8-z-bliska)).
 - **Feed SamKnows zdradza flotę sprzętu:** są w nim profile `ac1750`, `ac1750v2` (TP-Link Archer C7), `wdr3600`, `wdr4900`
   (TP-Link na PowerPC), `turris` (router CZ.NIC) i `skwb8`. Kod `pcap.c` dokłada do tego WRT54GL, WRT160NL, WNR3500L i ALIX.
 - **„Git everything”:** jeden z 35 commitów usuwa prawie cały `.gitignore`. To wyjaśnia, dlaczego paczki zawierają `bin/`,
@@ -448,6 +450,10 @@ We wrześniu 2026 r. media opisywały wydawanie urządzeń „Whitebox 8+”
 Z samego kodu nie da się ustalić, który z firmware'ów działa w sondach UKE. Najbliżej są `skwb8_v5` (Whitebox 8)
 i `skwb9p_v2` (Whitebox 9+). Na urządzeniu odróżni je nazwa hosta (`SKWB8-<mac>` albo `SKWB-<mac>`), baner
 i plik `/etc/samknows/firmwareversion`.
+
+Sonda wypożyczona od UKE w 2025 r. to model SK-WB8+ („Samknows Whitebox 8.0”, FCC ID 2AGPP-SKWB8V3) z tym samym układem
+portów co WB8 na MT7621, więc najbliższy jej kod to `skwb8_v5` (profil `sk-wb8`). Test tej sondy, wyniki 30 dni pomiarów,
+eksperyment z ruchem omijającym sondę, limit 1 Gb/s oraz koszty i opinie o SMJI opisuje [SMJI.md](SMJI.md).
 
 ## 13. Jak odtworzyć porównania
 

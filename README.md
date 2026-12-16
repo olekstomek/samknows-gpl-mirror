@@ -7,6 +7,9 @@ Systemu Monitorowania Jakości Internetu UKE.
 
 Analiza techniczna (jak działa sonda, rola OpenWrt, zmiany względem upstreamu): [ANALYSIS.md](ANALYSIS.md) (PL), [ANALYSIS.en.md](ANALYSIS.en.md) (EN).
 
+Sonda UKE w praktyce (30-dniowy test Whitebox 8+, próba zmanipulowania pomiaru, limit 1 Gb/s, koszty, opinie i jak zamówić sondę):
+[SMJI.md](SMJI.md) (PL), [SMJI.en.md](SMJI.en.md) (EN).
+
 Repozytorium ma dwie warstwy:
 
 1. **Gałąź `main`**: każde archiwum rozpakowane do osobnego katalogu, wygodne do przeglądania.
@@ -29,6 +32,7 @@ Repozytorium ma dwie warstwy:
 | `sip_client/`, `sip_server/` | `sip_client.tar.gz`, `sip_server.tar.gz` | 2023-03-30 | Klient i serwer testu SIP/RTP | `sip/pjsip-siprtp` |
 | `gpl_linked_tests_20111101/` | `gpl_linked_tests_20111101.tar.gz` | 2011-11-03 | Testy linkowane z bibliotekami GPL | (tylko `main`) |
 | `docs/` | `GNU_License.pdf`, `SamKnowsRouterAgent-v61-1728898889.pdf` | | Dokumenty PDF | |
+| `docs/smji/` | (spoza serwera SamKnows) | 2025 | Materiały z testu sondy UKE opisanego w [SMJI.md](SMJI.md): zdjęcia, wyniki, zrzuty ekranu, publiczne dokumenty UKE | |
 
 Każdy katalog to zawartość archiwum bez jednego katalogu najwyższego poziomu
 (np. `attitude_adjustment/` w `openwrt_wdr3600_20131104.tar.gz`).
