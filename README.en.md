@@ -50,6 +50,8 @@ To keep the repository easy to browse, the directories do **not** contain:
 
 The complete original archives are at <https://files.samknows.com/~gpl/> ([page snapshot](#source-page-as-of-2026-12-16)),
 and their checksums from the download date are in [`SHA256SUMS`](SHA256SUMS).
+A copy of the same 14 files (unchanged, checksums match) is in the [`gpl-archives-2026-12-16`](https://github.com/olekstomek/samknows-gpl-mirror/releases/tag/gpl-archives-2026-12-16) release,
+in case the SamKnows server goes offline.
 
 ## Source page (as of 2026-12-16)
 
