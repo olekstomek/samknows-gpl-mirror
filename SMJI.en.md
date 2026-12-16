@@ -39,7 +39,8 @@ daily results, UKE documents) are in [`docs/smji/`](docs/smji/). The UKE documen
   traffic that passes through the probe, though. Downloading a file on a laptop plugged into the operator's router next to the probe
   pulled the result from a typical ~622 down to **567.78 Mb/s**, and the probe did not notice. The drop was small because the probe's
   test opens many TCP connections and took about 90% of the line from the laptop. Operator QoS is not needed to explain this,
-  although one experiment cannot rule it out.
+  although one experiment cannot rule it out. Traffic that does flow through the probe is handled as the terms say: the home
+  network plugged in behind the probe caused long blocks without tests on working days.
 - **1 Gb/s limit:** the terms allow measuring lines up to 1 Gb/s, and the probe has 1 GbE ports. Such a port carries at most
   about 941 Mb/s of TCP data, so a 940/940 line cannot be measured with any headroom, and faster lines not at all.
 - **Costs and uptake:** the project cost PLN 20.95 million, including a PLN 12.6 million (net) single-source contract with SamKnows.
@@ -100,20 +101,25 @@ What this tells us:
 
 <img src="docs/smji/img/11-speedtest-laptop.jpg" width="320" alt="Speedtest on a laptop">
 
-A check with Speedtest on a laptop during installation: 626.10 Mb/s download, 639.39 Mb/s upload, 6 ms ping, T-Mobile server.
+A check with Speedtest during installation, on a laptop plugged into a probe LAN port: 626.10 Mb/s download, 639.39 Mb/s upload, 6 ms ping, T-Mobile server.
 
 ```mermaid
 flowchart LR
     OLT["Fiberhost OLT<br/>(street cabinet)"] -- "fibre (POPC)" --> ONT["Fiberhost ONT"]
     ONT --> R["T-Mobile router"]
     R -- "LAN" --> S["Whitebox 8+<br/>(WAN port)"]
+    S -- "LAN" --> O["Omada home network<br/>(many devices)"]
+    R -. "Wi-Fi" .-> W["devices on the<br/>router's Wi-Fi"]
     R -- "LAN, cable<br/>(experiment only)" --> L["laptop"]
     S -. "hourly test" .-> T["SMJI test servers"]
 ```
 
 This is how the probe was connected for almost the whole test: its WAN port straight into the operator's router, as § 30 of the terms
-requires. The laptop was plugged into the router only for the experiment in section 6. For the last day the probe was moved to a TP-Link
-switch in the home network to read its traffic counters in Omada (section 7).
+requires. Behind the probe, in its LAN port, sat the rest of the home network managed by Omada, with many devices, including the
+computer used day to day. Some devices also used the T-Mobile router's Wi-Fi, and that traffic bypassed the probe.
+The laptop was plugged straight into the probe only for the Speedtest and for measuring power draw during a transfer; for the experiment
+in section 6 it went into the router, next to the probe. For the last day the probe was moved to a TP-Link switch inside the home network
+to read its traffic counters in Omada (section 7). From then on nothing flowed through it.
 
 Trivia: both the line and the probe here were paid for by the Digital Poland Operational Programme (POPC). The Fiberhost network
 was built under POPC axis I (broadband networks) and SMJI under axis II (public e-services). T-Mobile sells its service on someone
@@ -164,8 +170,8 @@ Screenshots from the SMJI panel (Plotly charts saved from a browser and a phone)
 
 ### What was done
 
-For almost the whole test the probe's WAN port was plugged straight into the T-Mobile router (diagram in section 4).
-It measures roughly every hour, at the same minute. On 5 Sep 2025 at 18:12–18:14 a large file was downloaded on a laptop
+For almost the whole test the probe's WAN port was plugged straight into the T-Mobile router, with the Omada home network behind it
+(diagram in section 4). It measures roughly every hour, at the same minute. On 5 Sep 2025 at 18:12–18:14 a large file was downloaded on a laptop
 plugged by cable into another LAN port of the same router, next to the probe. The laptop's traffic did not pass through the probe at all.
 
 | | | |
@@ -245,10 +251,12 @@ on only one instance behind a load balancer. Traffic arriving through another en
 The probe has two more possible ways to see the rest of the home, and neither worked:
 
 - **UPnP IGD.** The firmware contains `libminiupnpc` (ANALYSIS.en.md, section 6), so the probe could ask the router for whole-line
-  counters. With the laptop pulling several hundred Mb/s, the test should then have been postponed, yet it ran. Either UPnP was off
-  on the router, or the agent does not use it for this.
-- **Wi-Fi radios.** On WB8 v5 the radios run in `monitor` mode by default (ANALYSIS.en.md, section 5), so the probe can listen to
-  traffic on the air. The laptop's cable is just as invisible to the radio as it is to the switch.
+  counters. UPnP was most likely on (by default) on the T-Mobile router. Had the agent used those counters, the test with the laptop
+  pulling several hundred Mb/s would have been postponed, yet it ran. So it looks like the agent does not use UPnP to detect traffic
+  (or the router does not report line counters over IGD).
+- **Wi-Fi radios.** On WB8 v5 the radios run in `monitor` mode by default (ANALYSIS.en.md, section 5), so the probe could listen to
+  traffic on the air. The laptop's cable is just as invisible to the radio as it is to the switch, and nothing in the data suggests
+  that the probe reacted to devices on the router's Wi-Fi.
 
 The test logic lives in the closed `testpackage.tar.gz` downloaded from the server, so the GPL code cannot settle which of these
 sources the agent really uses.
@@ -262,18 +270,22 @@ median is slightly lower (619.9 instead of 622.7 Mb/s). This may be a trace of a
 
 The missing hours are not spread evenly. At weekends the probe measured 88% of hours (169 of 192), on working days 77% (383 of 499).
 Most gaps are a few long blocks on working days: 12 Aug from 14:00 to midnight, 25–27 Aug from the morning or midday to midnight,
-and 28–29 Aug for most of the day. The blocks end at midnight, and at night the probe measures normally. During the last day,
-when the probe sat on the Omada switch (section 7), it measured all 11 hours.
+and 28–29 Aug for most of the day. The blocks end at midnight, and at night the probe measures normally.
 
 The same in aggregate, by hour of day:
 
 ![Tests per hour](docs/smji/wykresy/pomiary-wg-godziny.en.svg)
 
-The SMJI panel still shows "failed attempts: 0", so it gives no reason. The pattern fits the § 32 mechanism, but only if home
-traffic flowed through the probe. In the installation photos (sections 3 and 4) a white cable is plugged into the probe's LAN1 port.
-If the laptop was connected like that day to day, its traffic on working days blocked the tests, and moving the laptop to the router
-for the experiment lifted the block. If nothing sat behind the probe, the blocks have another source, for example Wi-Fi traffic heard
-by the probe's radios or a cause on the SamKnows side.
+The SMJI panel still shows "failed attempts: 0", so it gives no reason. The topology does, though. For most of the test the whole
+Omada home network, with many devices including the computer used day to day, sat behind the probe. Its traffic flowed through the
+probe's switch, so in hours when it exceeded 200 kb/s the probe postponed tests as § 32 says. At night the network is almost idle
+and the probe measures every hour. The last day fits this: once the probe moved to a switch inside the Omada network and nothing
+flowed through it any more, it measured all 11 hours, including the evening hours 21–23, where on working days about one test in three
+was usually missing. It is only one, mostly night-time day, though, so it is strong circumstantial evidence rather than proof.
+
+So this one test shows both sides of the mechanism. Traffic from the network behind the probe blocked tests (grey blocks in the
+calendar), while the laptop's traffic next to the probe lowered a result (568 Mb/s) because the probe could not see it. The protection
+works exactly as the terms describe: it guards against traffic that passes through the probe, and only against that.
 
 ### How to check it with the next probe
 
@@ -284,7 +296,7 @@ running for at least a quarter of an hour.
 |---|---|---|
 | Many connections next to the probe | Laptop at the router: `iperf3 -c <public server in Poland> -R -P 16 -t 900`, or a multi-connection downloader | The probe gets clearly less, e.g. half: plain TCP sharing. The probe still gets almost full speed: priority (QoS) somewhere on the path. |
 | The same the other way | `iperf3 ... -P 16` without `-R` during the upload test | The same for upload. It also shows how a saturated upload slows the download. |
-| Traffic through a probe LAN port | Laptop in a probe LAN port, same load | According to § 32 the test should be postponed: no test in that hour, rather than a lower result. |
+| Traffic through a probe LAN port | Laptop in a probe LAN port, same load | According to § 32 the test should be postponed: no test in that hour, rather than a lower result. The calendar from this test already points that way. |
 | Traffic over the router's Wi-Fi | Laptop on the router's Wi-Fi, close to the probe | No test: the probe hears Wi-Fi. Lower result: it does not. |
 
 Each trial lowers or removes the certified result for that hour, so it is better to run them when the report is not needed for a
@@ -301,7 +313,12 @@ visible, but any operator headroom will not.
   cannot see.
 - **An installation that follows the terms does not protect against this by design.** § 30 only requires connecting the probe to a free
   LAN port of the operator's router with DHCP (Figure 1 in the terms is a generic router panel). It does not require the home network
-  to sit behind the probe. Devices on the router's other ports are then out of reach of the probe's counters.
+  to sit behind the probe. Devices on the router's other ports and on its Wi-Fi are then out of reach of the probe's counters.
+  In this test the Omada network sat behind the probe, but the router's Wi-Fi did not.
+- **A network behind the probe shifts tests to the night.** On working days the probe measured 95% of night hours (0–7) but only
+  66% of hours between 9:00 and 23:00. The report then leans on the night more than on the evening peak, when lines tend to be
+  busiest. Over 30 days this is no problem, but with the minimum period of two days (§ 1) the result could come almost entirely
+  from the night.
 - **The report does not show it.** Annex 1 lists the result files, but none of them holds foreign traffic, although the 2022 tender
   specification required recording "the amount of background traffic" (OPZ, WMP-7 item 9).
 - **The reverse risk is theoretical but well known.** SMJI test servers sit at internet exchange points (OPZ: EPIX, Equinix, Thinx, TPIX).
@@ -313,7 +330,8 @@ visible, but any operator headroom will not.
 <img src="docs/smji/zrzuty/omada-sonda-1h34m.png" width="300" alt="Omada: probe after 1 h 34 min"> <img src="docs/smji/zrzuty/omada-sonda-10h.png" width="300" alt="Omada: probe after 10 h">
 
 For the last day of the test (from 8 Sep, about 20:40) the probe was plugged into a TP-Link switch managed by an Omada controller,
-precisely to see how much data it uses. During that time it measured every hour without gaps.
+precisely to see how much data it uses. Nothing else flowed through it then, so the port counters are the probe's own traffic only.
+During that time it measured every hour without gaps.
 Omada shows the probe's traffic counters on the switch port (MAC and port blurred). The Polish UI shows uptime in hours
 ("1g 34m" = 1 h 34 min, "10g" = 10 h):
 
@@ -445,7 +463,8 @@ Practical tips from the test:
   a result with your own notes.
 - Traffic from devices that bypass the probe lowers the result, and the probe will not notice. If you want clean results,
   do not saturate the line around the top of the hour. If the home network sits behind the probe, it will postpone tests
-  more often, but the results will be more honest.
+  more often, but the results will be more honest. In this test, with the home network behind it, the probe measured only 66% of
+  hours between 9:00 and 23:00 on working days (section 6).
 - A lower "number of tests" in the panel with zero failures means the probe postponed or skipped tests, most likely because of
   traffic it can see (section 6).
 - The panel only shows yesterday's results. If you want your own history, save the page every day (that is how the PDFs
