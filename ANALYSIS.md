@@ -394,17 +394,32 @@ Obserwacje z kodu, bez testów na żywym urządzeniu:
 
 - `docs/GNU_License.pdf` to nota dołączana do Whiteboxa. Źródła GPL można pobrać z `files.samknows.com/~gpl/` albo zamówić
   na CD (5 GBP plus wysyłka) pod `gplsource@samknows.com`. Oferta obowiązuje trzy lata od ostatniej wysyłki urządzenia.
+  Po przejęciu przez Cisco nota „Open Source Used In SamKnows Router Agent v6.1” (2024) kieruje prośby o kod źródłowy
+  do formularza Cisco (link w PDF), z numerem referencyjnym dokumentu.
 - Paczki z lat 2011–2013 zawierają też `dl/` z tarballami źródeł upstreamu (jądro, GCC, pakiety), co ułatwia odtworzenie buildu.
 - **Czego brakuje w paczkach:**
   - `dcsclient` (2011–2013) jest tylko binarką. To program w przestrzeni użytkownika linkowany z OpenSSL (licencja OpenSSL, nie GPL),
     więc nie musi mieć źródeł.
   - Paczki testowej (`ispmon`) i agenta nie ma. To osobne programy, a granicę tę dodatkowo wzmacnia budowanie przez SDK.
-  - Feed `samknows` jest w paczce WB8 (2017) tylko jako Makefile'e i skrypty. Źródła `skwps` (linkuje `libwpa_ctrl`, licencja BSD)
-    i **modułu jądra `MT7612E_LinuxSTA`** wskazują na prywatne repo Bitbucket. Moduł jądra jest zwykle uznawany
-    za utwór zależny od jądra na GPL, więc brak jego źródeł to możliwa luka w zgodności z GPL. To ocena techniczna, nie prawna.
+  - Feed `samknows` jest w paczce WB8 (2017) tylko jako Makefile'e i skrypty, a sam feed wskazuje w `feeds.conf` prywatne repo
+    (`bitbucket_script:SamKnows/openwrt_packages.git`). Źródła `skwps` też są w prywatnym repo, ale to program w przestrzeni
+    użytkownika linkowany z `libwpa_ctrl` (licencja BSD), więc GPL go nie obejmuje.
+  - **Moduł jądra `MT7612E_LinuxSTA` (WB8, 2016–2017): możliwa luka w zgodności z GPL.** Dowody z paczki `openwrt_skwb8_gpl`:
+    - `.config` wbudowuje pakiet w obraz: `CONFIG_PACKAGE_kmod-MT7612E_LinuxSTA=y`.
+    - `feeds/samknows/MT7612E_LinuxSTA/Makefile` buduje moduł `mt7662e_sta.ko`, ładowany przy starcie (`AutoLoad 91`),
+      ze źródeł z prywatnego repozytorium: `PKG_SOURCE_URL:=bitbucket_script:SamKnows/MT7612E_LinuxSTA.git`,
+      commit `54d3ff21253dc4e543576fb4b5168caf6d2d2422`, wersja `301102`. Makefile nie ma pola `PKG_LICENSE`.
+    - Archiwum nie ma katalogu `dl/` ani żadnej innej kopii tych źródeł (sprawdzone na pełnej liście plików archiwum).
+
+    Moduł ładowany do jądra Linuksa jest zwykle uznawany za utwór zależny od jądra na GPL-2.0, więc jego źródła powinny być
+    częścią „kompletnego kodu źródłowego” z sekcji 3 GPLv2. Nie wiadomo, na jakich warunkach MediaTek przekazał ten sterownik
+    SamKnows, więc to ocena techniczna, nie prawna. Najprostszy sposób, żeby to wyjaśnić, to poprosić SamKnows (dziś Cisco)
+    o te źródła kanałem z oferty GPL. W paczkach z 2023 r. nie da się sprawdzić, czy sterownik nadal jest używany, bo brakuje
+    w nich całego feedu `samknows` (niżej). Łatki `mac80211.sh` w `skwb8_v5` sugerują sterownik oparty na mac80211 (np. otwarty mt76), ale to tylko poszlaka.
   - W paczkach z 2023 r. (`skwb8_v5`, `skwb9p`) **nie ma w ogóle feedu `samknows`** (`samknows-base-files`,
-    `samknows_pstore-reporter`, `samknows_recovery-upgrade-nand`). To prawdopodobnie skrypty i konfiguracja, więc GPL może ich
-    nie obejmować, ale bez nich obrazu nie da się odtworzyć 1:1.
+    `samknows_pstore-reporter`, `samknows_recovery-upgrade-nand`). `feeds.conf` wskazuje go w prywatnym repo
+    `git@github.com:SamKnows/skopenwrt_packages.git` (commit `3df4a7d` w `skwb8_v5`, `8f0645e` w `skwb9p`).
+    To prawdopodobnie skrypty i konfiguracja, więc GPL może ich nie obejmować, ale bez nich obrazu nie da się odtworzyć 1:1.
 - `sip_client` i `sip_server` są wprost na **GPL-2.0**. To nie tylko linkowanie z pjsip (licencja GPL albo komercyjna):
   oba pliki są modyfikacją przykładu `siprtp.c` z pjproject, który sam jest na GPL-2.0+.
   To ten sam powód, dla którego Orange musiał opublikować kod aplikacji „WiFi Calling”.

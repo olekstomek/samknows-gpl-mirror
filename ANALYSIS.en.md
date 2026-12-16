@@ -393,18 +393,34 @@ Observations from the code, without testing a live device:
 
 - `docs/GNU_License.pdf` is the notice shipped with the Whitebox. GPL sources can be downloaded from `files.samknows.com/~gpl/`
   or ordered on CD (GBP 5 plus postage) from `gplsource@samknows.com`. The offer is valid for three years after the last device shipment.
+  After the Cisco acquisition, the "Open Source Used In SamKnows Router Agent v6.1" notice (2024) directs source code requests
+  to a Cisco form (linked in the PDF), quoting the document's reference number.
 - The 2011–2013 archives also contain `dl/` with upstream source tarballs (kernel, GCC, packages), which makes the build easier to reproduce.
 - **What the archives lack:**
   - `dcsclient` (2011–2013) is a binary only. It is a userspace program linked with OpenSSL (OpenSSL licence, not GPL),
     so it does not need sources.
   - The test package (`ispmon`) and the agent are absent. They are separate programs, and building them through the SDK
     reinforces that boundary.
-  - In the WB8 archive (2017) the `samknows` feed has only Makefiles and scripts. The sources of `skwps` (links `libwpa_ctrl`, BSD licence)
-    and of the **`MT7612E_LinuxSTA` kernel module** point to a private Bitbucket repository. A kernel module is usually considered
-    a derivative work of the GPL kernel, so missing source for it is a possible GPL compliance gap. This is a technical assessment, not a legal one.
+  - In the WB8 archive (2017) the `samknows` feed has only Makefiles and scripts, and `feeds.conf` points the feed itself to a private
+    repository (`bitbucket_script:SamKnows/openwrt_packages.git`). The sources of `skwps` are private too, but it is a userspace
+    program linked with `libwpa_ctrl` (BSD licence), so the GPL does not cover it.
+  - **The `MT7612E_LinuxSTA` kernel module (WB8, 2016–2017): a possible GPL compliance gap.** Evidence from the `openwrt_skwb8_gpl` archive:
+    - `.config` builds the package into the image: `CONFIG_PACKAGE_kmod-MT7612E_LinuxSTA=y`.
+    - `feeds/samknows/MT7612E_LinuxSTA/Makefile` builds the `mt7662e_sta.ko` module, loaded at boot (`AutoLoad 91`),
+      from sources in a private repository: `PKG_SOURCE_URL:=bitbucket_script:SamKnows/MT7612E_LinuxSTA.git`,
+      commit `54d3ff21253dc4e543576fb4b5168caf6d2d2422`, version `301102`. The Makefile has no `PKG_LICENSE` field.
+    - The archive has no `dl/` directory and no other copy of these sources (checked against the full file list of the archive).
+
+    A module loaded into the Linux kernel is usually considered a derivative work of the GPL-2.0 kernel, so its sources should be
+    part of the "complete source code" under section 3 of the GPLv2. It is not known on what terms MediaTek gave this driver to
+    SamKnows, so this is a technical assessment, not a legal one. The simplest way to clear it up is to ask SamKnows (now Cisco)
+    for these sources through the channel in the GPL offer. The 2023 archives cannot show whether the driver is still used,
+    because they lack the whole `samknows` feed (below). The `mac80211.sh` patches in `skwb8_v5` suggest a mac80211-based driver
+    (such as the open mt76), but that is only a hint.
   - The 2023 archives (`skwb8_v5`, `skwb9p`) **have no `samknows` feed at all** (`samknows-base-files`,
-    `samknows_pstore-reporter`, `samknows_recovery-upgrade-nand`). These are probably scripts and configuration, so the GPL may
-    not cover them, but without them the image cannot be reproduced 1:1.
+    `samknows_pstore-reporter`, `samknows_recovery-upgrade-nand`). `feeds.conf` points to it in the private repository
+    `git@github.com:SamKnows/skopenwrt_packages.git` (commit `3df4a7d` in `skwb8_v5`, `8f0645e` in `skwb9p`).
+    These are probably scripts and configuration, so the GPL may not cover them, but without them the image cannot be reproduced 1:1.
 - `sip_client` and `sip_server` are explicitly **GPL-2.0**. It is not only linking with pjsip (GPL or commercial licence):
   both files are modifications of the pjproject `siprtp.c` sample, which is itself GPL-2.0+.
   This is the same reason Orange had to publish the code of its "WiFi Calling" app.
