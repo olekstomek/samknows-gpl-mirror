@@ -39,8 +39,8 @@ Każdy katalog to zawartość archiwum bez jednego katalogu najwyższego poziomu
 - `bin/`, `build_dir/`, `staging_dir/`, `tmp/` (wyniki i pliki tymczasowe budowania),
 - metadanych `.svn/` i `.git/` (historia git jest w gałęziach poniżej).
 
-Oryginalne, kompletne archiwa są w [Release](../../releases) tego repo,
-a ich sumy kontrolne w [`SHA256SUMS`](SHA256SUMS).
+Kompletne, oryginalne archiwa są pod <https://files.samknows.com/~gpl/>,
+a ich sumy kontrolne z dnia pobrania w [`SHA256SUMS`](SHA256SUMS).
 
 ## Gałęzie historii
 
