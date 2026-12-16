@@ -59,7 +59,7 @@ Jakości Internetu (SMJI). Wszystkie materiały (zdjęcia, zrzuty, dzienne wynik
 | 08.09.2025, ok. 20:40 | Sonda przepięta z routera operatora do przełącznika TP-Link zarządzanego przez Omadę (rozdział 7) |
 | 08–09.09.2025 | Odczyt liczników ruchu sondy w kontrolerze Omada (rozdział 7) |
 | 09.09.2025, 07:13 | Ostatni pomiar, potem zwrot sondy |
-| 11.09.2025 | Raport z certyfikowanych pomiarów i pismo przewodnie od UKE (dzień po zakończeniu okresu pomiarowego) |
+| 11.09.2025 | Raport z certyfikowanych pomiarów i pismo przewodnie od UKE (dzień po zakończeniu okresu pomiarowego, [podgląd raportu](#jak-wygląda-raport-uke)) |
 | 11.09.2025 | Panel SMJI pokazuje za 10.09 „Brak danych pomiarowych dla podanego numeru próbnika” ([PDF](docs/smji/pomiary/smji-brak-danych-po-zwrocie.pdf)) |
 
 ## 3. Sprzęt: Whitebox 8+ z bliska
@@ -164,6 +164,29 @@ Zrzuty z panelu SMJI (wykresy Plotly zapisane z przeglądarki i telefonu):
 |---|---|---|
 | <img src="docs/smji/zrzuty/smji-pobieranie-2025-08-16.png" width="300" alt="Panel SMJI: pobieranie 16.08"> | <img src="docs/smji/zrzuty/smji-wysylanie-2025-08-16.png" width="300" alt="Panel SMJI: wysyłanie 16.08"> | <img src="docs/smji/img/14-smji-web-phone.jpg" width="160" alt="Panel SMJI na telefonie 5.09"> |
 | 16.08: pobieranie (oś od 612 Mb/s) | 16.08: wysyłanie (oś od 636,5 Mb/s) | 5.09 na telefonie: spadek do 567,78 Mb/s |
+
+### Jak wygląda raport UKE
+
+Raport przychodzi na PUE jako PDF z plikiem podpisu elektronicznego (`.xades`). W tym teście miał 28 stron.
+Poniżej pierwsza, druga i ostatnia strona. Imię i nazwisko, adres, publiczny adres IP i numer sprawy są zakryte szarym polem.
+
+| | | |
+|---|---|---|
+| <img src="docs/smji/zrzuty/raport-uke-1.png" width="300" alt="Raport UKE, strona 1"> | <img src="docs/smji/zrzuty/raport-uke-2.png" width="300" alt="Raport UKE, strona 2"> | <img src="docs/smji/zrzuty/raport-uke-3.png" width="300" alt="Raport UKE, strona 28"> |
+| Strona 1: identyfikator raportu (numer sprawy), data wygenerowania, okres pomiarowy, publiczny adres IP z datą, liczba pomiarów i dane łącza z wniosku | Strona 2: parametry z umowy, wyniki zbiorcze i początek listy wszystkich pomiarów | Strona 28: informacje prawne |
+
+Co warto zauważyć:
+
+- **Raport podaje każdy pomiar.** Po wynikach zbiorczych idzie pełna lista: godzina i prędkość dla każdego z 552 pomiarów pobierania
+  i 559 wysyłania. Z tej listy powstał plik [`raport-godzinowy-utc.csv`](docs/smji/pomiary/raport-godzinowy-utc.csv).
+- **Czas bez strefy.** Pierwszy pomiar ma w raporcie godzinę 11:13, choć w Polsce była 13:13. To ten sam UTC co w panelu.
+- **Jeden adres IP z datą.** Tabela 1 wymienia publiczny adres IP pomiarów z datą 12.08.2025, choć pomiary zaczęły się 11.08.
+  Adres pozwala operatorowi powiązać raport z konkretną usługą.
+- **Literówka w certyfikowanym dokumencie:** w tabeli 1 jest „dowlnoad”.
+- **Raport nie wydaje werdyktu.** Podaje liczby obok prędkości z umowy, ale nie pisze, czy usługa była zgodna z umową.
+  Ostatnia strona wyjaśnia, że raport może posłużyć w reklamacji, a ocena polega na porównaniu wyników z punktu 3
+  z wartościami z umowy. Jednocześnie UKE zastrzega, że na prędkość wpływa też środowisko użytkownika, więc operator
+  mimo negatywnych wyników może wykazać, że usługa była świadczona zgodnie z umową.
 
 ## 6. Czy pomiar da się zmanipulować? Eksperyment z pobieraniem obok sondy
 
@@ -495,15 +518,17 @@ Praktyczne wskazówki z testu:
 | Katalog | Zawartość |
 |---|---|
 | [`docs/smji/img/`](docs/smji/img/) | 14 wybranych zdjęć (z 25), zmniejszonych do 1600 px. Pominięto duplikaty, czyli te same ujęcia zrobione dwa razy. |
-| [`docs/smji/zrzuty/`](docs/smji/zrzuty/) | Menedżer zadań Windows (eksperyment), Omada (liczniki sondy), wykresy z panelu SMJI, okno Streamlit |
+| [`docs/smji/zrzuty/`](docs/smji/zrzuty/) | Menedżer zadań Windows (eksperyment), Omada (liczniki sondy), wykresy z panelu SMJI, okno Streamlit, trzy strony raportu UKE z zakrytymi danymi osobowymi |
 | [`docs/smji/pomiary/`](docs/smji/pomiary/) | 18 dziennych zestawień z panelu SMJI (PDF), wynik „brak danych” po zwrocie i `raport-godzinowy-utc.csv` (1111 wyników z raportu UKE) |
 | [`docs/smji/wykresy/`](docs/smji/wykresy/) | Wykresy SVG z tego dokumentu (PL i EN), generowane z pliku CSV: wyniki godzinowe i kalendarz pomiarów |
 | [`docs/smji/dokumenty/`](docs/smji/dokumenty/) | Publiczne dokumenty UKE: regulamin z 17.09.2024 r. z załącznikami nr 1 i 2, klauzula informacyjna, formularz wniosku, instrukcja zamawiania, informacje o projekcie, certyfikat SMJI, pusty rejestr, opis testu margin squeeze POPC i dokument jakości usług NASK |
 
 Ze względu na prywatność:
 
-- **Nie publikujemy** pisma przewodniego UKE, raportu z certyfikowanych pomiarów ani pliku podpisu (`.xades`).
-  Raport zawiera imię i nazwisko, adres świadczenia usługi i publiczny adres IP. Z raportu wzięto tylko wyniki pomiarów (CSV i tabela w rozdziale 5).
+- **Nie publikujemy** pisma przewodniego UKE, pełnego raportu z certyfikowanych pomiarów ani pliku podpisu (`.xades`).
+  Raport zawiera imię i nazwisko, adres świadczenia usługi, publiczny adres IP i numer sprawy. Z raportu wzięto wyniki pomiarów
+  (CSV i tabela w rozdziale 5) oraz zrzuty trzech stron, na których te dane są zakryte jednolitym szarym polem
+  (nie pikselizacją, której nie da się w pełni zaufać przy tekście).
 - **Zamazano lub ukryto:** ID próbnika (na zdjęciach i w PDF-ach, bo działa jak PIN), adres MAC, numer seryjny,
   adres IPv6 sondy (zawiera MAC) i MAC przełącznika w Omadzie.
 - **Usunięto metadane EXIF**, w tym współrzędne GPS, które były w trzech zdjęciach z telefonu.

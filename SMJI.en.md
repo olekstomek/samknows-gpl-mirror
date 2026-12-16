@@ -60,7 +60,7 @@ daily results, UKE documents) are in [`docs/smji/`](docs/smji/). The UKE documen
 | 8 Sep 2025, about 20:40 | The probe is moved from the operator's router to a TP-Link switch managed by Omada (section 7) |
 | 8–9 Sep 2025 | Reading the probe's traffic counters in the Omada controller (section 7) |
 | 9 Sep 2025, 07:13 | Last measurement, then the probe is returned |
-| 11 Sep 2025 | Certified measurement report and cover letter from UKE (one day after the measurement period ended) |
+| 11 Sep 2025 | Certified measurement report and cover letter from UKE (one day after the measurement period ended, [report preview](#what-the-uke-report-looks-like)) |
 | 11 Sep 2025 | The SMJI panel shows "no measurement data for this probe number" for 10 Sep ([PDF](docs/smji/pomiary/smji-brak-danych-po-zwrocie.pdf)) |
 
 ## 3. Hardware: the Whitebox 8+ up close
@@ -165,6 +165,29 @@ Screenshots from the SMJI panel (Plotly charts saved from a browser and a phone)
 |---|---|---|
 | <img src="docs/smji/zrzuty/smji-pobieranie-2025-08-16.png" width="300" alt="SMJI panel: download 16 Aug"> | <img src="docs/smji/zrzuty/smji-wysylanie-2025-08-16.png" width="300" alt="SMJI panel: upload 16 Aug"> | <img src="docs/smji/img/14-smji-web-phone.jpg" width="160" alt="SMJI panel on a phone, 5 Sep"> |
 | 16 Aug: download (axis starts at 612 Mb/s) | 16 Aug: upload (axis starts at 636.5 Mb/s) | 5 Sep on a phone: the drop to 567.78 Mb/s |
+
+### What the UKE report looks like
+
+The report arrives on the PUE portal as a PDF with an electronic signature file (`.xades`). In this test it had 28 pages.
+Below are the first, second and last pages. The name, address, public IP address and case number are covered with a grey box.
+
+| | | |
+|---|---|---|
+| <img src="docs/smji/zrzuty/raport-uke-1.png" width="300" alt="UKE report, page 1"> | <img src="docs/smji/zrzuty/raport-uke-2.png" width="300" alt="UKE report, page 2"> | <img src="docs/smji/zrzuty/raport-uke-3.png" width="300" alt="UKE report, page 28"> |
+| Page 1: report identifier (case number), generation date, measurement period, public IP address with a date, number of tests and the line details from the application | Page 2: contract parameters, aggregate results and the start of the list of all tests | Page 28: legal information |
+
+Worth noting:
+
+- **The report lists every test.** After the aggregate results comes the full list: time and speed for each of the 552 download
+  and 559 upload tests. The file [`raport-godzinowy-utc.csv`](docs/smji/pomiary/raport-godzinowy-utc.csv) was built from it.
+- **Times without a time zone.** The first test is listed at 11:13, while it was 13:13 in Poland. It is the same UTC as in the panel.
+- **One IP address with a date.** Table 1 lists the public IP address of the tests with the date 12 Aug 2025, although testing started
+  on 11 Aug. The address lets the operator tie the report to a specific service.
+- **A typo in a certified document:** table 1 says "dowlnoad".
+- **The report gives no verdict.** It puts the numbers next to the contract speeds but does not say whether the service met the
+  contract. The last page explains that the report can be used in a complaint and that the assessment compares the results in
+  item 3 with the contract values. At the same time UKE notes that the user's environment also affects speed, so the operator
+  may show that the service met the contract despite negative results.
 
 ## 6. Can a measurement be manipulated? Downloading next to the probe
 
@@ -500,16 +523,17 @@ Practical tips from the test:
 | Directory | Contents |
 |---|---|
 | [`docs/smji/img/`](docs/smji/img/) | 14 selected photos (out of 25), scaled down to 1600 px. Duplicates (the same shot taken twice) were left out. |
-| [`docs/smji/zrzuty/`](docs/smji/zrzuty/) | Windows Task Manager (experiment), Omada (probe counters), charts from the SMJI panel, the Streamlit dialog |
+| [`docs/smji/zrzuty/`](docs/smji/zrzuty/) | Windows Task Manager (experiment), Omada (probe counters), charts from the SMJI panel, the Streamlit dialog, three pages of the UKE report with personal data covered |
 | [`docs/smji/pomiary/`](docs/smji/pomiary/) | 18 daily summaries from the SMJI panel (PDF), the "no data" page after the return, and `raport-godzinowy-utc.csv` (1,111 results from the UKE report) |
 | [`docs/smji/wykresy/`](docs/smji/wykresy/) | SVG charts from this document (PL and EN), generated from the CSV file: hourly results and the test calendar |
 | [`docs/smji/dokumenty/`](docs/smji/dokumenty/) | Public UKE documents: terms of 17 Sep 2024 with Annexes 1 and 2, privacy notice, application form, ordering guide, project information, SMJI certificate, the empty register, the POPC margin squeeze test description and NASK's service quality statement |
 
 For privacy:
 
-- **Not published:** the UKE cover letter, the certified measurement report and the signature file (`.xades`).
-  The report contains the subscriber's name, the service address and the public IP address. Only the measurement results were
-  taken from it (the CSV and the table in section 5).
+- **Not published:** the UKE cover letter, the full certified measurement report and the signature file (`.xades`).
+  The report contains the subscriber's name, the service address, the public IP address and the case number. Taken from it were
+  the measurement results (the CSV and the table in section 5) and screenshots of three pages, with those details covered by a solid
+  grey box (not pixelation, which cannot be fully trusted for text).
 - **Blurred or hidden:** the probe ID (in photos and PDFs, because it works as a PIN), the MAC address, the serial number,
   the probe's IPv6 address (it contains the MAC) and the switch MAC in Omada.
 - **EXIF metadata removed**, including the GPS coordinates found in three phone photos.
