@@ -83,7 +83,7 @@ and picking the commit with the fewest differences.
 | `wr741nd`, `wr1043nd` | OpenWrt trunk SVN r26878 (`0da640d`) | the upstream commit, then `feeds/`, then the SamKnows changes |
 | `wr741ndv4` | OpenWrt trunk SVN r31467 (`4ef95be`) | as above |
 | `wdr3600` | OpenWrt 12.09 Attitude Adjustment SVN r35631 (`1f7d9b7`), working copy r35673 | as above |
-| `skwb8/samknows_firmware1` | OpenWrt 15.05 Chaos Calmer `04d677e` | the original git history from `openwrt_skwb8_gpl` (35 SamKnows commits, 2015–2016). The archive held a shallow copy; its base `9d45714` was attached to the identical upstream tree, so the SamKnows commit hashes differ from the original ones, while the content, authors and dates are the same. |
+| `skwb8/samknows_firmware1` | OpenWrt 15.05 Chaos Calmer `04d677e` | the original git history from `openwrt_skwb8_gpl` (34 SamKnows commits, 2015–2016). The archive held a shallow copy; its base `9d45714` (an SVN import with the same tree as `04d677e`) is kept as a separate commit with an empty diff and attached to upstream `04d677e`, so the SamKnows commit hashes differ from the original ones, while the content, authors and dates are the same. |
 | `skwb8_v5` | LEDE 17.01 `66b071f` (`v17.01.2-48`, 2017-08-01) | the upstream commit, then `feeds/`, then the SamKnows changes |
 | `skwb9p` | OpenWrt main `c3322cf` (2022-11-02) | the upstream commit, then `feeds/`, then `skwb9p`, and finally `skwb9p_v2` |
 

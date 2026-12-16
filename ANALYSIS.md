@@ -46,8 +46,8 @@ i co dokładnie SamKnows zmienił względem oficjalnych wersji OpenWrt.
   klienta `dcsclient`, który aktywuje urządzenie na serwerze DCS (Data Collection Server), ściąga `testpackage.tar.gz`
   do RAM-u (`/tmp/ispmon`) i uruchamia `runonce.sh`. Dzięki temu SamKnows zmienia testy bez wgrywania nowego firmware'u.
 - Najciekawszy problem inżynierski to **wykrywanie ruchu domowników** (cross-traffic), żeby nie mierzyć łącza, gdy ktoś
-  z niego korzysta. Rozwiązanie ewoluowało: od mostka programowego i liczenia pakietów przez libpcap (2011),
-  przez liczniki portów przełącznika i tablicę MAC (WB8, łatki SamKnows z 2020 r. przyjęte do OpenWrt), do mostka
+  z niego korzysta. Rozwiązanie ewoluowało: od mostka programowego i liczników interfejsów (2011),
+  przez liczniki portów przełącznika i tablicę MAC (WB8, łatki SamKnows z 2020 r., z których pierwsza trafiła do OpenWrt), do mostka
   z portem WAN 2,5 GbE na ARM-ie (WB9+, 2023).
 - Dokładne bazy upstream udało się ustalić dla wszystkich siedmiu firmware'ów (rozdział 2), więc każdą zmianę SamKnows
   da się zobaczyć jako diff.
@@ -63,7 +63,7 @@ i co dokładnie SamKnows zmienił względem oficjalnych wersji OpenWrt.
 | `openwrt_wr1043nd_20110501` / `wr1043nd` | 2011-11-03 | TP-Link TL-WR1043ND | Atheros AR9132 | trunk **r26878** | 2.6.37.6 |
 | `openwrt_wr741ndv4_20130502` / `wr741ndv4` | 2013-05-02 | TP-Link TL-WR741ND v4 | Atheros AR9331 | trunk **r31467** (2012-04-24), `4ef95be` | 3.3.3 |
 | `openwrt_wdr3600_20131104` / `wdr3600` | 2013-11-04 | TP-Link TL-WDR3600 | Atheros AR9344 + przełącznik AR8327 | **12.09 Attitude Adjustment** r35631–r35673 (luty 2013), `1f7d9b7` | 3.3.8 |
-| `openwrt_skwb8_gpl` / `skwb8/samknows_firmware1` | 2017-03-21 | **SamKnows Whitebox 8** (SK-WB8) | MediaTek MT7621 (2× MIPS 1004Kc, 880 MHz), 128 MB RAM, 16 MB SPI NOR, Wi-Fi MT7602 + MT7612 | **15.05 Chaos Calmer** `04d677e` (2016-01-12) + 35 commitów SamKnows | 3.18 |
+| `openwrt_skwb8_gpl` / `skwb8/samknows_firmware1` | 2017-03-21 | **SamKnows Whitebox 8** (SK-WB8) | MediaTek MT7621 (2× MIPS 1004Kc, 880 MHz), 128 MB RAM, 16 MB SPI NOR, Wi-Fi MT7602 + MT7612 | **15.05 Chaos Calmer** `04d677e` (2016-01-12) + 34 commity SamKnows | 3.18 |
 | `skwb8_uboot` / `skwb8_uboot` | 2016-10-25 | Whitebox 8 | MT7621 | U-Boot `U-Boot-1_1_3` (`2893ecb`, 2005) z SDK Ralink/MediaTek | – |
 | `skwb8_v5` / `skwb8_v5` | 2023-09-05 | Whitebox 8, firmware „5” | MT7621 | **LEDE 17.01**, `v17.01.2-48-g66b071f` (2017-08-01) | 4.4 |
 | `skwb9p`, `skwb9p_v2` / `skwb9p` | 2023-06-30, 2023-09-05 | **SamKnows Whitebox 9+** (`samknows,whitebox-v9plus`) | MediaTek MT7622 (2× Cortex-A53), 1 GB RAM, 128 MB SPI-NAND, Wi-Fi 6 MT7915, WAN 2,5 GbE (PHY RTL8221), 4 porty LAN (MT7531) | **OpenWrt main** `c3322cf` (2022-11-02, między 22.03 a 23.05) | 5.15 |
@@ -123,7 +123,7 @@ sequenceDiagram
     WB->>DCS: pobranie testpackage.tar.gz
     WB->>WB: rozpakowanie do /tmp/ispmon, uruchomienie runonce.sh
     Note over WB: testy działają z RAM-u według harmonogramu z paczki
-    WB->>DCS: POST /submit (wyniki z /tmp/output), POST /log
+    WB->>DCS: POST /submit (wyniki z /tmp/output)<br/>(POST /log tylko w dcsclient 2011–2013)
 ```
 
 Szczegóły warte uwagi:
@@ -140,13 +140,13 @@ Szczegóły warte uwagi:
   - 2011 (v1.10) to binarka w C z OpenSSL, która generuje parę kluczy RSA urządzenia i wymienia klucze publiczne z DCS
     (nagłówki `X-Unit-PublicKey`, `X-DCS-PublicKey`). Ma opcje wysyłki szyfrowanej (`-S`, `-L`), sprawdza certyfikat
     i zgodność CN z nazwą hosta.
-  - 2012–2013 (v1.11) to ta sama binarka, zbudowana nowszym toolchainem.
+  - 2012–2013 (v1.11) to nowsza wersja tego samego programu, zbudowana nowszym toolchainem (Linaro GCC 4.6 zamiast 4.5).
   - 2016 (WB8) to **340-liniowy skrypt shell na curl** (`feeds/samknows/samknows_base-files/src/usr/sbin/dcsclient`).
     Aktywacja `v=2` opiera się już tylko na adresach MAC, a wymiana kluczy RSA zniknęła. Wysyłka idzie z nagłówkiem
     `X-Encrypted: false` i polega wyłącznie na TLS.
-- Agent nowszych generacji (2024, „SamKnows Router Agent v6.1”) jest napisany w C++. Z noty licencyjnej w `docs/` wynika,
-  że używa boost 1.84, ZeroMQ (cppzmq, azmq), protobuf, curl z nghttp2 (HTTP/2), OpenSSL 3, ffmpeg 6.1, mdns, croncpp,
-  spdlog, fmt, toml11, a biblioteką C jest musl. To agent wbudowywany w routery operatorów. Jego kod nie jest
+- Agent nowszych generacji (2024, „SamKnows Router Agent v6.1”) jest prawdopodobnie napisany w C++, na co wskazują jego biblioteki.
+  Z noty licencyjnej w `docs/` wynika, że używa boost 1.84, ZeroMQ (cppzmq, azmq), protobuf, curl z nghttp2 (HTTP/2), OpenSSL 3, ffmpeg 6.1, mdns, croncpp,
+  spdlog, fmt, toml11, a biblioteką C jest musl. Nazwa wskazuje na agenta wbudowywanego w routery operatorów. Jego kod nie jest
   w paczkach GPL, bo to osobny, zamknięty program.
 
 ## 4. Rola OpenWrt
@@ -178,7 +178,7 @@ Niewiele. Gałęzie historii w tym repo pokazują to wprost:
 | WR741ND / WR1043ND (2011) | 0 (poza drobnicą w `scripts/config`) | `files/`, łatka libpcap, `.config` |
 | WR741ND v4 (2013) | 0 | `files/`, `.config` |
 | WDR3600 (2013) | 2 (`netfilter.mk`, `config-3.3`) | `files/`, `feeds.conf` |
-| WB8 (2016) | 35 commitów, opisanych w rozdziale 8 | DTS płytki, feed `samknows` |
+| WB8 (2016) | 34 commity, opisane w rozdziale 8 | DTS płytki, feed `samknows` |
 | WB8 v5 (2023) | 37 zmienionych i 6 usuniętych względem LEDE 17.01 (plus 12 dodanych łatek i plików) | `lmap/`, łatki MT7530, umdns, iproute2 |
 | WB9+ (2023) | 19 zmienionych względem OpenWrt main (plus 15 dodanych łatek i plików) | DTS, łatki U-Boot, fstools i Ethernetu |
 
@@ -203,22 +203,26 @@ Widać tu cztery rozwiązania:
 
 ```mermaid
 flowchart LR
-    A["2011-2013 WR741ND (v1, v4)<br/>mostek programowy br-lan = eth0 + eth1<br/>libpcap liczy bajty/s"] --> B["2011-2013 WR1043ND, WDR3600<br/>wszystkie porty przełącznika w VLAN 1<br/>liczniki przełącznika, Wi-Fi w trybie monitor"]
+    A["2011-2013 WR741ND (v1, v4)<br/>mostek programowy br-lan = eth0 + eth1<br/>liczniki interfejsu z /proc/net/dev"] --> B["2011-2013 WR1043ND, WDR3600<br/>wszystkie porty przełącznika w VLAN 1<br/>liczniki portu przełącznika, Wi-Fi w trybie monitor"]
     B --> C["2016-2023 WB8<br/>przełącznik MT7530 bez VLAN-ów<br/>liczniki MIB + tablica MAC (ARL)<br/>Wi-Fi jako klient przez WPS"]
     C --> D["2023 WB9+<br/>mostek br-wan = WAN 2,5 GbE + lan1-4<br/>ruch przez CPU ARM"]
 ```
 
-1. **2011–2013: mostek i libpcap.** `files/etc/config/network` w WR741ND (v1 z 2011 r. i v4 z 2013 r.) łączy porty LAN (`eth0`)
+1. **2011–2013: mostek i liczniki.** `files/etc/config/network` w WR741ND (v1 z 2011 r. i v4 z 2013 r.) łączy porty LAN (`eth0`)
    i WAN (`eth1`) w jeden mostek z DHCP. Sonda stoi **szeregowo** między modemem a urządzeniami domowymi, a cały ruch przechodzi przez CPU.
-   Program `gpl_linked_tests_20111101/pcap/pcap.c` otwiera interfejs w trybie promiscuous z `SNAPLEN 60` (tylko nagłówki)
-   i co 5 s (`SAMPLERATE`) zapisuje do pliku liczbę bajtów lub pakietów na sekundę. W wariancie Wi-Fi przestawia kartę
-   w tryb promiscuous/monitor, skanuje sieci (`PCAPWIFISCAN;…`) i liczy pakiety na kanale. Łatka
-   `package/libpcap/patches/300-fix-heavy-cpu-utilization.patch` to backport poprawki libpcap. Bez niej na 400-megahercowym MIPS-ie
-   samo liczenie pakietów zjadało CPU.
+   Program `gpl_linked_tests_20111101/pcap/pcap.c` w wariancie `WR741ND` dla interfejsów przewodowych (`eth0`, `eth1`, `br-lan`)
+   nie używa libpcap: co 5 s (`SAMPLERATE`) czyta liczniki bajtów interfejsu z `/proc/net/dev` (funkcja `execprocdev()`)
+   i zapisuje do plików `<plik>_tx` i `<plik>_rx` przepływność w bajtach na sekundę. libpcap (tryb promiscuous, `SNAPLEN 60`,
+   czyli tylko nagłówki) służy tam do Wi-Fi: program przestawia kartę w tryb monitor, skanuje sieci (`PCAPWIFISCAN;…`)
+   i liczy pakiety na kanale, a na starszych platformach (np. WRT54GL, ALIX) także do liczenia ruchu przewodowego.
+   Łatka `package/libpcap/patches/300-fix-heavy-cpu-utilization.patch` zmienia sposób czekania na pakiety (`poll`) w `pcap-linux.c`.
+   Jej nazwa wskazuje, że bez niej przechwytywanie mocno obciążało słaby procesor.
 2. **2011–2013: przełącznik.** W WR1043ND (przełącznik RTL8366RB) i WDR3600 (AR8327) wszystkie porty są w jednym VLAN-ie,
    a CPU ma tylko DHCP na `eth0`.
-   Ruch domowy jest przełączany sprzętowo i nie dociera do CPU, więc sonda prawdopodobnie odczytuje liczniki portów
-   (MIB) przełącznika. W WDR3600 oba radia Wi-Fi są w trybie `monitor`, czyli pasywnie obserwują eter.
+   Ruch domowy jest przełączany sprzętowo i nie dociera do CPU, więc sonda odczytuje liczniki portów (MIB) przełącznika.
+   Dla WR1043ND potwierdza to `pcap.c`: w wariancie `WR1043ND` co 5 s wywołuje `swconfig dev rtl8366rb port 0 show`
+   i liczy przepływność z `IfInOctets` i `IfOutOctets` portu 0 (funkcja `execswconfig()`). Dla WDR3600 kodu nie ma,
+   więc tam to tylko prawdopodobne. W WDR3600 oba radia Wi-Fi są w trybie `monitor`, czyli pasywnie obserwują eter.
 3. **2016–2023: WB8.** MT7621 ma wbudowany przełącznik MT7530. Konfiguracja `02_network` wyłącza VLAN-y i wrzuca porty 0–4
    oraz CPU do jednej grupy. Żeby agent mógł czytać przełącznik, SamKnows:
    - buduje `swconfig` jako bibliotekę statyczną `libswlib.a` z nagłówkiem `swlib.h` (commit „swconfig: build an independent static library”),
@@ -233,10 +237,12 @@ flowchart LR
    Ruch domowy znów przechodzi przez CPU, więc wystarczą zwykłe liczniki interfejsów Linuksa.
    Port WAN 2,5 GbE prawdopodobnie pozwala mierzyć łącza szybsze niż 1 Gb/s. Przełącznik LAN jest jednak podłączony do CPU
    przez RGMII 1 Gb/s, więc łączny ruch domowników przez sondę jest prawdopodobnie ograniczony do ok. 1 Gb/s.
+   Pasuje do tego specyfikacja z pomocy ThousandEyes: Whitebox 9+ (`skwb9p`, 2023) mierzy do 2,5 Gb/s pobierania
+   i 1 Gb/s wysyłania ([Whitebox Model Specs](https://docs.volunteers.thousandeyes.com/help-center/your-whitebox/whitebox-model-specs)).
 
-Analogia: to jak monitoring obciążenia bazy przed uruchomieniem batcha. Najpierw (2011) „sniffujesz” każde zapytanie,
-potem (2013–2020) czytasz gotowe liczniki z `pg_stat`, a w końcu (2023) dostajesz serwer na tyle mocny, że może stać
-w ścieżce każdego zapytania.
+Analogia: to jak monitoring obciążenia bazy przed uruchomieniem batcha. Najpierw (2011) wszystkie zapytania idą przez
+jeden serwer i liczysz jego ruch, potem (2011–2020) czytasz gotowe liczniki z `pg_stat`, a w końcu (2023) dostajesz serwer
+na tyle mocny, że znów może stać w ścieżce każdego zapytania.
 
 ## 6. Testy i narzędzia pomiarowe widoczne w kodzie
 
@@ -250,7 +256,7 @@ Kodu właściwych testów nie ma, ale da się je częściowo odtworzyć z konfig
 | **Wideo** | fork `openwrt_packages`, commit „Adapt ffmpeg to our needs” | Dodaje demuxery **FLV** i **HLS** do `ffmpeg-custom`, więc prawdopodobnie służy do testów odtwarzania wideo (YouTube, HLS). Router Agent v6.1 też zawiera ffmpeg. |
 | Przepustowość | `.config` WB8: `iperf3` | Klasyczny test TCP i UDP. |
 | Trasa | `mtr`, `traceroute` (własny pakiet w feedzie) | Śledzenie trasy i strat na przeskokach. |
-| Diagnostyka strat w jądrze | `dropwatch`, `kmod-drop_monitor` | Pozwala odróżnić straty na łączu od strat w samej sondzie. |
+| Diagnostyka strat w jądrze | `kmod-drop_monitor` (`.config` WB8 v5); pakiet `dropwatch` jest w feedzie SamKnows od 2016 r., ale nie jest włączony w żadnym `.config` | Pozwala odróżnić straty na łączu od strat w samej sondzie. |
 | Emulacja i generowanie ruchu | `kmod-netem`, `kmod-pktgen` | Generator pakietów w jądrze i emulacja opóźnień, prawdopodobnie do kalibracji i testów laboratoryjnych. |
 | UPnP | `libminiupnpc` | Prawdopodobnie odczyt adresu zewnętrznego i liczników WAN z domowego routera (IGD). |
 | Łącza komórkowe | `kmod-usb-net-qmi-wwan`, `cdc-mbim`, `cdc-ncm`, `huawei-cdc-ncm`, `hso`, `rndis`, `usb-modeswitch`, `uqmi`, `umbim`, `comgt` | WB8 obsługuje modemy USB 3G/4G, więc może mierzyć też internet mobilny. |
@@ -263,7 +269,7 @@ Sonda stoi u obcego człowieka, bez serwisanta, latami. Każda generacja dokład
 | Okres | Mechanizm |
 |---|---|
 | 2011 | Cron co 5 minut ponownie uruchamia `setup.sh`. Codziennie o 6:00 `udhcpcrestart.sh` sprawdza ping do bramy i w razie potrzeby restartuje `udhcpc`. |
-| 2016 (WB8) | O 6:10 `reboot.sh` robi `reboot -f`, jeśli uptime przekracza 7 dni. `bootcount` w środowisku U-Boot jest zerowany po udanym starcie, więc po serii nieudanych U-Boot prawdopodobnie przechodzi do partycji `recovery` (1,8 MB w NOR). Opublikowany `skwb8_uboot` (1.1.3) tej logiki jednak nie zawiera, więc w urządzeniach może działać inny bootloader. Przycisk reset przestaje uruchamiać tryb failsafe. Partycja `factory` (kalibracja radia, MAC) staje się zapisywalna. |
+| 2016 (WB8) | O 6:10 `reboot.sh` robi `reboot -f`, jeśli uptime przekracza 7 dni. `bootcount` w środowisku U-Boot jest zerowany po udanym starcie. Opublikowany `skwb8_uboot` (1.1.3) zwiększa go przy każdym starcie (`lib_mips/board.c`), a gdy przekroczy 3, uruchamia system z przesunięcia `recovery_offset` (domyślnie 0xDE0000, czyli dokładnie za partycją `firmware`, na początku partycji `recovery` o rozmiarze 1,8 MB w NOR). Po 6 próbach licznik wraca do zera. Przycisk reset przestaje uruchamiać tryb failsafe. Partycja `factory` (kalibracja radia, MAC) staje się zapisywalna. |
 | 2023 (WB8 v5) | Failsafe wyłączony w `preinit`, brak logowania na konsoli szeregowej (`inittab`), `bootdelay=0` w U-Boot ustawiane z paczki testowej. |
 | 2023 (WB9+) | **A/B na UBI**: wolumeny `a_fit`/`b_fit` i osobne `a_rootfs_data`/`b_rootfs_data`. Nowy obraz trafia do drugiego slotu i startuje próbnie raz (`ab_try`). Jeśli się nie zgłosi, U-Boot wraca do starego slotu, a w ostateczności startuje obraz `recovery` (initramfs). **pstore/ramoops**: log paniki jądra przeżywa restart w RAM-ie (skompresowany deflate). Gdy U-Boot widzi wpis (`pstore check`), startuje recovery z pakietem `samknows_pstore-reporter`, który prawdopodobnie wysyła raport awarii. Przytrzymanie przycisku reset przy starcie uruchamia recovery, a przytrzymanie przez 22 s włącza pobieranie obrazu przez TFTP w pętli. |
 
@@ -284,7 +290,7 @@ Upstream jest prawie nietknięty, a wszystko jest w `files/`:
   bo urządzenie nie routuje, a conntrack kosztuje CPU i dodaje opóźnienia,
 - `libtree.so` (WDR3600): binarna biblioteka drzew BST, RB i AVL, prawdopodobnie zależność agenta.
 
-### 2016 (WB8, 35 commitów Cristiana Moralesa Vegi)
+### 2016 (WB8, 34 commity Cristiana Moralesa Vegi)
 
 Pełna historia jest w gałęzi `skwb8/samknows_firmware1`. Najważniejsze commity:
 
@@ -310,9 +316,12 @@ Poza `files/`, `lmap/` i `.config` `git diff` obejmuje 55 ścieżek (37 zmienion
 - utwardzenie: brak logowania na konsoli (`inittab`), wyłączony failsafe (`preinit`), dropbear na 2222 **tylko z kluczem**
   (`PasswordAuth off`, `RootPasswordAuth off`),
 - `sysctl.conf`: usunięte ustawienia routera (`ip_forward`, conntrack), bo urządzenie jest hostem, a nie routerem,
-- **`lmap/lmap-tools.sh`**: po zbudowaniu obrazu skrypt wycina z niego `gdb`, `gdbserver`, `strace`, `tcpdump`, `socat`, `netcat`,
-  `dd`, `xxd`, `hexdump`, `objdump`, `strings`, `opkg`, `fwtool`, a nawet `dropbear` i `openvpn`. W ich miejsce zostawia
-  dowiązania do `/ispmon/removed-tools/…`, a wycięte binarki pakuje do `removed-tools.tgz`. Narzędzia pojawiają się
+- **narzędzia wycięte z obrazu**: katalog `files/` w archiwum ma 16 dowiązań symbolicznych do `/ispmon/removed-tools/…`
+  w miejscu `gdb`, `gdbserver`, `strace`, `tcpdump`, `socat`, `netcat`, `dd`, `xxd`, `hexdump`, `objdump`, `strings`, `opkg`,
+  `fwtool`, a nawet `dropbear` i `openvpn`. Dowiązania nadpisują w obrazie prawdziwe binarki. Skrypt **`lmap/lmap-tools.sh`**,
+  uruchamiany po zbudowaniu obrazu, sprawdza, czy żadna z nich nie przeciekła, a oryginały pakuje do `removed-tools.tgz`.
+  (Te dowiązania wskazują poza drzewo, więc w gałęziach `main` i `skwb8_v5` tego mirrora ich brakuje. Widać je w oryginalnym
+  `skwb8_v5.tar.gz`, np. `tar -tvzf skwb8_v5.tar.gz | grep removed-tools`.) Narzędzia pojawiają się
   w systemie tylko wtedy, gdy dostarczy je paczka testowa z serwera. Ten sam skrypt dokłada do paczki krok ustawiający
   `bootdelay 0` w U-Boot dla firmware'u w wersji 4 („Prevent u-boot access”),
 - przełącznik MT7530: odczyt ARL, zerowanie MIB i czyszczenie ARL per port (łatki z 2020 r.),
@@ -354,7 +363,7 @@ Poza `files/` i `.config` diff obejmuje 34 ścieżki (19 zmienionych, 15 dodanyc
 Względem upstreamowego U-Boot 1.1.3 z 2005 r. diff ma 87 zmienionych plików, 227 dodanych i 3487 usuniętych.
 To typowy obraz SDK producenta układu: wycięte wszystkie obce płytki i architektury, dodana płytka `rt2880`
 z obsługą MT7621 (DDR3, SPI flash, przełącznik), a konfiguracja w `.config` (`MT7621_ASIC_BOARD`, `MT7621_CPU_880MHZ`,
-`ON_BOARD_1024M_DRAM_COMPONENT`). Nie widać tu logiki `bootcount` ani partycji `recovery`.
+`ON_BOARD_1024M_DRAM_COMPONENT`). SamKnows lub producent dopisał w `lib_mips/board.c` licznik `bootcount` i start z partycji `recovery` po więcej niż 3 nieudanych startach (rozdział 7).
 
 ### SIP (gałąź `sip/pjsip-siprtp`)
 
@@ -367,7 +376,8 @@ wciąż mają nagłówek `$Id: siprtp.c 5035 …`). Drugi commit gałęzi pokazu
 Obserwacje z kodu, bez testów na żywym urządzeniu:
 
 - **2011–2013: wspólne dane logowania w obrazie.** `files/etc/passwd` (WR741ND) i `files/etc/shadow` (WDR3600) zawierają
-  hash hasła roota w formacie MD5-crypt (`$1$…`), prawdopodobnie ten sam dla wszystkich sond danej generacji.
+  hash hasła roota w formacie MD5-crypt (`$1$…`). W paczkach WR741ND, WR1043ND i WR741ND v4 to ten sam hash,
+  więc prawdopodobnie był wspólny dla wszystkich sond tych generacji.
   Dropbear na porcie 2222 przyjmuje logowanie hasłem roota. MD5-crypt jest dziś łatwy do łamania na GPU.
 - **2016 (WB8): telnet włączony bezwarunkowo.** Commit „Enable telnet unconditionally” zastępuje upstreamową logikę
   „telnet tylko bez hasła roota” zwykłym `login`. Hasło roota jest ustawione w obrazie.
@@ -418,7 +428,7 @@ Obserwacje z kodu, bez testów na żywym urządzeniu:
     w nich całego feedu `samknows` (niżej). Łatki `mac80211.sh` w `skwb8_v5` sugerują sterownik oparty na mac80211 (np. otwarty mt76), ale to tylko poszlaka.
   - W paczkach z 2023 r. (`skwb8_v5`, `skwb9p`) **nie ma w ogóle feedu `samknows`** (`samknows-base-files`,
     `samknows_pstore-reporter`, `samknows_recovery-upgrade-nand`). `feeds.conf` wskazuje go w prywatnym repo
-    `git@github.com:SamKnows/skopenwrt_packages.git` (commit `3df4a7d` w `skwb8_v5`, `8f0645e` w `skwb9p`).
+    `git@github.com:SamKnows/skopenwrt_packages.git` (commit `3df4a7d` w `skwb8_v5`, `8f0645e` w `skwb9p`, `9a7cc7a` w `skwb9p_v2`).
     To prawdopodobnie skrypty i konfiguracja, więc GPL może ich nie obejmować, ale bez nich obrazu nie da się odtworzyć 1:1.
 - `sip_client` i `sip_server` są wprost na **GPL-2.0**. To nie tylko linkowanie z pjsip (licencja GPL albo komercyjna):
   oba pliki są modyfikacją przykładu `siprtp.c` z pjproject, który sam jest na GPL-2.0+.
@@ -436,12 +446,12 @@ Obserwacje z kodu, bez testów na żywym urządzeniu:
   ([SMJI.md](SMJI.md#3-sprzęt-whitebox-8-z-bliska)).
 - **Feed SamKnows zdradza flotę sprzętu:** są w nim profile `ac1750`, `ac1750v2` (TP-Link Archer C7), `wdr3600`, `wdr4900`
   (TP-Link na PowerPC), `turris` (router CZ.NIC) i `skwb8`. Kod `pcap.c` dokłada do tego WRT54GL, WRT160NL, WNR3500L i ALIX.
-- **„Git everything”:** jeden z 35 commitów usuwa prawie cały `.gitignore`. To wyjaśnia, dlaczego paczki zawierają `bin/`,
-  `build_dir/`, obiekty `.o` i `dl/`.
+- **„Git everything”:** jeden z 34 commitów usuwa prawie cały `.gitignore` (zostają tylko `/feeds/packages` i `/feeds/samknows`).
+  Dzięki temu w repo WB8 są wersjonowane `.config`, `feeds.conf`, `files/` i `package/feeds`, czyli cała konfiguracja buildu.
 - **Data graniczna `1206316800`** w `setup.sh` to 24 marca 2008 r. Prawdopodobnie nieprzypadkowo, bo SamKnows powstał w 2008 r.
-- **WB8 w upstreamie:** obsługa SK-WB8 przeszła na liście openwrt-devel **10 wersji łatki** w kwietniu 2016 r. Ostatnie poprawki
-  w upstreamie są z 2022 r. („fix booting on Samknows SK-WB8”, Piotr Dymacz) i z 2024 r. (częstotliwość Wi-Fi, Mieczysław Nalewaj).
-  Obaj autorzy ostatnich zmian noszą polskie nazwiska.
+- **WB8 w upstreamie:** obsługa SK-WB8 przeszła na liście openwrt-devel **10 wersji łatki** w kwietniu 2016 r. Wśród późniejszych
+  poprawek są commity z 2022 r. („fix booting on Samknows SK-WB8”, Piotr Dymacz) i z 2024 r. (częstotliwość Wi-Fi, Mieczysław Nalewaj).
+  Obaj autorzy noszą polskie nazwiska. Plik DTS zmieniały też później ogólne porządki w `ramips` (ostatnio w czerwcu 2025 r.).
 - **`gro off`:** WB8 wyłącza Generic Receive Offload na `eth0`. GRO skleja pakiety w jądrze, co zafałszowuje pomiary
   (czasy, liczbę pakietów i to, co widzi pcap).
 - **Cisco:** SamKnows został przejęty przez Cisco 12 września 2023 r. ([Cisco](https://www.cisco.com/c/en/us/about/corporate-strategy-office/acquisitions/samknows.html)).
@@ -467,7 +477,9 @@ i `skwb9p_v2` (Whitebox 9+). Na urządzeniu odróżni je nazwa hosta (`SKWB8-<ma
 i plik `/etc/samknows/firmwareversion`.
 
 Sonda wypożyczona od UKE w 2025 r. to model SK-WB8+ („Samknows Whitebox 8.0”, FCC ID 2AGPP-SKWB8V3) z tym samym układem
-portów co WB8 na MT7621, więc najbliższy jej kod to `skwb8_v5` (profil `sk-wb8`). Test tej sondy, wyniki 30 dni pomiarów,
+portów co WB8 na MT7621, więc najbliższy jej kod to `skwb8_v5` (profil `sk-wb8`). ThousandEyes podaje dla Whitebox 8+
+osobny kod modelu `skwb8p` i rok 2022, więc firmware tej sondy może się różnić od opublikowanego `skwb8_v5`
+([Whitebox Model Specs](https://docs.volunteers.thousandeyes.com/help-center/your-whitebox/whitebox-model-specs)). Test tej sondy, wyniki 30 dni pomiarów,
 eksperyment z ruchem omijającym sondę, limit 1 Gb/s oraz koszty i opinie o SMJI opisuje [SMJI.md](SMJI.md).
 
 ## 13. Jak odtworzyć porównania
@@ -483,7 +495,7 @@ git diff --stat origin/wdr3600~1 origin/wdr3600
 git diff --stat origin/skwb8_v5~1 origin/skwb8_v5
 git diff --stat origin/skwb9p~2 origin/skwb9p~1        # skwb9p względem OpenWrt main c3322cf
 git diff --stat origin/skwb9p~1 origin/skwb9p          # skwb9p -> skwb9p_v2
-git log --oneline origin/skwb8/samknows_firmware1 | head -36   # 35 commitów SamKnows na Chaos Calmer
+git log --oneline origin/skwb8/samknows_firmware1 | head -35   # 34 commity SamKnows i commit bazowy (kopia 04d677e)
 
 # feedy, U-Boot i SIP
 git diff origin/feeds/wdr3600/packages~1 origin/feeds/wdr3600/packages -- libs/curl/Makefile

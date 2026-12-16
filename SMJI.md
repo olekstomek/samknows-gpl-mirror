@@ -54,7 +54,7 @@ Jakości Internetu (SMJI). Wszystkie materiały (zdjęcia, zrzuty, dzienne wynik
 |---|---|
 | 25.07.2025 | Prezes UKE podpisuje certyfikat SMJI ([`certyfikat_smji.pdf`](docs/smji/dokumenty/certyfikat_smji.pdf)). Formularz wniosku z PUE w materiałach autora ma tę samą datę wygenerowania. |
 | 07.08.2025 | Zdjęcie szafy Fiberhost, do której podłączone jest łącze (rozdział 4) |
-| 11.08.2025, 13:13 | Pierwszy pomiar w raporcie UKE |
+| 11.08.2025, 13:12–13:13 | Pierwsze pomiary w raporcie UKE (wysyłanie 13:12, pobieranie 13:13) |
 | 05.09.2025, 18:12–18:14 | Eksperyment: pobieranie pliku laptopem wpiętym do routera operatora (rozdział 6) |
 | 08.09.2025, ok. 20:40 | Sonda przepięta z routera operatora do przełącznika TP-Link zarządzanego przez Omadę (rozdział 7) |
 | 08–09.09.2025 | Odczyt liczników ruchu sondy w kontrolerze Omada (rozdział 7) |
@@ -78,9 +78,13 @@ Jakości Internetu (SMJI). Wszystkie materiały (zdjęcia, zrzuty, dzienne wynik
 Co z tego wynika:
 
 - **Model i platforma.** Na tabliczce jest „Whitebox 8.0”, a na pudełku i w nazwie UKE „Whitebox 8+”. Blog SamKnows
-  zapowiadał ten model hasłem „Same Whitebox, new antennas”. Starsza wersja SK-WB8 (FCC ID 2AGPP-SK-WB8V2) ma MediaTek MT7621A
+  zapowiadał ten model hasłem „Same Whitebox, new antennas” (strona przekierowuje dziś na ThousandEyes, więc tego nie dało się
+  ponownie sprawdzić). Pomoc ThousandEyes podaje dla Whitebox 8+ kod modelu `skwb8p`, rok 2022 i pomiar do 1 Gb/s w obu kierunkach
+  ([Whitebox Model Specs](https://docs.volunteers.thousandeyes.com/help-center/your-whitebox/whitebox-model-specs)). Starsza wersja SK-WB8 (FCC ID 2AGPP-SK-WB8V2) ma MediaTek MT7621A
   (2 rdzenie MIPS, 880 MHz), 128 MiB RAM, 16 MiB flash, Wi-Fi MT7603E (2,4 GHz) i MT7612E (5 GHz), 1×WAN i 4×LAN 1 GbE
   oraz USB 2.0 ([TechInfoDepot](https://techinfodepot.shoutwiki.com/wiki/SamKnows_SK-WB8), [fcc.report](https://fcc.report/FCC-ID/2AGPP-SK-WB8V2)).
+  Kod SamKnows z 2016 r. (`CONFIG_RT_FIRST_CARD=7602` w sterowniku `MT7612E_LinuxSTA`) i autor obsługi WB8 w OpenWrt
+  („MT7602EN device ID (shows up as 7612)”) wskazują jednak dla 2,4 GHz układ MT7602, a nie MT7603E.
   Układ portów na zdjęciach jest ten sam. W gałęzi `skwb8_v5` jest dokładnie jeden profil tej rodziny:
   `Device/sk-wb8` w `target/linux/ramips/image/mt7621.mk` z plikiem DTS `SK-WB8.dts`.
   Nie da się stwierdzić z zewnątrz, którą wersję firmware'u miała sonda UKE, ale najbliższy kod to `skwb8_v5`
@@ -147,7 +151,7 @@ Obserwacje:
 
 - **Operator daje zapas.** Pobieranie zatrzymuje się na ~622,8 Mb/s, a wysyłanie na ~637,2 Mb/s, czyli 3,8% i 6,2% powyżej umowy.
   To typowe: ogranicznik prędkości (shaper) ustawia się trochę wyżej niż wartość z umowy, żeby po odjęciu narzutu protokołów
-  klient w Speedteście widział pełne 600. Wysyłanie jest wyjątkowo równe (rozrzut rzędu 0,1 Mb/s).
+  klient w Speedteście widział pełne 600. Wysyłanie jest wyjątkowo równe (połowa pomiarów mieści się w przedziale 0,06 Mb/s).
 - **Kolejność testów.** W większości godzin wysyłanie kończy się o :12, a pobieranie o :13 (czas zakończenia testu).
 - **Czas w raporcie to UTC, choć nigdzie tego nie napisano.** Wynik eksperymentu z 18:14 czasu polskiego jest w raporcie i na
   wykresie panelu jako 16:14. Załącznik nr 1 do regulaminu podaje, że czas jest zapisywany „wg czasu lokalnego urządzenia
@@ -228,7 +232,7 @@ Spadek był mały, choć laptop pobierał setki Mb/s. Rachunek zgadza się jedna
    do regulaminu). TCP dzieli łącze mniej więcej po równo między połączenia, a nie między urządzenia. Analogia z systemu płatności:
    jeśli pula 9 połączeń do bazy obsługuje zapytania po kolei, a 8 z nich trzyma serwis rozliczeń, to rozliczenia dostaną
    ok. 8/9 przepustowości, choć nikt nie ustawił im priorytetu.
-2. **Opóźnienie (RTT).** Serwery testowe SMJI stoją w polskich punktach wymiany ruchu, kilka milisekund od abonenta.
+2. **Opóźnienie (RTT).** Według OPZ serwery testowe SMJI stoją w polskich punktach wymiany ruchu (regulamin mówi o „neutralnym punkcie sieci”), kilka milisekund od abonenta.
    Połączenie z krótszym RTT szybciej rozpędza okno TCP i po każdej stracie pakietu szybciej wraca do pełnej prędkości,
    więc w kolejce routera wygrywa z połączeniem do dalszego serwera.
 
@@ -260,7 +264,7 @@ flowchart TD
     B -- nie --> C["Test: wiele połączeń TCP,<br/>najpierw wysyłanie, potem pobieranie"]
     B -- tak --> D["Pauza ok. 1 min<br/>i ponowna próba"]
     D --> B
-    D -- "po 5 próbach" --> E["Cykl pominięty do następnej godziny<br/>(w panelu: mniej pomiarów, 0 porażek)"]
+    D -- "po 5 ponowieniach" --> E["Cykl pominięty do następnej godziny<br/>(w panelu: mniej pomiarów, 0 porażek)"]
     C --> F["Wynik w raporcie"]
 ```
 
@@ -283,7 +287,7 @@ Sonda ma jeszcze dwie możliwe drogi, żeby zobaczyć resztę domu, i żadna nie
 Logika testów jest w zamkniętej paczce `testpackage.tar.gz` pobieranej z serwera, więc z kodu GPL nie da się rozstrzygnąć,
 których z tych źródeł agent naprawdę używa.
 
-Drobna ciekawostka: wynik z 18:14 ma minutę opóźnienia względem typowego :13. Takich pomiarów pobierania jest 35 z 552
+Drobna ciekawostka: wynik z 18:14 ma minutę opóźnienia względem typowego :13. Pomiarów pobierania zakończonych o :14 lub później (32 o :14 i 3 o :15) jest 35 z 552
 i mają nieco niższą medianę (619,9 zamiast 622,7 Mb/s). Może to ślad pauzy i ponownej próby, ale z raportu nie da się tego potwierdzić.
 
 ### Kiedy sonda odkładała testy
@@ -341,8 +345,8 @@ więc spadek będzie widać, a ewentualnego zapasu operatora już nie.
   między 9 a 23. Raport opiera się wtedy bardziej na nocy niż na wieczornym szczycie, kiedy łącza bywają najbardziej obciążone.
   Przy 30 dniach to nie problem, ale przy minimalnym okresie dwóch dób (§ 1) wynik mógłby pochodzić prawie tylko z nocy.
 - **Raport tego nie pokazuje.** Załącznik nr 1 wymienia pliki z wynikami testów, ale nie ma w nim pliku z ruchem obcym,
-  choć specyfikacja przetargowa z 2022 r. wymagała rejestrowania „wielkości ruchu w tle” (OPZ, WMP-7 pkt 9).
-- **Odwrotne ryzyko jest teoretyczne, ale znane.** Serwery testowe SMJI stoją w punktach wymiany ruchu (OPZ: EPIX, Equinix, Thinx, TPIX).
+  choć specyfikacja przetargowa z 2022 r. wymieniała „wielkość ruchu w tle” wśród czynników, które system ma w miarę możliwości uwzględniać i identyfikować (OPZ, WMP-7 pkt 9).
+- **Odwrotne ryzyko jest teoretyczne, ale znane.** Według OPZ serwery testowe SMJI miały stanąć w punktach wymiany ruchu (EPIX, Equinix, Thinx, TPIX).
   Operator, który chciałby wypaść lepiej, mógłby traktować ruch do tych adresów priorytetowo. To ogólna słabość każdego systemu
   z publicznie znanymi serwerami testowymi. W tym teście nic na to nie wskazuje, a pierwsza próba z tabeli powyżej by to sprawdziła.
 
@@ -368,7 +372,7 @@ w każdym kierunku (OPZ, WMP-6 pkt 8), ale umowę zawarto później z wolnej rę
 czy Omada liczy GB czy GiB, a liczniki przełącznika nie są przyrządem pomiarowym. Wieczorem ruch był większy
 (3,92 GB w pierwszych 1,5 h, czyli przy dwóch cyklach), prawdopodobnie przez inne testy z katalogu SamKnows (wideo, CDN, gry, rozdział 11).
 
-W skali miesiąca daje to **rzędu 1 TB** przy łączu 600/600 (od ~0,85 TB przy samych nocnych cyklach do ~1,2 TB przy tempie z całych 10 h).
+W skali miesiąca daje to **rzędu 1 TB** przy łączu 600/600 (od ~0,9 TB przy samych nocnych cyklach do ~1,2 TB przy tempie z całych 10 h).
 Przy łączu 940/940 będzie proporcjonalnie więcej. Na światłowodzie zwykle nie ma limitów, ale warto o tym wiedzieć.
 
 | | |
@@ -436,8 +440,8 @@ Co to znaczy w praktyce:
 ### Opinie
 
 - **ISPortal, „Nowy system pomiarowy UKE – wtopa dekady?”** (12.05.2026): 51 zestawów to wynik „kompromitująco niski” na tle
-  ok. 3 mln testów miesięcznie w SpeedTest.pl. Zarzuty: „urzędnicze zapętlenie” (żeby udowodnić, że internet nie działa,
-  trzeba mieć działający internet i Profil Zaufany), mała wartość dla problemów występujących nieregularnie, brak publicznych
+  ok. 3 mln testów w SpeedTest.pl w samym kwietniu 2025 r. Zarzuty: „urzędnicze zapętlenie” (żeby udowodnić, że internet nie działa,
+  trzeba mieć działający internet, by przejść procedurę na PUE), mała wartość dla problemów występujących nieregularnie, brak publicznych
   wskaźników (koszt pomiaru, czas od wniosku do raportu). Autor pyta też o łańcuch dostaw: dokumentacja FCC wskazuje producentów
   z Chin (Taicang T&W Electronics i Shenzhen Gongjin Electronics), ale zaznacza, że nie twierdzi bez dowodów, iż to dostawcy
   wysokiego ryzyka ([ISPortal](https://isportal.pl/wtopa-dekady/)).
@@ -465,9 +469,9 @@ Stan na grudzień 2026 r., według instrukcji UKE i regulaminu (kopie w [`docs/s
    Instrukcja ze zrzutami: [`jak_zamowic_urzadzenie_pomiarowe...pdf`](docs/smji/dokumenty/jak_zamowic_urzadzenie_pomiarowe_do_weryfikacji_jakosci_uslug_dostepu_do_internetu.pdf).
 3. **Bez Profilu Zaufanego.** Od 14.04.2026 r. w wyjątkowych przypadkach można złożyć wniosek papierowy
    ([`zalacznik_nr_2_do_regulaminu_uslugi_smji.pdf`](docs/smji/dokumenty/zalacznik_nr_2_do_regulaminu_uslugi_smji.pdf))
-   i potwierdzić tożsamość dowodem u pracownika UKE.
+   i złożyć go osobiście w siedzibie UKE w Warszawie (ul. Giełdowa 7/9), gdzie pracownik sprawdza dowód tożsamości (§ 14 ust. 2 regulaminu z 14.04.2026 r.).
 4. **Przesyłka.** UKE wysyła na swój koszt zestaw: sondę, zasilacz, kabel RJ-45, instrukcję i etykietę zwrotną (§ 15–16).
-   Jedna osoba może zamówić jeden zestaw (§ 17). Gdy sond brakuje, pierwszeństwo mają osoby, które najdłużej nie mierzyły (§ 19).
+   Jedna osoba może zamówić jeden zestaw (§ 17). Gdy sond brakuje, pierwszeństwo mają osoby zamawiające po raz pierwszy, a potem te, które najdłużej nie mierzyły (§ 19).
 5. **Podłączenie.** Wolny port LAN routera operatora z włączonym DHCP i gniazdko 230 V (§ 30). Tylko łącza stacjonarne
    do 1 Gb/s i przewodowa sieć Ethernet (§ 37–39).
 6. **Pomiar.** Do 24 pomiarów na dobę. Okres pomiarowy to co najmniej dwie doby (§ 1), w tym teście było to 30 dni.
@@ -503,7 +507,7 @@ Praktyczne wskazówki z testu:
   z kopią z sierpnia 2025 r. (SHA-256 `c3d529d7…`, [kopia](docs/smji/dokumenty/rejestr_smji_29_12_2023.xlsx)).
 - **Katalog testów jest szeroki.** Załącznik nr 1 do regulaminu opisuje ponad 40 rodzajów plików z wynikami. Oprócz prędkości
   są tam opóźnienie pod obciążeniem, DNS, przeglądanie stron, CDN, wideokonferencje, media społecznościowe, YouTube, Netflix
-  i opóźnienia do serwerów ok. 25 gier (od Among Us po World of Warcraft). Nazwy plików (`curr_httpgetmt`, `curr_webget`, `curr_dlping`)
+  i opóźnienia do serwerów 23 gier (od Among Us po World of Warcraft). Nazwy plików (`curr_httpgetmt`, `curr_webget`, `curr_dlping`)
   to nazwy testów SamKnows. To pasuje do [ANALYSIS.md](ANALYSIS.md#6-testy-i-narzędzia-pomiarowe-widoczne-w-kodzie): testy nie siedzą
   w firmwarze, tylko przychodzą w paczce z serwera.
 - **Szkoły i NASK.** Najwięcej sond (4581) trafiło do szkół w Ogólnopolskiej Sieci Edukacyjnej, którą obsługuje NASK.
@@ -521,7 +525,7 @@ Praktyczne wskazówki z testu:
 | [`docs/smji/zrzuty/`](docs/smji/zrzuty/) | Menedżer zadań Windows (eksperyment), Omada (liczniki sondy), wykresy z panelu SMJI, okno Streamlit, trzy strony raportu UKE z zakrytymi danymi osobowymi |
 | [`docs/smji/pomiary/`](docs/smji/pomiary/) | 18 dziennych zestawień z panelu SMJI (PDF), wynik „brak danych” po zwrocie i `raport-godzinowy-utc.csv` (1111 wyników z raportu UKE) |
 | [`docs/smji/wykresy/`](docs/smji/wykresy/) | Wykresy SVG z tego dokumentu (PL i EN), generowane z pliku CSV: wyniki godzinowe i kalendarz pomiarów |
-| [`docs/smji/dokumenty/`](docs/smji/dokumenty/) | Publiczne dokumenty UKE: regulamin z 17.09.2024 r. z załącznikami nr 1 i 2, klauzula informacyjna, formularz wniosku, instrukcja zamawiania, informacje o projekcie, certyfikat SMJI, pusty rejestr, opis testu margin squeeze POPC i dokument jakości usług NASK |
+| [`docs/smji/dokumenty/`](docs/smji/dokumenty/) | Publiczne dokumenty UKE: regulamin z 17.09.2024 r. (PDF; obecna wersja z 14.04.2026 r. jest na stronie UKE tylko jako HTML i różni się dodaniem § 14 ust. 2 o wniosku papierowym, numeracja paragrafów jest ta sama) z załącznikami nr 1 i 2 (wzór wniosku papierowego z kwietnia 2026 r.), klauzula informacyjna, formularz wniosku, instrukcja zamawiania, informacje o projekcie, certyfikat SMJI, pusty rejestr, opis testu margin squeeze POPC i dokument jakości usług NASK |
 
 Ze względu na prywatność:
 
@@ -530,7 +534,8 @@ Ze względu na prywatność:
   (CSV i tabela w rozdziale 5) oraz zrzuty trzech stron, na których te dane są zakryte jednolitym szarym polem
   (nie pikselizacją, której nie da się w pełni zaufać przy tekście).
 - **Zamazano lub ukryto:** ID próbnika (na zdjęciach i w PDF-ach, bo działa jak PIN), adres MAC, numer seryjny,
-  adres IPv6 sondy (zawiera MAC) i MAC przełącznika w Omadzie.
+  adres IPv6 sondy (zawiera MAC) i MAC przełącznika w Omadzie. Kod kreskowy na etykiecie pudełka (koduje MAC) i S/N z kodem kreskowym
+  na zasilaczu zakryto jednolitym szarym polem, podobnie jak drobną, nieczytelną etykietę na spodzie w zdjęciu portów z bliska.
 - **Usunięto metadane EXIF**, w tym współrzędne GPS, które były w trzech zdjęciach z telefonu.
 - PDF-y z panelu zostały zamienione na obrazy (110 dpi), więc nie zawierają już warstwy tekstowej z ID.
 
@@ -560,6 +565,8 @@ Dodatkowe:
 - RPO i UKE, korespondencja o wnioskach papierowych: https://bip.brpo.gov.pl/sites/default/files/2026-01/Do_UKE__internet_jakosc_uslug_22_12_2025.pdf, https://bip.brpo.gov.pl/sites/default/files/2026-01/Odpowiedz_UKE_internet_jakosc_uslug_13_01_2026.pdf, https://bip.brpo.gov.pl/sites/default/files/2026-04/Odpowiedz_UKE_internet_jakosc_uslug_20_04_2026.pdf
 - ThousandEyes, „Test interruption: cross traffic”: https://docs.volunteers.thousandeyes.com/help-center/your-whitebox/test-interruption-cross-traffic
 - SamKnows, „What to do if your Whitebox isn't collecting data: Cross traffic”: https://samknows.zendesk.com/hc/en-gb/articles/360001852117-What-to-do-if-your-Whitebox-isn-t-collecting-data-Cross-traffic
+- ThousandEyes, „Whitebox Model Specs”: https://docs.volunteers.thousandeyes.com/help-center/your-whitebox/whitebox-model-specs
+- UKE, obecny regulamin e-usługi z 14.04.2026 r. (HTML): https://uke.gov.pl/system-monitorowania-jakosci-internetu/regulamin-e-uslugi
 - SamKnows, „Same Whitebox, new antennas” (dziś przekierowuje na ThousandEyes): https://samknows.com/blog/whitebox-8-plus
 - TechInfoDepot, SamKnows SK-WB8: https://techinfodepot.shoutwiki.com/wiki/SamKnows_SK-WB8
 - fcc.report, FCC ID 2AGPP-SK-WB8V2: https://fcc.report/FCC-ID/2AGPP-SK-WB8V2
