@@ -1,0 +1,111 @@
+# SamKnows GPL mirror
+
+**Wersja polska:** [README.md](README.md)
+
+A mirror of the files SamKnows publishes under the GPL at
+<https://files.samknows.com/~gpl/> (downloaded on 2026-12-16).
+SamKnows supplies measurement devices (Whiteboxes), among others for the
+Internet Quality Monitoring System (SMJI) of UKE, the Polish telecoms regulator.
+
+Technical analysis (how the probe works, the role of OpenWrt, changes compared with upstream): [ANALYSIS.en.md](ANALYSIS.en.md) (EN), [ANALYSIS.md](ANALYSIS.md) (PL).
+
+The UKE probe in practice (a 30-day test of a Whitebox 8+, an attempt to manipulate a measurement, the 1 Gb/s limit, costs, opinions and how to order a probe):
+[SMJI.en.md](SMJI.en.md) (EN), [SMJI.md](SMJI.md) (PL).
+
+The repository has two layers:
+
+1. **The `main` branch**: each archive unpacked into its own directory, convenient for browsing.
+2. **History branches**: the real git history (where the archive had one) or
+   a snapshot attached to the upstream OpenWrt history, so that the diff shows what SamKnows changed.
+
+## Contents of `main`
+
+| Directory | Source archive | File date | What it is | History branch |
+|---|---|---|---|---|
+| `openwrt_wr741nd_20110501/` | `openwrt_wr741nd_20110501.tar.gz` | 2011-11-03 | OpenWrt for the TP-Link TL-WR741ND (SVN trunk r26878 working copy) | `wr741nd`, `feeds/wr741nd/packages` |
+| `openwrt_wr1043nd_20110501/` | `openwrt_wr1043nd_20110501.tar.gz` | 2011-11-03 | OpenWrt for the TP-Link TL-WR1043ND (SVN trunk r26878) | `wr1043nd`, `feeds/wr1043nd/packages` |
+| `openwrt_wr741ndv4_20130502/` | `openwrt_wr741ndv4_20130502.tar.gz` | 2013-05-02 | OpenWrt for the TL-WR741ND v4 (SVN trunk r31467) | `wr741ndv4`, `feeds/wr741ndv4/packages` |
+| `openwrt_wdr3600_20131104/` | `openwrt_wdr3600_20131104.tar.gz` | 2013-11-04 | OpenWrt Attitude Adjustment for the TL-WDR3600 (SVN branches/attitude_adjustment r35673) | `wdr3600`, `feeds/wdr3600/packages` |
+| `openwrt_skwb8_gpl/` | `openwrt_skwb8_gpl.tar.xz` | 2017-03-21 | OpenWrt Chaos Calmer for the SamKnows Whitebox 8 (git repository) | `skwb8/samknows_firmware1`, `openwrt_packages/*` |
+| `skwb8_uboot/` | `skwb8_uboot.tar.gz` | 2016-10-25 | U-Boot for the Whitebox 8 | `skwb8_uboot` |
+| `skwb8_v5/` | `skwb8_v5.tar.gz` | 2023-09-05 | LEDE 17.01 for the Whitebox 8, version 5 | `skwb8_v5`, `lede_packages/skwb8_v5` |
+| `skwb9p/` | `skwb9p.tar.gz` | 2023-06-30 | OpenWrt for the Whitebox 9+ | `skwb9p`, `lede_packages/skwb9p` |
+| `skwb9p_v2/` | `skwb9p_v2.tar.gz` | 2023-09-05 | OpenWrt for the Whitebox 9+, version 2 | `skwb9p` (second commit) |
+| `sip_client/`, `sip_server/` | `sip_client.tar.gz`, `sip_server.tar.gz` | 2023-03-30 | Client and server for the SIP/RTP test | `sip/pjsip-siprtp` |
+| `gpl_linked_tests_20111101/` | `gpl_linked_tests_20111101.tar.gz` | 2011-11-03 | Tests linked against GPL libraries | (`main` only) |
+| `docs/` | `GNU_License.pdf`, `SamKnowsRouterAgent-v61-1728898889.pdf` | | PDF documents | |
+| `docs/smji/` | (not from the SamKnows server) | 2025 | Materials from the UKE probe test described in [SMJI.en.md](SMJI.en.md): photos, results, screenshots, public UKE documents | |
+
+Each directory holds the archive's contents without its single top-level directory
+(e.g. `attitude_adjustment/` in `openwrt_wdr3600_20131104.tar.gz`).
+
+### What was left out of git
+
+To keep the repository easy to browse, the directories do **not** contain:
+
+- `dl/` (source tarballs downloaded by the build system, e.g. the kernel and GCC, up to ~310 MB per archive),
+- `bin/`, `build_dir/`, `staging_dir/`, `tmp/` (build output and temporary files),
+- `.svn/` and `.git/` metadata (the git history is in the branches below).
+
+The complete original archives are at <https://files.samknows.com/~gpl/>,
+and their checksums from the download date are in [`SHA256SUMS`](SHA256SUMS).
+
+## History branches
+
+Every snapshot that has a public source is attached to the exact upstream commit.
+The last commit of a branch (or the last two, if there is a separate commit with `feeds/`) therefore shows in its diff
+exactly what SamKnows changed. The bases were found by comparing file trees with upstream commits
+and picking the commit with the fewest differences.
+
+### Firmware
+
+| Branch | Upstream base | What it contains |
+|---|---|---|
+| `wr741nd`, `wr1043nd` | OpenWrt trunk SVN r26878 (`0da640d`) | the upstream commit, then `feeds/`, then the SamKnows changes |
+| `wr741ndv4` | OpenWrt trunk SVN r31467 (`4ef95be`) | as above |
+| `wdr3600` | OpenWrt 12.09 Attitude Adjustment SVN r35631 (`1f7d9b7`), working copy r35673 | as above |
+| `skwb8/samknows_firmware1` | OpenWrt 15.05 Chaos Calmer `04d677e` | the original git history from `openwrt_skwb8_gpl` (35 SamKnows commits, 2015–2016). The archive held a shallow copy; its base `9d45714` was attached to the identical upstream tree, so the SamKnows commit hashes differ from the original ones, while the content, authors and dates are the same. |
+| `skwb8_v5` | LEDE 17.01 `66b071f` (`v17.01.2-48`, 2017-08-01) | the upstream commit, then `feeds/`, then the SamKnows changes |
+| `skwb9p` | OpenWrt main `c3322cf` (2022-11-02) | the upstream commit, then `feeds/`, then `skwb9p`, and finally `skwb9p_v2` |
+
+The upstream history comes from [openwrt/openwrt](https://github.com/openwrt/openwrt) and [openwrt/archive](https://github.com/openwrt/archive)
+(same commit hashes).
+
+### Package feeds
+
+| Branch | Upstream base | Notes |
+|---|---|---|
+| `feeds/wr741nd/packages` | OpenWrt packages SVN r26863 (`150cffa`) | the only differences are line endings (CRLF) in 6 patch files |
+| `feeds/wr1043nd/packages` | OpenWrt packages SVN r26800 (`380595b`), working copy r26806 | as above |
+| `feeds/wr741ndv4/packages` | OpenWrt packages SVN r31254 (`35b9f92`), working copy r31273 | line endings in 8 files |
+| `feeds/wdr3600/packages` | OpenWrt packages_12.09 SVN r35529 (`2363121`), working copy r35673 | line endings and one SamKnows change: `libs/curl/Makefile` gets `--with-ca-path=/etc/ssl/certs/` |
+| `openwrt_packages/master`, `openwrt_packages/for-15.05`, `openwrt_packages/samknows_wb8` | fork of openwrt/packages (original hashes) | the nested `feeds/packages` repository from `openwrt_skwb8_gpl`, checked out on `samknows_wb8` |
+| `lede_packages/skwb8_v5` | [SamKnows/lede_packages](https://github.com/SamKnows/lede_packages) `68a506d` (branch `skwb8_v2`) | the commit pinned in `feeds.conf` of the `skwb8_v5` archive; the `feeds/packages` contents of the archive are identical to it |
+| `lede_packages/skwb9p` | SamKnows/lede_packages `5910cc8` (branch `skwb9p`) | as above, for `skwb9p` and `skwb9p_v2` |
+
+Source of the SVN package history: `https://git.openwrt.org/openwrt/svn-archive/packages.git`.
+
+Without separate branches:
+
+- `feeds/luci` (2011–2013) is identical to the `contrib/package` directory in [openwrt/luci](https://github.com/openwrt/luci)
+  from that period (e.g. `0f17de5` for `wr741nd`). The only difference is the expanded SVN `$Id$` keyword.
+  The LuCI git history has no SVN revision numbers, and the feed is only a subdirectory of the repository, so there is no meaningful base to attach to.
+- `feeds/xwrt` (X-Wrt from `x-wrt.googlecode.com`) has no public git source.
+- The `samknows` feed (`openwrt_skwb8_gpl/feeds/samknows`) comes from a private SamKnows repository.
+
+### Other
+
+| Branch | Upstream base | Notes |
+|---|---|---|
+| `skwb8_uboot` | U-Boot `U-Boot-1_1_3` (`2893ecb`, 2005) from [u-boot/u-boot](https://github.com/u-boot/u-boot) | the diff covers the changes from the Ralink/MediaTek SDK (the `rt2880` board, MT7621) and the removal of other boards |
+| `sip/pjsip-siprtp` | `pjsip-apps/src/samples/siprtp.c` from pjproject SVN r5035 ([`b20d77c`](https://github.com/pjsip/pjproject/blob/b20d77c49ff72195233dc3ba797e4117f3e777b4/pjsip-apps/src/samples/siprtp.c)) | the first commit is synthetic: the pjproject sample file copied to the places of `siprtpjitter_client.c` and `siprtpjitter_server.c` (both SamKnows files carry the header `$Id: siprtp.c 5035`). The second commit is the SamKnows code. |
+
+`gpl_linked_tests` (webget, pcap) has no known upstream source.
+
+Snapshot commits carry the date of the archive file on the server.
+The archives contained no `.gitmodules` file and no submodules.
+
+## License
+
+The code comes from SamKnows and upstream projects (OpenWrt, LEDE, U-Boot and others)
+and is covered by the licenses stated in the individual directories, mainly GPL-2.0.

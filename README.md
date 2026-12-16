@@ -1,5 +1,7 @@
 # SamKnows GPL mirror
 
+**English version:** [README.en.md](README.en.md)
+
 Mirror plików udostępnionych przez SamKnows na licencji GPL pod adresem
 <https://files.samknows.com/~gpl/> (stan pobrania: 2026-12-16).
 SamKnows dostarcza urządzenia pomiarowe (Whitebox) m.in. dla

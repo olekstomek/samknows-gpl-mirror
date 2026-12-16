@@ -7,7 +7,7 @@ It covers how the SamKnows measurement probe ("Whitebox") works, what role OpenW
 and exactly what SamKnows changed compared with the official OpenWrt releases.
 
 > Static code analysis. Nothing was built or run. Paths refer to the `main` branch of this repository,
-> and upstream comparisons refer to the history branches described in the [README](README.md).
+> and upstream comparisons refer to the history branches described in the [README](README.en.md).
 > Every snapshot with a public source is attached there to its exact upstream commit, so SamKnows' changes
 > show up directly in the diff of the branch's last commit.
 > The code of the measurement tests and of the SamKnows agent is **not** in the archives (see section 3), so some
