@@ -35,8 +35,10 @@ Jakości Internetu (SMJI). Wszystkie materiały (zdjęcia, zrzuty, dzienne wynik
   dla której najbliższym kodem w tym repozytorium jest gałąź `skwb8_v5` (profil `sk-wb8`).
 - **Odpowiedź na pytanie z eksperymentu:** tak, sonda ma mechanizm ochrony przed ruchem domowników. Regulamin UKE wymaga,
   żeby obcy ruch na interfejsie WAN sondy nie przekraczał 200 kb/s, a w przeciwnym razie test jest odkładany.
-  Mechanizm widzi jednak tylko ruch, który przechodzi przez sondę. Pobieranie pliku laptopem wpiętym bezpośrednio do routera
-  operatora obniżyło wynik z typowych ~622 do **567,78 Mb/s** i sonda tego nie zauważyła.
+  Mechanizm widzi jednak tylko ruch, który przechodzi przez sondę. Pobieranie pliku laptopem wpiętym obok sondy do routera
+  operatora obniżyło wynik z typowych ~622 do **567,78 Mb/s** i sonda tego nie zauważyła. Spadek był mały, bo test sondy
+  otwiera wiele połączeń TCP i zabrał laptopowi ok. 90% łącza. QoS operatora nie jest do tego potrzebny, choć jeden
+  eksperyment go nie wyklucza.
 - **Limit 1 Gb/s:** regulamin dopuszcza pomiary łączy do 1 Gb/s, a sonda ma porty 1 GbE. Przez taki port przejdzie najwyżej
   ok. 941 Mb/s danych TCP, więc łącza 940/940 nie da się zmierzyć z zapasem, a szybszych w ogóle.
 - **Koszty i popularność:** projekt kosztował 20,95 mln zł, w tym umowa z SamKnows na 12,6 mln zł netto zawarta z wolnej ręki.
@@ -53,6 +55,7 @@ Jakości Internetu (SMJI). Wszystkie materiały (zdjęcia, zrzuty, dzienne wynik
 | 07.08.2025 | Zdjęcie szafy Fiberhost, do której podłączone jest łącze (rozdział 4) |
 | 11.08.2025, 13:13 | Pierwszy pomiar w raporcie UKE |
 | 05.09.2025, 18:12–18:14 | Eksperyment: pobieranie pliku laptopem wpiętym do routera operatora (rozdział 6) |
+| 08.09.2025, ok. 20:40 | Sonda przepięta z routera operatora do przełącznika TP-Link zarządzanego przez Omadę (rozdział 7) |
 | 08–09.09.2025 | Odczyt liczników ruchu sondy w kontrolerze Omada (rozdział 7) |
 | 09.09.2025, 07:13 | Ostatni pomiar, potem zwrot sondy |
 | 11.09.2025 | Raport z certyfikowanych pomiarów i pismo przewodnie od UKE (dzień po zakończeniu okresu pomiarowego) |
@@ -107,6 +110,10 @@ flowchart LR
     S -. "test co godzinę" .-> T["serwery testowe SMJI"]
 ```
 
+Tak sonda była podłączona przez prawie cały test: portem WAN bezpośrednio do routera operatora, zgodnie z § 30 regulaminu.
+Laptop trafił do routera tylko na czas eksperymentu z rozdziału 6. Na ostatnią dobę sonda została przepięta do przełącznika
+TP-Link w sieci domowej, żeby odczytać jej liczniki ruchu w Omadzie (rozdział 7).
+
 Ciekawostka: ze środków Programu Operacyjnego Polska Cyfrowa (POPC) sfinansowano tu zarówno łącze, jak i sondę. Sieć Fiberhost
 powstała w osi I POPC (sieci szerokopasmowe), a SMJI w osi II (e-usługi publiczne). T-Mobile sprzedaje usługę na cudzej sieci,
 korzystając z dostępu hurtowego. UKE sprawdza, czy ceny hurtowe w sieciach POPC pozwalają na to konkurencji, testem
@@ -156,13 +163,16 @@ Zrzuty z panelu SMJI (wykresy Plotly zapisane z przeglądarki i telefonu):
 
 ### Co zrobiono
 
-Sonda mierzy mniej więcej co godzinę, o tej samej minucie. 5.09.2025 r. o 18:12–18:14 pobierany był duży plik
-na laptopie wpiętym kablem bezpośrednio do routera T-Mobile, czyli „przed” sondą. Ruch laptopa nie przechodził przez sondę.
+Przez prawie cały test sonda była wpięta portem WAN bezpośrednio do routera T-Mobile (schemat w rozdziale 4).
+Mierzy mniej więcej co godzinę, o tej samej minucie. 5.09.2025 r. o 18:12–18:14 duży plik pobierał laptop wpięty kablem
+do innego portu LAN tego samego routera, obok sondy. Ruch laptopa w ogóle nie przechodził przez sondę.
 
 | | | |
 |---|---|---|
 | <img src="docs/smji/zrzuty/menedzer-zadan-1.png" width="300" alt="Menedżer zadań 18:12"> | <img src="docs/smji/zrzuty/menedzer-zadan-2.png" width="300" alt="Menedżer zadań 18:13"> | <img src="docs/smji/zrzuty/menedzer-zadan-3.png" width="300" alt="Menedżer zadań 18:14"> |
-| 18:12: laptop pobiera 200–370 Mb/s, z wyraźnym zapadnięciem | 18:13 | 18:14: zapadnięcia na kilkanaście sekund do kilkudziesięciu Mb/s |
+| 18:12: laptop pobiera średnio ok. 350 Mb/s (chwilami do ~620), z zapadnięciem do ~60 Mb/s na ok. 12 s | 18:13: zapadnięcie do ~50 Mb/s na ok. 9 s | 18:14: zapadnięcie do ~45 Mb/s na ok. 9 s |
+
+Wartości są odczytane z wykresów Menedżera zadań (każdy obejmuje ostatnie 60 s), więc są przybliżone.
 
 ### Wynik
 
@@ -179,12 +189,30 @@ Pomiar o 18:14 wyszedł o 8,8% niżej niż mediana i trafił do certyfikowanego 
 Wynik o 17:13 też jest niższy. Możliwe, że pobieranie trwało już wtedy, ale zrzuty ekranu są tylko z 18:12–18:14.
 O 19:00 pomiaru brak, więc w tej godzinie sonda test odłożyła albo pominęła.
 
-Ciekawe jest też, kto komu zabrał pasmo. Sonda zmierzyła 568 Mb/s, a laptop w tym czasie spadał z ~300 do kilkudziesięciu Mb/s.
-Test SamKnows otwiera wiele równoległych połączeń TCP (pole `threads` w opisie danych, Załącznik nr 1 do regulaminu).
-TCP dzieli łącze mniej więcej po równo między połączenia, a nie między urządzenia. To jak zjazd z autostrady, na którym
-samochody wjeżdżają na zmianę: jeśli sonda ma 8 samochodów w kolejce, a laptop jeden, to sonda przejedzie prawie całą kolumną.
+### Kto komu zabrał pasmo i czy to QoS operatora
 
-### Jak działa ochrona i dlaczego nie zadziałała
+Spadek był mały, choć laptop pobierał setki Mb/s. Rachunek zgadza się jednak bez żadnego QoS. W czasie testu sonda dostała
+568 Mb/s, a laptop spadł do ~50 Mb/s. Razem to ok. 615–620 Mb/s, czyli tyle, ile przepuszcza ogranicznik operatora
+(~622,8 Mb/s, rozdział 5). Łącze było pełne, a sonda zabrała z niego ok. 90%. Wystarczą do tego dwa zwykłe mechanizmy TCP:
+
+1. **Liczba połączeń.** Test SamKnows otwiera wiele równoległych połączeń TCP (pole `threads` w opisie danych, Załącznik nr 1
+   do regulaminu). TCP dzieli łącze mniej więcej po równo między połączenia, a nie między urządzenia. Analogia z systemu płatności:
+   jeśli pula 9 połączeń do bazy obsługuje zapytania po kolei, a 8 z nich trzyma serwis rozliczeń, to rozliczenia dostaną
+   ok. 8/9 przepustowości, choć nikt nie ustawił im priorytetu.
+2. **Opóźnienie (RTT).** Serwery testowe SMJI stoją w polskich punktach wymiany ruchu, kilka milisekund od abonenta.
+   Połączenie z krótszym RTT szybciej rozpędza okno TCP i po każdej stracie pakietu szybciej wraca do pełnej prędkości,
+   więc w kolejce routera wygrywa z połączeniem do dalszego serwera.
+
+Zapadnięcia u laptopa trwają ok. 9–12 s, czyli mniej więcej tyle, ile według liczników Omady trwa jeden test pełną
+prędkością (rozdział 7). Na zrzutach widać co najmniej dwa takie okna. Możliwe, że jedno z nich to test wysyłania:
+gdy sonda zapycha kierunek w górę, potwierdzenia TCP (ACK) laptopa czekają w kolejce routera i jego pobieranie też zwalnia.
+
+QoS po stronie operatora, np. priorytet dla adresów serwerów testowych, jest możliwy, ale ten eksperyment go nie potrzebuje
+i nie potrafi go odróżnić od zwykłego TCP. Laptop pobierał jeden plik i sam nie zapełniał łącza (średnio ok. 300–350 Mb/s),
+więc konkurencja dla sondy była słaba. Jak to rozstrzygnąć, opisuje
+[plan na następną sondę](#jak-to-sprawdzić-przy-następnej-sondzie).
+
+### Jak działa ochrona i dlaczego tym razem nie zadziałała
 
 Mechanizm istnieje i jest opisany w regulaminie e-usługi (§ 32 pkt 3):
 
@@ -207,24 +235,61 @@ flowchart TD
     C --> F["Wynik w raporcie"]
 ```
 
-Dane z testu pasują do tego mechanizmu. W nocy sonda mierzyła prawie co godzinę, a w środku dnia tylko w ~60% godzin,
-czyli wtedy, gdy domownicy najczęściej korzystają z łącza:
-
-![Liczba pomiarów wg godziny](docs/smji/wykresy/pomiary-wg-godziny.svg)
-
-Kluczowe jest jednak słowo **„na interfejsie WAN Urządzenia pomiarowego”**. Sonda liczy ruch, który przez nią płynie:
+Kluczowe jest słowo **„na interfejsie WAN Urządzenia pomiarowego”**. Sonda liczy ruch, który przez nią płynie:
 w WB8 liczniki portów przełącznika MT7530, dla których SamKnows dopisał do OpenWrt odczyt tablicy MAC i zerowanie liczników
 ([ANALYSIS.md, rozdział 5](ANALYSIS.md#5-jak-whitebox-wykrywa-ruch-domowników)). Laptop wpięty do routera operatora omija sondę,
 więc jego ruch jest dla niej niewidzialny. Analogia z backendu: to jak rate limiter, który liczy żądania tylko na jednej instancji
 za load balancerem. Ruch przychodzący innym wejściem w ogóle do niego nie trafia.
 
-Teoretycznie sonda mogłaby pytać router o liczniki całego łącza przez UPnP IGD, bo firmware zawiera `libminiupnpc`
-(ANALYSIS.md, rozdział 6). W tym teście to nie zadziałało albo nie było używane (router operatora mógł nie udostępniać UPnP).
-Logika testów jest w zamkniętej paczce `testpackage.tar.gz` pobieranej z serwera, więc z kodu GPL nie da się tego rozstrzygnąć.
+Sonda ma jeszcze dwie możliwe drogi, żeby zobaczyć resztę domu, i żadna nie zadziałała:
 
-> **Do potwierdzenia przez autora:** dokładne podłączenie sondy (bezpośrednio do routera T-Mobile czy przez przełącznik Omada),
-> to, co było podłączone do jej portów LAN, i to, czy na routerze było włączone UPnP. Od tego zależy, czy wzór dzień/noc na wykresie
-> wynika z ruchu domowników płynącego przez sondę, czy z liczników routera.
+- **UPnP IGD.** Firmware zawiera `libminiupnpc` (ANALYSIS.md, rozdział 6), więc sonda mogłaby pytać router o liczniki całego łącza.
+  Przy kilkuset Mb/s ruchu laptopa test powinien był wtedy zostać odłożony, a się wykonał. Albo UPnP na routerze było wyłączone,
+  albo agent nie używa go do tego celu.
+- **Radia Wi-Fi.** W WB8 v5 radia domyślnie pracują w trybie `monitor` (ANALYSIS.md, rozdział 5), więc sonda może słuchać ruchu
+  w eterze. Kabel laptopa jest jednak dla radia tak samo niewidoczny jak dla przełącznika.
+
+Logika testów jest w zamkniętej paczce `testpackage.tar.gz` pobieranej z serwera, więc z kodu GPL nie da się rozstrzygnąć,
+których z tych źródeł agent naprawdę używa.
+
+Drobna ciekawostka: wynik z 18:14 ma minutę opóźnienia względem typowego :13. Takich pomiarów pobierania jest 35 z 552
+i mają nieco niższą medianę (619,9 zamiast 622,7 Mb/s). Może to ślad pauzy i ponownej próby, ale z raportu nie da się tego potwierdzić.
+
+### Kiedy sonda odkładała testy
+
+![Kalendarz pomiarów](docs/smji/wykresy/pomiary-kalendarz.svg)
+
+Brakujące godziny nie rozkładają się równo. W weekendy sonda zmierzyła 88% godzin (169 z 192), a w dni robocze 77% (383 z 499).
+Większość braków to kilka długich bloków w dni robocze: 12.08 od 14:00 do północy, 25–27.08 od rana lub południa do północy
+i 28–29.08 przez większą część dnia. Bloki kończą się o północy, a w nocy sonda mierzy normalnie. Na ostatnią dobę,
+gdy sonda stała na przełączniku Omada (rozdział 7), zmierzyła wszystkie 11 godzin.
+
+To samo zbiorczo, według godziny dnia:
+
+![Liczba pomiarów wg godziny](docs/smji/wykresy/pomiary-wg-godziny.svg)
+
+Panel SMJI pokazuje przy tym „Próby zakończone porażką: 0”, więc powodu nie podaje. Wzór pasuje do mechanizmu z § 32,
+ale tylko wtedy, gdy ruch domowy płynął przez sondę. Na zdjęciach z instalacji (rozdziały 3 i 4) w porcie LAN1 sondy jest
+wpięty biały kabel. Jeśli był tak podłączony na co dzień laptop, to jego ruch w dni robocze blokował testy,
+a przepięcie laptopa na czas eksperymentu do routera tę blokadę zdjęło. Jeśli za sondą nic nie było, bloki mają inne źródło,
+np. ruch Wi-Fi słyszany przez radia sondy albo przyczynę po stronie SamKnows.
+
+### Jak to sprawdzić przy następnej sondzie
+
+Przy kolejnym wypożyczeniu da się to rozstrzygnąć kilkoma prostymi próbami. Obciążenie warto włączyć kilka minut przed
+terminem testu i trzymać je co najmniej kwadrans.
+
+| Próba | Jak | Co znaczy wynik |
+|---|---|---|
+| Wiele połączeń obok sondy | Laptop przy routerze: `iperf3 -c <publiczny serwer w Polsce> -R -P 16 -t 900` albo program pobierający w wielu wątkach | Sonda dostaje wyraźnie mniej, np. połowę: zwykły podział TCP. Sonda dalej ma prawie pełną prędkość: priorytet (QoS) gdzieś po drodze. |
+| To samo w drugą stronę | `iperf3 ... -P 16` bez `-R` w czasie testu wysyłania | To samo dla wysyłania. Przy okazji widać, jak zapchane wysyłanie spowalnia pobieranie. |
+| Ruch przez port LAN sondy | Laptop w porcie LAN sondy, to samo obciążenie | Według § 32 test powinien zostać odłożony: brak pomiaru w tej godzinie, a nie niższy wynik. |
+| Ruch przez Wi-Fi routera | Laptop na Wi-Fi routera, blisko sondy | Brak pomiaru: sonda słyszy Wi-Fi. Niższy wynik: nie słyszy. |
+
+Każda taka próba obniża albo usuwa certyfikowany wynik z danej godziny, więc lepiej robić je wtedy, gdy raport nie jest
+potrzebny do reklamacji. Termin testu trzeba odczytać z panelu (czas UTC, dane z poprzedniego dnia), bo nowa sonda może mieć
+inny harmonogram niż :12 i :13 z tego testu. Przy łączu 940/940 sonda i tak pokaże najwyżej ok. 941 Mb/s (rozdział 8),
+więc spadek będzie widać, a ewentualnego zapasu operatora już nie.
 
 ### Co z tego wynika
 
@@ -235,18 +300,20 @@ Logika testów jest w zamkniętej paczce `testpackage.tar.gz` pobieranej z serwe
   godzin pomiarowych, i to w sposób, którego sonda nie widzi.
 - **Instalacja zgodna z regulaminem nie chroni przed tym z definicji.** § 30 wymaga tylko podłączenia sondy do wolnego portu LAN
   routera operatora z DHCP (Rysunek 1 w regulaminie to zwykły panel routera). Nie wymaga, żeby domowa sieć była za sondą.
-  Urządzenia na Wi-Fi routera albo na jego pozostałych portach są wtedy poza zasięgiem liczników sondy.
+  Urządzenia na pozostałych portach routera są wtedy poza zasięgiem liczników sondy.
 - **Raport tego nie pokazuje.** Załącznik nr 1 wymienia pliki z wynikami testów, ale nie ma w nim pliku z ruchem obcym,
   choć specyfikacja przetargowa z 2022 r. wymagała rejestrowania „wielkości ruchu w tle” (OPZ, WMP-7 pkt 9).
 - **Odwrotne ryzyko jest teoretyczne, ale znane.** Serwery testowe SMJI stoją w punktach wymiany ruchu (OPZ: EPIX, Equinix, Thinx, TPIX).
   Operator, który chciałby wypaść lepiej, mógłby traktować ruch do tych adresów priorytetowo. To ogólna słabość każdego systemu
-  z publicznie znanymi serwerami testowymi. W tym teście nic na to nie wskazuje.
+  z publicznie znanymi serwerami testowymi. W tym teście nic na to nie wskazuje, a pierwsza próba z tabeli powyżej by to sprawdziła.
 
 ## 7. Ile ruchu i prądu zużywa sonda
 
 <img src="docs/smji/zrzuty/omada-sonda-1h34m.png" width="300" alt="Omada: sonda po 1 h 34 min"> <img src="docs/smji/zrzuty/omada-sonda-10h.png" width="300" alt="Omada: sonda po 10 h">
 
-Kontroler Omada pokazuje liczniki ruchu sondy na porcie przełącznika (MAC i port zamazane). „Czas działania” jest tu w godzinach
+Na ostatnią dobę testu (od 8.09 ok. 20:40) sonda była wpięta do przełącznika TP-Link zarządzanego przez kontroler Omada,
+właśnie po to, żeby zobaczyć, ile danych zużywa. W tym czasie mierzyła co godzinę, bez przerw.
+Omada pokazuje liczniki ruchu sondy na porcie przełącznika (MAC i port zamazane). „Czas działania” jest tu w godzinach
 („1g 34m” = 1 h 34 min, „10g” = 10 h):
 
 | Odczyt (czas polski) | Czas połączenia | W dół (do sondy) | W górę (od sondy) |
@@ -377,7 +444,8 @@ Praktyczne wskazówki z testu:
 - Ruch urządzeń, które omijają sondę, obniża wynik i sonda go nie zauważy. Jeśli zależy Ci na czystych wynikach, nie zapychaj
   łącza w okolicy pełnych godzin. Jeśli domowa sieć stoi za sondą, sonda będzie częściej odkładać pomiary, ale wyniki będą
   uczciwsze.
-- Mniejsza „Ilość pomiarów” w panelu przy zerze porażek oznacza, że sonda odkładała testy z powodu ruchu.
+- Mniejsza „Ilość pomiarów” w panelu przy zerze porażek oznacza, że sonda odkładała albo pomijała testy, najpewniej z powodu
+  ruchu, który widzi (rozdział 6).
 - Panel pokazuje tylko wczorajsze wyniki. Jeśli chcesz mieć własną historię, zapisuj stronę codziennie (tak powstały PDF-y w tym repozytorium).
 
 ## 11. Ciekawostki
@@ -412,7 +480,7 @@ Praktyczne wskazówki z testu:
 | [`docs/smji/img/`](docs/smji/img/) | 14 wybranych zdjęć (z 25), zmniejszonych do 1600 px. Pominięto duplikaty, czyli te same ujęcia zrobione dwa razy. |
 | [`docs/smji/zrzuty/`](docs/smji/zrzuty/) | Menedżer zadań Windows (eksperyment), Omada (liczniki sondy), wykresy z panelu SMJI, okno Streamlit |
 | [`docs/smji/pomiary/`](docs/smji/pomiary/) | 18 dziennych zestawień z panelu SMJI (PDF), wynik „brak danych” po zwrocie i `raport-godzinowy-utc.csv` (1111 wyników z raportu UKE) |
-| [`docs/smji/wykresy/`](docs/smji/wykresy/) | Wykresy SVG z tego dokumentu (PL i EN), generowane z pliku CSV |
+| [`docs/smji/wykresy/`](docs/smji/wykresy/) | Wykresy SVG z tego dokumentu (PL i EN), generowane z pliku CSV: wyniki godzinowe i kalendarz pomiarów |
 | [`docs/smji/dokumenty/`](docs/smji/dokumenty/) | Publiczne dokumenty UKE: regulamin z 17.09.2024 r. z załącznikami nr 1 i 2, klauzula informacyjna, formularz wniosku, instrukcja zamawiania, informacje o projekcie, certyfikat SMJI, pusty rejestr, opis testu margin squeeze POPC i dokument jakości usług NASK |
 
 Ze względu na prywatność:

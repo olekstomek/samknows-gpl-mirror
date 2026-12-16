@@ -36,8 +36,10 @@ daily results, UKE documents) are in [`docs/smji/`](docs/smji/). The UKE documen
   and the closest code in this repository is the `skwb8_v5` branch (profile `sk-wb8`).
 - **Answer to the experiment's question:** yes, the probe has a mechanism against household traffic. The UKE terms require that
   foreign traffic on the probe's WAN interface stays below 200 kb/s, otherwise the test is postponed. The mechanism only sees
-  traffic that passes through the probe, though. Downloading a file on a laptop plugged straight into the operator's router
-  pulled the result from a typical ~622 down to **567.78 Mb/s**, and the probe did not notice.
+  traffic that passes through the probe, though. Downloading a file on a laptop plugged into the operator's router next to the probe
+  pulled the result from a typical ~622 down to **567.78 Mb/s**, and the probe did not notice. The drop was small because the probe's
+  test opens many TCP connections and took about 90% of the line from the laptop. Operator QoS is not needed to explain this,
+  although one experiment cannot rule it out.
 - **1 Gb/s limit:** the terms allow measuring lines up to 1 Gb/s, and the probe has 1 GbE ports. Such a port carries at most
   about 941 Mb/s of TCP data, so a 940/940 line cannot be measured with any headroom, and faster lines not at all.
 - **Costs and uptake:** the project cost PLN 20.95 million, including a PLN 12.6 million (net) single-source contract with SamKnows.
@@ -54,6 +56,7 @@ daily results, UKE documents) are in [`docs/smji/`](docs/smji/). The UKE documen
 | 7 Aug 2025 | Photo of the Fiberhost cabinet the line is connected to (section 4) |
 | 11 Aug 2025, 13:13 | First measurement in the UKE report |
 | 5 Sep 2025, 18:12–18:14 | Experiment: downloading a file on a laptop plugged into the operator's router (section 6) |
+| 8 Sep 2025, about 20:40 | The probe is moved from the operator's router to a TP-Link switch managed by Omada (section 7) |
 | 8–9 Sep 2025 | Reading the probe's traffic counters in the Omada controller (section 7) |
 | 9 Sep 2025, 07:13 | Last measurement, then the probe is returned |
 | 11 Sep 2025 | Certified measurement report and cover letter from UKE (one day after the measurement period ended) |
@@ -108,6 +111,10 @@ flowchart LR
     S -. "hourly test" .-> T["SMJI test servers"]
 ```
 
+This is how the probe was connected for almost the whole test: its WAN port straight into the operator's router, as § 30 of the terms
+requires. The laptop was plugged into the router only for the experiment in section 6. For the last day the probe was moved to a TP-Link
+switch in the home network to read its traffic counters in Omada (section 7).
+
 Trivia: both the line and the probe here were paid for by the Digital Poland Operational Programme (POPC). The Fiberhost network
 was built under POPC axis I (broadband networks) and SMJI under axis II (public e-services). T-Mobile sells its service on someone
 else's network through wholesale access. UKE checks whether wholesale prices on POPC networks leave room for competitors with
@@ -157,14 +164,16 @@ Screenshots from the SMJI panel (Plotly charts saved from a browser and a phone)
 
 ### What was done
 
-The probe measures roughly every hour, at the same minute. On 5 Sep 2025 at 18:12–18:14 a large file was downloaded
-on a laptop plugged by cable straight into the T-Mobile router, i.e. "in front of" the probe. The laptop's traffic did not pass
-through the probe.
+For almost the whole test the probe's WAN port was plugged straight into the T-Mobile router (diagram in section 4).
+It measures roughly every hour, at the same minute. On 5 Sep 2025 at 18:12–18:14 a large file was downloaded on a laptop
+plugged by cable into another LAN port of the same router, next to the probe. The laptop's traffic did not pass through the probe at all.
 
 | | | |
 |---|---|---|
 | <img src="docs/smji/zrzuty/menedzer-zadan-1.png" width="300" alt="Task Manager 18:12"> | <img src="docs/smji/zrzuty/menedzer-zadan-2.png" width="300" alt="Task Manager 18:13"> | <img src="docs/smji/zrzuty/menedzer-zadan-3.png" width="300" alt="Task Manager 18:14"> |
-| 18:12: the laptop downloads at 200–370 Mb/s, with a clear dip | 18:13 | 18:14: dips lasting a dozen or so seconds, down to a few tens of Mb/s |
+| 18:12: the laptop downloads at about 350 Mb/s on average (peaks up to ~620), with a dip to ~60 Mb/s for about 12 s | 18:13: a dip to ~50 Mb/s for about 9 s | 18:14: a dip to ~45 Mb/s for about 9 s |
+
+The values are read off the Task Manager graphs (each covers the last 60 s), so they are approximate.
 
 ### Result
 
@@ -181,10 +190,28 @@ The 18:14 test came out 8.8% below the median and went into the certified report
 The 17:13 result is also lower. The download may already have been running then, but the screenshots only cover 18:12–18:14.
 There is no test at 19:00, so in that hour the probe postponed or skipped the test.
 
-It is also interesting who took bandwidth from whom. The probe measured 568 Mb/s while the laptop dropped from ~300 to a few
-tens of Mb/s. The SamKnows test opens many parallel TCP connections (the `threads` field in the data description, Annex 1 to the terms).
-TCP shares a link roughly equally between connections, not between devices. Think of a motorway merge where cars take turns:
-if the probe has 8 cars queued and the laptop has one, the probe gets almost its whole convoy through.
+### Who took bandwidth from whom, and is it operator QoS?
+
+The drop was small even though the laptop was pulling hundreds of Mb/s. The numbers add up without any QoS, though. During the test
+the probe got 568 Mb/s and the laptop fell to ~50 Mb/s. Together that is about 615–620 Mb/s, which is what the operator's shaper
+lets through (~622.8 Mb/s, section 5). The line was full and the probe took about 90% of it. Two ordinary TCP mechanisms are enough:
+
+1. **Number of connections.** The SamKnows test opens many parallel TCP connections (the `threads` field in the data description,
+   Annex 1 to the terms). TCP shares a link roughly equally between connections, not between devices. An analogy from a payment system:
+   if a pool of 9 database connections serves queries in turn and the settlement service holds 8 of them, settlement gets about
+   8/9 of the throughput even though nobody gave it priority.
+2. **Latency (RTT).** SMJI test servers sit at Polish internet exchange points, a few milliseconds from the subscriber. A connection
+   with a shorter RTT grows its TCP window faster and recovers faster after each packet loss, so it wins the router queue against
+   a connection to a more distant server.
+
+The laptop's dips last about 9–12 s, roughly how long one test runs at full speed according to the Omada counters (section 7).
+The screenshots show at least two such windows. One of them may be the upload test: when the probe saturates the upstream direction,
+the laptop's TCP acknowledgements (ACKs) wait in the router queue and its download slows down too.
+
+QoS on the operator's side, for example priority for the test servers' addresses, is possible, but this experiment neither needs it
+nor can tell it apart from plain TCP. The laptop was downloading one file and did not fill the line on its own (about 300–350 Mb/s
+on average), so the competition for the probe was weak. The [plan for the next probe](#how-to-check-it-with-the-next-probe)
+describes how to settle it.
 
 ### How the protection works and why it did not work here
 
@@ -209,24 +236,61 @@ flowchart TD
     C --> F["Result in the report"]
 ```
 
-The test data fit this mechanism. At night the probe measured almost every hour; in the middle of the day only in ~60% of hours,
-which is when people at home use the connection most:
-
-![Tests per hour](docs/smji/wykresy/pomiary-wg-godziny.en.svg)
-
-The key phrase, however, is **"on the WAN interface of the Measuring Device"**. The probe counts the traffic that flows through it:
+The key phrase is **"on the WAN interface of the Measuring Device"**. The probe counts the traffic that flows through it:
 on the WB8, the port counters of the MT7530 switch, for which SamKnows added MAC table reading and counter reset to OpenWrt
 ([ANALYSIS.en.md, section 5](ANALYSIS.en.md#5-how-the-whitebox-detects-household-traffic)). A laptop plugged into the operator's
 router bypasses the probe, so its traffic is invisible to it. A backend analogy: it is like a rate limiter that counts requests
 on only one instance behind a load balancer. Traffic arriving through another entry point never reaches it.
 
-In theory the probe could ask the router for whole-line counters via UPnP IGD, because the firmware contains `libminiupnpc`
-(ANALYSIS.en.md, section 6). In this test that either did not work or was not used (the operator's router may not offer UPnP).
-The test logic lives in the closed `testpackage.tar.gz` downloaded from the server, so the GPL code cannot settle this.
+The probe has two more possible ways to see the rest of the home, and neither worked:
 
-> **To be confirmed by the author:** exactly how the probe was connected (directly to the T-Mobile router or through an Omada switch),
-> what was plugged into its LAN ports, and whether UPnP was enabled on the router. This decides whether the day/night pattern in the
-> chart comes from household traffic flowing through the probe or from the router's counters.
+- **UPnP IGD.** The firmware contains `libminiupnpc` (ANALYSIS.en.md, section 6), so the probe could ask the router for whole-line
+  counters. With the laptop pulling several hundred Mb/s, the test should then have been postponed, yet it ran. Either UPnP was off
+  on the router, or the agent does not use it for this.
+- **Wi-Fi radios.** On WB8 v5 the radios run in `monitor` mode by default (ANALYSIS.en.md, section 5), so the probe can listen to
+  traffic on the air. The laptop's cable is just as invisible to the radio as it is to the switch.
+
+The test logic lives in the closed `testpackage.tar.gz` downloaded from the server, so the GPL code cannot settle which of these
+sources the agent really uses.
+
+A small curiosity: the 18:14 result is one minute later than the usual :13. There are 35 such download tests out of 552, and their
+median is slightly lower (619.9 instead of 622.7 Mb/s). This may be a trace of a pause and retry, but the report cannot confirm it.
+
+### When the probe postponed tests
+
+![Test calendar](docs/smji/wykresy/pomiary-kalendarz.en.svg)
+
+The missing hours are not spread evenly. At weekends the probe measured 88% of hours (169 of 192), on working days 77% (383 of 499).
+Most gaps are a few long blocks on working days: 12 Aug from 14:00 to midnight, 25–27 Aug from the morning or midday to midnight,
+and 28–29 Aug for most of the day. The blocks end at midnight, and at night the probe measures normally. During the last day,
+when the probe sat on the Omada switch (section 7), it measured all 11 hours.
+
+The same in aggregate, by hour of day:
+
+![Tests per hour](docs/smji/wykresy/pomiary-wg-godziny.en.svg)
+
+The SMJI panel still shows "failed attempts: 0", so it gives no reason. The pattern fits the § 32 mechanism, but only if home
+traffic flowed through the probe. In the installation photos (sections 3 and 4) a white cable is plugged into the probe's LAN1 port.
+If the laptop was connected like that day to day, its traffic on working days blocked the tests, and moving the laptop to the router
+for the experiment lifted the block. If nothing sat behind the probe, the blocks have another source, for example Wi-Fi traffic heard
+by the probe's radios or a cause on the SamKnows side.
+
+### How to check it with the next probe
+
+With the next loan this can be settled with a few simple trials. Start the load a few minutes before the test slot and keep it
+running for at least a quarter of an hour.
+
+| Trial | How | What the result means |
+|---|---|---|
+| Many connections next to the probe | Laptop at the router: `iperf3 -c <public server in Poland> -R -P 16 -t 900`, or a multi-connection downloader | The probe gets clearly less, e.g. half: plain TCP sharing. The probe still gets almost full speed: priority (QoS) somewhere on the path. |
+| The same the other way | `iperf3 ... -P 16` without `-R` during the upload test | The same for upload. It also shows how a saturated upload slows the download. |
+| Traffic through a probe LAN port | Laptop in a probe LAN port, same load | According to § 32 the test should be postponed: no test in that hour, rather than a lower result. |
+| Traffic over the router's Wi-Fi | Laptop on the router's Wi-Fi, close to the probe | No test: the probe hears Wi-Fi. Lower result: it does not. |
+
+Each trial lowers or removes the certified result for that hour, so it is better to run them when the report is not needed for a
+complaint. Read the test slot from the panel (UTC, previous day's data), because a new probe may follow a different schedule than
+the :12 and :13 of this test. On a 940/940 line the probe will show about 941 Mb/s at most anyway (section 8), so a drop will be
+visible, but any operator headroom will not.
 
 ### What follows
 
@@ -237,18 +301,20 @@ The test logic lives in the closed `testpackage.tar.gz` downloaded from the serv
   cannot see.
 - **An installation that follows the terms does not protect against this by design.** § 30 only requires connecting the probe to a free
   LAN port of the operator's router with DHCP (Figure 1 in the terms is a generic router panel). It does not require the home network
-  to sit behind the probe. Devices on the router's Wi-Fi or its other ports are then out of reach of the probe's counters.
+  to sit behind the probe. Devices on the router's other ports are then out of reach of the probe's counters.
 - **The report does not show it.** Annex 1 lists the result files, but none of them holds foreign traffic, although the 2022 tender
   specification required recording "the amount of background traffic" (OPZ, WMP-7 item 9).
 - **The reverse risk is theoretical but well known.** SMJI test servers sit at internet exchange points (OPZ: EPIX, Equinix, Thinx, TPIX).
   An operator wanting to look better could prioritise traffic to those addresses. This is a general weakness of any system with publicly
-  known test servers. Nothing in this test points to it.
+  known test servers. Nothing in this test points to it, and the first trial in the table above would check it.
 
 ## 7. How much traffic and power the probe uses
 
 <img src="docs/smji/zrzuty/omada-sonda-1h34m.png" width="300" alt="Omada: probe after 1 h 34 min"> <img src="docs/smji/zrzuty/omada-sonda-10h.png" width="300" alt="Omada: probe after 10 h">
 
-The Omada controller shows the probe's traffic counters on the switch port (MAC and port blurred). The Polish UI shows uptime in hours
+For the last day of the test (from 8 Sep, about 20:40) the probe was plugged into a TP-Link switch managed by an Omada controller,
+precisely to see how much data it uses. During that time it measured every hour without gaps.
+Omada shows the probe's traffic counters on the switch port (MAC and port blurred). The Polish UI shows uptime in hours
 ("1g 34m" = 1 h 34 min, "10g" = 10 h):
 
 | Reading (Polish time) | Connected for | Down (to the probe) | Up (from the probe) |
@@ -380,7 +446,8 @@ Practical tips from the test:
 - Traffic from devices that bypass the probe lowers the result, and the probe will not notice. If you want clean results,
   do not saturate the line around the top of the hour. If the home network sits behind the probe, it will postpone tests
   more often, but the results will be more honest.
-- A lower "number of tests" in the panel with zero failures means the probe postponed tests because of traffic.
+- A lower "number of tests" in the panel with zero failures means the probe postponed or skipped tests, most likely because of
+  traffic it can see (section 6).
 - The panel only shows yesterday's results. If you want your own history, save the page every day (that is how the PDFs
   in this repository were made).
 
@@ -416,7 +483,7 @@ Practical tips from the test:
 | [`docs/smji/img/`](docs/smji/img/) | 14 selected photos (out of 25), scaled down to 1600 px. Duplicates (the same shot taken twice) were left out. |
 | [`docs/smji/zrzuty/`](docs/smji/zrzuty/) | Windows Task Manager (experiment), Omada (probe counters), charts from the SMJI panel, the Streamlit dialog |
 | [`docs/smji/pomiary/`](docs/smji/pomiary/) | 18 daily summaries from the SMJI panel (PDF), the "no data" page after the return, and `raport-godzinowy-utc.csv` (1,111 results from the UKE report) |
-| [`docs/smji/wykresy/`](docs/smji/wykresy/) | SVG charts from this document (PL and EN), generated from the CSV file |
+| [`docs/smji/wykresy/`](docs/smji/wykresy/) | SVG charts from this document (PL and EN), generated from the CSV file: hourly results and the test calendar |
 | [`docs/smji/dokumenty/`](docs/smji/dokumenty/) | Public UKE documents: terms of 17 Sep 2024 with Annexes 1 and 2, privacy notice, application form, ordering guide, project information, SMJI certificate, the empty register, the POPC margin squeeze test description and NASK's service quality statement |
 
 For privacy:
