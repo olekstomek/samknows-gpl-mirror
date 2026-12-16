@@ -5,6 +5,8 @@ Mirror plików udostępnionych przez SamKnows na licencji GPL pod adresem
 SamKnows dostarcza urządzenia pomiarowe (Whitebox) m.in. dla
 Systemu Monitorowania Jakości Internetu UKE.
 
+Analiza techniczna (jak działa sonda, rola OpenWrt, zmiany względem upstreamu): [ANALYSIS.md](ANALYSIS.md) (PL), [ANALYSIS.en.md](ANALYSIS.en.md) (EN).
+
 Repozytorium ma dwie warstwy:
 
 1. **Gałąź `main`**: każde archiwum rozpakowane do osobnego katalogu, wygodne do przeglądania.
