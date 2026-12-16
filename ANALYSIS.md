@@ -316,12 +316,13 @@ Poza `files/`, `lmap/` i `.config` `git diff` obejmuje 55 ścieżek (37 zmienion
 - utwardzenie: brak logowania na konsoli (`inittab`), wyłączony failsafe (`preinit`), dropbear na 2222 **tylko z kluczem**
   (`PasswordAuth off`, `RootPasswordAuth off`),
 - `sysctl.conf`: usunięte ustawienia routera (`ip_forward`, conntrack), bo urządzenie jest hostem, a nie routerem,
-- **narzędzia wycięte z obrazu**: katalog `files/` w archiwum ma 16 dowiązań symbolicznych do `/ispmon/removed-tools/…`
+- **narzędzia wycięte z obrazu**: katalog `files/` w archiwum ma 15 dowiązań symbolicznych do `/ispmon/removed-tools/…`
   w miejscu `gdb`, `gdbserver`, `strace`, `tcpdump`, `socat`, `netcat`, `dd`, `xxd`, `hexdump`, `objdump`, `strings`, `opkg`,
   `fwtool`, a nawet `dropbear` i `openvpn`. Dowiązania nadpisują w obrazie prawdziwe binarki. Skrypt **`lmap/lmap-tools.sh`**,
   uruchamiany po zbudowaniu obrazu, sprawdza, czy żadna z nich nie przeciekła, a oryginały pakuje do `removed-tools.tgz`.
-  (Te dowiązania wskazują poza drzewo, więc w gałęziach `main` i `skwb8_v5` tego mirrora ich brakuje. Widać je w oryginalnym
-  `skwb8_v5.tar.gz`, np. `tar -tvzf skwb8_v5.tar.gz | grep removed-tools`.) Narzędzia pojawiają się
+  (Te dowiązania wskazują poza drzewo, więc na `main` i w gałęzi `skwb8_v5` tego mirrora są zwykłymi plikami z tekstem
+  ścieżki docelowej, np. `skwb8_v5/files/usr/bin/dd` zawiera `/ispmon/removed-tools/dd`. Jako dowiązania widać je w oryginalnym
+  `skwb8_v5.tar.gz`, np. `tar -tvzf skwb8_v5.tar.gz | grep removed-tools`, i w gałęzi `skwb8_v5` repozytorium SamKnows/lede_source.) Narzędzia pojawiają się
   w systemie tylko wtedy, gdy dostarczy je paczka testowa z serwera. Ten sam skrypt dokłada do paczki krok ustawiający
   `bootdelay 0` w U-Boot dla firmware'u w wersji 4 („Prevent u-boot access”),
 - przełącznik MT7530: odczyt ARL, zerowanie MIB i czyszczenie ARL per port (łatki z 2020 r.),

@@ -124,7 +124,34 @@ Without separate branches:
 Snapshot commits carry the date of the archive file on the server.
 The archives contained no `.gitmodules` file and no submodules.
 
+## SamKnows code on GitHub
+
+SamKnows (part of Cisco ThousandEyes since 2023) also publishes part of this code in the
+[github.com/SamKnows](https://github.com/SamKnows) organization. This mirror does not replace those repositories, it fills the gaps.
+Comparison as of 2026-12-16:
+
+| On `main` | Counterpart on SamKnows' GitHub | Only here |
+|---|---|---|
+| `skwb8_v5/` | [SamKnows/lede_source](https://github.com/SamKnows/lede_source), branch `skwb8_v5`, commit `a9d0166` (2023-08-29) | nothing: the archive is that commit without `Jenkinsfile` and `jenkins/` |
+| `skwb9p/` | SamKnows/lede_source, branch `skwb9p`, commit `82ebc5f` (2023-04-17); the branch has since moved to `da406a5` (2023-07-17, U-Boot `pstore` patch) | nothing, as above |
+| `skwb9p_v2/` | SamKnows/lede_source, branch `skwb9p_v2`, commit `b8b0bab` (2023-08-29) | nothing, as above |
+| `feeds/packages` in `skwb8_v5/`, `skwb9p/` | [SamKnows/lede_packages](https://github.com/SamKnows/lede_packages) (the `lede_packages/*` branches below) | nothing |
+| `openwrt_skwb8_gpl/` (WB8, Chaos Calmer) | none; according to `feeds.conf` their package fork lived on Bitbucket | the history of 34 SamKnows commits and the `openwrt_packages` fork |
+| `openwrt_wr741nd_*`, `openwrt_wr1043nd_*`, `openwrt_wr741ndv4_*`, `openwrt_wdr3600_*` | none | everything |
+| `skwb8_uboot/`, `sip_client/`, `sip_server/`, `gpl_linked_tests_20111101/` | none | everything |
+
+The `samknows` feed (`git@github.com:SamKnows/skopenwrt_packages.git` in `feeds.conf`) is private in both sources.
+
+On this mirror's `skwb8_v5` and `skwb9p` branches the SamKnows changes are a single commit. The full history from the same upstream
+base (`66b071f` and `c3322cf`) is in SamKnows/lede_source: 58 commits for `skwb8_v5` and 71 for `skwb9p`. The fact that SamKnows
+started from the same commits confirms the bases chosen in this mirror. lede_source also holds versions that are not in the GPL
+archives, e.g. `skwb8_v2`–`skwb8_v4`, `skwb8_recovery_v1`–`v6` and `skwb9p_installer`, and branches for other devices (Turris Omnia, Linksys MX5600).
+
 ## License
 
 The code comes from SamKnows and upstream projects (OpenWrt, LEDE, U-Boot and others)
 and is covered by the licenses stated in the individual directories, mainly GPL-2.0.
+
+This mirror is not affiliated with SamKnows, Cisco or UKE. Product names and trademarks belong to their owners.
+The write-ups (README, ANALYSIS, SMJI), photos and screenshots in `docs/smji/` are by the owner of this repository.
+The documents in `docs/smji/dokumenty/` are publicly released UKE and NASK documents, included unchanged.
