@@ -145,7 +145,26 @@ The `samknows` feed (`git@github.com:SamKnows/skopenwrt_packages.git` in `feeds.
 On this mirror's `skwb8_v5` and `skwb9p` branches the SamKnows changes are a single commit. The full history from the same upstream
 base (`66b071f` and `c3322cf`) is in SamKnows/lede_source: 58 commits for `skwb8_v5` and 71 for `skwb9p`. The fact that SamKnows
 started from the same commits confirms the bases chosen in this mirror. lede_source also holds versions that are not in the GPL
-archives, e.g. `skwb8_v2`–`skwb8_v4`, `skwb8_recovery_v1`–`v6` and `skwb9p_installer`, and branches for other devices (Turris Omnia, Linksys MX5600).
+archives, e.g. `skwb8_v2`–`skwb8_v4`, `skwb8_recovery_v1` and `v4`–`v6` and `skwb9p_installer`, and branches for other devices (Turris Omnia, Linksys MX5600).
+
+In case that repository disappears, all of its `skwb*` branches (Whitebox 8 and 9+) were copied here unchanged,
+with the original hashes, authors and dates, as `lede_source/<name>` (as of 2026-12-16):
+
+| Branch here | Last commit | Date |
+|---|---|---|
+| `lede_source/skwb8_recovery_v1` | `c582a91` | 2017-06-07 |
+| `lede_source/skwb8_recovery_v4` | `c1b4a0e` | 2021-02-15 |
+| `lede_source/skwb8_recovery_v5` | `646ee44` | 2021-06-17 |
+| `lede_source/skwb8_recovery_v6` | `2fce1de` | 2023-08-29 |
+| `lede_source/skwb8_v2` | `8f7a64f` | 2015-11-10 |
+| `lede_source/skwb8_v3` | `9e0c947` | 2020-11-04 |
+| `lede_source/skwb8_v4` | `6f98af5` | 2021-02-11 |
+| `lede_source/skwb8_v5` | `a9d0166` | 2023-08-29 |
+| `lede_source/skwb9p` | `da406a5` | 2023-07-17 |
+| `lede_source/skwb9p_installer` | `f4f65bd` | 2023-04-21 |
+| `lede_source/skwb9p_installer_v2` | `3bf5f76` | 2023-09-01 |
+| `lede_source/skwb9p_v2` | `b8b0bab` | 2023-08-29 |
+| `lede_source/skwb9pv2test` | `45c6529` | 2023-05-17 |
 
 ## License
 
