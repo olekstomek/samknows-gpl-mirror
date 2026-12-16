@@ -315,12 +315,13 @@ Outside `files/`, `lmap/` and `.config`, `git diff` covers 55 paths (37 modified
 - hardening: no console login (`inittab`), failsafe disabled (`preinit`), dropbear on 2222 **key-only**
   (`PasswordAuth off`, `RootPasswordAuth off`),
 - `sysctl.conf`: router settings removed (`ip_forward`, conntrack), because the device is a host, not a router,
-- **tools removed from the image**: the archive's `files/` directory has 16 symlinks to `/ispmon/removed-tools/…`
+- **tools removed from the image**: the archive's `files/` directory has 15 symlinks to `/ispmon/removed-tools/…`
   in place of `gdb`, `gdbserver`, `strace`, `tcpdump`, `socat`, `netcat`, `dd`, `xxd`, `hexdump`, `objdump`, `strings`, `opkg`,
   `fwtool`, and even `dropbear` and `openvpn`. In the image the symlinks override the real binaries. The script
   **`lmap/lmap-tools.sh`**, run after the image is built, checks that none of them slipped through and packs the originals into
-  `removed-tools.tgz`. (These symlinks point outside the tree, so the `main` and `skwb8_v5` branches of this mirror lack them.
-  They are visible in the original `skwb8_v5.tar.gz`, e.g. `tar -tvzf skwb8_v5.tar.gz | grep removed-tools`.) The tools only
+  `removed-tools.tgz`. (These symlinks point outside the tree, so on `main` and the `skwb8_v5` branch of this mirror they are plain files holding
+  the target path, e.g. `skwb8_v5/files/usr/bin/dd` contains `/ispmon/removed-tools/dd`. They show up as symlinks in the original
+  `skwb8_v5.tar.gz`, e.g. `tar -tvzf skwb8_v5.tar.gz | grep removed-tools`, and on the `skwb8_v5` branch of SamKnows/lede_source.) The tools only
   appear on the system when the test package from the server provides them. The same script adds a step to the package that
   sets `bootdelay 0` in U-Boot on firmware version 4 ("Prevent u-boot access"),
 - MT7530 switch: ARL read, MIB reset and per-port ARL flush (patches from 2020),

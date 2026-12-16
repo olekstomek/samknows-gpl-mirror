@@ -123,7 +123,53 @@ Bez osobnych gałęzi:
 Commity snapshotów mają datę pliku archiwum z serwera.
 Archiwa nie zawierały pliku `.gitmodules` ani submodułów.
 
+## Kod SamKnows na GitHubie
+
+SamKnows (od 2023 r. część Cisco ThousandEyes) publikuje część tego kodu także w organizacji
+[github.com/SamKnows](https://github.com/SamKnows). Ten mirror nie zastępuje tamtych repozytoriów, tylko je uzupełnia.
+Porównanie ze stanem z 16.12.2026:
+
+| Na `main` | Odpowiednik na GitHubie SamKnows | Co jest tylko tutaj |
+|---|---|---|
+| `skwb8_v5/` | [SamKnows/lede_source](https://github.com/SamKnows/lede_source), gałąź `skwb8_v5`, commit `a9d0166` (2023-08-29) | nic: archiwum to ten commit bez `Jenkinsfile` i `jenkins/` |
+| `skwb9p/` | SamKnows/lede_source, gałąź `skwb9p`, commit `82ebc5f` (2023-04-17); gałąź ma już nowszy `da406a5` (2023-07-17, łatka U-Boot `pstore`) | nic, jak wyżej |
+| `skwb9p_v2/` | SamKnows/lede_source, gałąź `skwb9p_v2`, commit `b8b0bab` (2023-08-29) | nic, jak wyżej |
+| `feeds/packages` w `skwb8_v5/`, `skwb9p/` | [SamKnows/lede_packages](https://github.com/SamKnows/lede_packages) (gałęzie `lede_packages/*` niżej) | nic |
+| `openwrt_skwb8_gpl/` (WB8, Chaos Calmer) | brak; według `feeds.conf` ich fork pakietów był na Bitbuckecie | historia 34 commitów SamKnows i fork `openwrt_packages` |
+| `openwrt_wr741nd_*`, `openwrt_wr1043nd_*`, `openwrt_wr741ndv4_*`, `openwrt_wdr3600_*` | brak | całość |
+| `skwb8_uboot/`, `sip_client/`, `sip_server/`, `gpl_linked_tests_20111101/` | brak | całość |
+
+Feed `samknows` (`git@github.com:SamKnows/skopenwrt_packages.git` w `feeds.conf`) jest prywatny w obu źródłach.
+
+Na gałęziach `skwb8_v5` i `skwb9p` tego mirrora zmiany SamKnows są jednym commitem. Pełna historia od tej samej bazy upstream
+(`66b071f` i `c3322cf`) jest w SamKnows/lede_source: 58 commitów dla `skwb8_v5` i 71 dla `skwb9p`. To, że SamKnows zaczął
+od tych samych commitów, potwierdza bazy dobrane w tym mirrorze. W lede_source są też wersje, których nie ma w archiwach GPL,
+np. `skwb8_v2`–`skwb8_v4`, `skwb8_recovery_v1` i `v4`–`v6` i `skwb9p_installer`, oraz gałęzie innych urządzeń (Turris Omnia, Linksys MX5600).
+
+Na wypadek zniknięcia tamtego repozytorium wszystkie jego gałęzie `skwb*` (Whitebox 8 i 9+) skopiowano tutaj bez zmian,
+z oryginalnymi hashami, autorami i datami, jako `lede_source/<nazwa>` (stan z 16.12.2026):
+
+| Gałąź tutaj | Ostatni commit | Data |
+|---|---|---|
+| `lede_source/skwb8_recovery_v1` | `c582a91` | 2017-06-07 |
+| `lede_source/skwb8_recovery_v4` | `c1b4a0e` | 2021-02-15 |
+| `lede_source/skwb8_recovery_v5` | `646ee44` | 2021-06-17 |
+| `lede_source/skwb8_recovery_v6` | `2fce1de` | 2023-08-29 |
+| `lede_source/skwb8_v2` | `8f7a64f` | 2015-11-10 |
+| `lede_source/skwb8_v3` | `9e0c947` | 2020-11-04 |
+| `lede_source/skwb8_v4` | `6f98af5` | 2021-02-11 |
+| `lede_source/skwb8_v5` | `a9d0166` | 2023-08-29 |
+| `lede_source/skwb9p` | `da406a5` | 2023-07-17 |
+| `lede_source/skwb9p_installer` | `f4f65bd` | 2023-04-21 |
+| `lede_source/skwb9p_installer_v2` | `3bf5f76` | 2023-09-01 |
+| `lede_source/skwb9p_v2` | `b8b0bab` | 2023-08-29 |
+| `lede_source/skwb9pv2test` | `45c6529` | 2023-05-17 |
+
 ## Licencja
 
 Kod pochodzi od SamKnows i projektów upstream (OpenWrt, LEDE, U-Boot i inne)
 i jest objęty licencjami podanymi w poszczególnych katalogach, głównie GPL-2.0.
+
+Mirror nie jest powiązany z SamKnows, Cisco ani UKE. Nazwy produktów i znaki towarowe należą do ich właścicieli.
+Opisy (README, ANALYSIS, SMJI), zdjęcia i zrzuty ekranu w `docs/smji/` są autorstwa właściciela tego repozytorium.
+Dokumenty w `docs/smji/dokumenty/` to publicznie udostępnione dokumenty UKE i NASK, wrzucone bez zmian.
