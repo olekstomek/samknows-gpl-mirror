@@ -1,0 +1,19 @@
+Source-Makefile: feeds/packages/libs/vips/Makefile
+Package: vips
+Version: 7.26.3-2
+Depends: +glib2 +libexif +libjpeg +libpng +libxml2 +BUILD_NLS:libintl-full
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv !BUILD_NLS:libiconv !BUILD_NLS:gettext
+Section: multimedia
+Category: Multimedia
+Title: An image manipulation library
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: vips-7.26.3.tar.gz
+Type: ipkg
+Description: An image manipulation library
+http://www.vips.ecs.soton.ac.uk/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+

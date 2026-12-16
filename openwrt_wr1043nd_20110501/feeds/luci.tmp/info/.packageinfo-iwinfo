@@ -1,0 +1,20 @@
+Source-Makefile: feeds/luci/iwinfo/Makefile
+Package: libiwinfo
+Submenu: Libraries
+Default: PACKAGE_luci-lib-sys
+Version: 15
+Depends: +PACKAGE_kmod-mac80211:libnl-tiny +liblua +lua
+Menu-Depends: 
+Provides: 
+Section: luci
+Category: LuCI
+Title: Generalized Wireless Information Library (iwinfo)
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: 
+Type: ipkg
+Description:   Wireless information library with consistent interface for proprietary Broadcom,
+  madwifi, nl80211 and wext driver interfaces.
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+

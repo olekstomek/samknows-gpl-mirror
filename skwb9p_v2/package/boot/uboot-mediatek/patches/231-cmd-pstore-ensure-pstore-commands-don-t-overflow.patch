@@ -1,0 +1,26 @@
+From 18d2f976f5bb3db0666690d0a900630a9c84d8c9 Mon Sep 17 00:00:00 2001
+From: Alexander Couzens <lynxis@fe80.eu>
+Date: Thu, 13 Jul 2023 19:03:02 +0200
+Subject: [PATCH] cmd/pstore: ensure pstore commands don't overflow
+
+The pstore buffer can be completely random. In some cases the code
+might result in a arbitray entry which crashs u-boot.
+
+Signed-off-by: Alexander Couzens <lynxis@fe80.eu>
+---
+ cmd/pstore.c | 14 ++++++++++----
+ 1 file changed, 10 insertions(+), 4 deletions(-)
+
+Index: u-boot-2022.10/cmd/pstore.c
+===================================================================
+--- u-boot-2022.10.orig/cmd/pstore.c
++++ u-boot-2022.10/cmd/pstore.c
+@@ -98,7 +104,7 @@ static u32 pstore_get_buffer(u32 sig, ph
+ 			return 0;
+ 		}
+ 
+-		if (prb->size > size) {
++		if (prb->size > size || prb->start > size) {
+ 			log_debug("found existing invalid buffer, size %u, start %u\n",
+ 			          prb->size, prb->start);
+ 			return 0;

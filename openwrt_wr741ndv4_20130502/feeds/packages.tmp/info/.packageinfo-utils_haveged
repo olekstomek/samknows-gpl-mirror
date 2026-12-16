@@ -1,0 +1,18 @@
+Source-Makefile: feeds/packages/utils/haveged/Makefile
+Package: haveged
+Version: 1.4-1
+Depends: +librt
+Menu-Depends: 
+Provides: 
+Section: utils
+Category: Utilities
+Title: Feeds the kernel entropy pool by timing CPU loops.
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: haveged-1.4.tar.gz
+Type: ipkg
+Description: Feeds the kernel entropy pool by timing CPU loops.
+http://www.issihosts.com/haveged/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+

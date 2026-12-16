@@ -1,0 +1,21 @@
+Source-Makefile: feeds/packages/net/aria2/Makefile
+Package: aria2
+Version: 1.14.1-1
+Depends: +libopenssl +zlib +libxml2 +libstdcpp  
+Menu-Depends: 
+Provides: 
+Section: net
+Category: Network
+Title: Lightweight download utility
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: aria2-1.14.1.tar.bz2
+Type: ipkg
+Description:  aria2 is a lightweight multi-protocol & multi-source download utility 
+ operated in command-line. It supports HTTP/HTTPS, FTP, BitTorrent and 
+ Metalink. aria2 has built-in JSON-RPC and XML-RPC interface. You can 
+ manipulate aria2 via these interfaces.
+http://aria2.sourceforge.net/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+

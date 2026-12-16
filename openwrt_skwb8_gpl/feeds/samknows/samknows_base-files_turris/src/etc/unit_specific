@@ -1,0 +1,15 @@
+#---------- Base config ----------
+# The model name sent to the DCS as model parameter
+UNIT_MODEL=turris
+# List of interfaces from where MACs should be obtained when reporting to DCS.
+# The order is important!
+UNIT_MAC0=eth2
+UNIT_MAC1=eth1
+UNIT_MAC2=eth0
+UNIT_MAC3=wlan0
+# WAN interface
+UNIT_WAN_INTERFACE=br-wan
+# LAN interface
+UNIT_LAN_INTERFACE=br-wan
+# HW interface (to get the link information)
+UNIT_HW_INTERFACE=eth2

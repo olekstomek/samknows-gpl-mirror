@@ -1,0 +1,18 @@
+Source-Makefile: feeds/samknows/samknows_base-files_wdr4900/Makefile
+Package: samknows_base-files_wdr4900
+Version: 1.0-1
+Depends: +libc +SSP_SUPPORT:libssp +USE_GLIBC:librt +USE_GLIBC:libpthread +samknows_base-files
+Conflicts: 
+Menu-Depends: 
+Provides: 
+Section: samknows
+Category: SamKnows
+Title: SamKnows base-files
+Maintainer: 
+Source: 
+Type: ipkg
+Description: SamKnows base-files
+
+@@
+
+

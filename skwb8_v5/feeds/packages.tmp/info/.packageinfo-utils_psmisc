@@ -1,0 +1,21 @@
+Source-Makefile: feeds/packages/utils/psmisc/Makefile
+Package: psmisc
+Version: 22.21-1
+Depends: +libc +SSP_SUPPORT:libssp +USE_GLIBC:librt +USE_GLIBC:libpthread 
+Conflicts: 
+Menu-Depends: 
+Provides: 
+Section: utils
+Category: Utilities
+Repository: base
+Title: proc utilities
+Maintainer: 
+Source: psmisc-22.21.tar.gz
+Type: ipkg
+Description:   psmisc is a set of additional small useful utilities that use
+  the proc filesystem: killall and prtstat
+https://gitlab.com/psmisc/psmisc
+
+@@
+
+

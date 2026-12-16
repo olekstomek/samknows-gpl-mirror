@@ -1,0 +1,18 @@
+Source-Makefile: feeds/packages/devel/4th/Makefile
+Package: 4th
+Version: 3.61.3-4
+Depends: 
+Menu-Depends: 
+Provides: 
+Section: Programming
+Category: prog
+Title: 4th
+Maintainer: "Xiangfu Liu" <xiangfu@sharism.cc>
+Source: 4th-3.61.3-nano.tar.gz
+Type: ipkg
+Description: 4th forth compiler
+http://thebeez.home.xs4all.nl/4tH/
+"Xiangfu Liu" <xiangfu@sharism.cc>
+@@
+
+

@@ -1,0 +1,18 @@
+#---------- Base config ----------
+# The model name sent to the DCS as model parameter
+UNIT_MODEL=ac1750v2
+# List of interfaces from where MACs should be obtained when reporting to DCS.
+# The order is important!
+UNIT_MAC0=eth1
+UNIT_MAC1=eth0
+UNIT_MAC2=wlan0
+UNIT_MAC3=wlan1
+# What led to use for our report needs
+UNIT_LED=/sys/class/leds/tp-link:blue:qss
+# WAN interface
+UNIT_WAN_INTERFACE=eth1
+# LAN interface
+UNIT_LAN_INTERFACE=eth1
+# WiFi Frequencies
+UNIT_WIFI2_4=wlan1
+UNIT_WIFI5=wlan0

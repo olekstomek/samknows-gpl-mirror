@@ -1,0 +1,2008 @@
+Source-Makefile: feeds/packages/net/freeswitch/Makefile
+Package: freeswitch
+Menu: 1
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: +libopenssl +libreadline +libncurses +libpthread +libstdcpp
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FreeSWITCH open source telephony platform
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description:   FreeSWITCH is an open source telephony platform designed to 
+  facilitate the creation of voice and chat driven products scaling 
+  from a soft-phone up to a soft-switch.  See http://wiki.freeswitch.org
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-collection-upstream-defaults
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch +freeswitch-config-upstream-defaults +freeswitch-mod-commands +freeswitch-mod-conference +freeswitch-mod-syslog +freeswitch-mod-curl +freeswitch-mod-dialplan-xml +freeswitch-mod-dptools +freeswitch-mod-event-socket +freeswitch-mod-g723-1 +freeswitch-mod-ilbc +freeswitch-mod-limit +freeswitch-mod-local-stream +freeswitch-mod-logfile +freeswitch-mod-lua +freeswitch-mod-native-file +freeswitch-mod-sndfile +freeswitch-mod-sofia +freeswitch-mod-speex +freeswitch-mod-tone-stream +freeswitch-mod-voipcodecs +freeswitch-mod-xml-curl +freeswitch-mod-xml-rpc +freeswitch-tools
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FreeSWITCH upstream default (sample) config
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FreeSWITCH upstream default (sample) config
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-collection-minimal
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch +freeswitch-config-minimal +freeswitch-mod-commands +freeswitch-mod-syslog +freeswitch-mod-dialplan-xml +freeswitch-mod-dptools +freeswitch-mod-event-socket +freeswitch-mod-local-stream +freeswitch-mod-sndfile +freeswitch-mod-sofia +freeswitch-mod-tone-stream +freeswitch-mod-voipcodecs +freeswitch-tools
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: A FreeSWITCH minimal package collection
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: A FreeSWITCH minimal package collection
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-sounds-en
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FreeSWITCH english sounds
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FreeSWITCH english sounds
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-sounds-moh
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FreeSWITCH music-on-hold sounds
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FreeSWITCH music-on-hold sounds
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-tools
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FreeSWITCH control tools
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FreeSWITCH control tools
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-example-config
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FreeSWITCH example config (commented)
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description:   The default configuration included with FreeSWITCH. It is not intended to be
+  a final product, and is thus moved to /usr/share/freeswitch/examples/conf to
+  be an example of how FreeSWITCH can be configured.
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-config-upstream-defaults
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FreeSWITCH upstream config
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description:   The default configuration included with FreeSWITCH. It is not intended to be
+  a final product, and but is included for those who don't want to use the 
+  OpenWRT configuration and/or want to try things as prepared by upstream.
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-config-minimal
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FreeSWITCH a minimal FS config
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description:   A minimal configuration of FreeSWITCH for OpenWRT devices.  Is what the UCI 
+  configuration began with.
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-alsa
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS Alsa endpoint module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS Alsa endpoint module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-amr
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS GSM-AMR codec module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS GSM-AMR codec module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-amrwb
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS GSM-AMRWB module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS GSM-AMRWB module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-bv
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS codec mod_bv module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS codec mod_bv module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-cdr-csv
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS CSV-CDR handler module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS CSV-CDR handler module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-celt
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  +libogg
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS CELT ultra-low delay codec module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS CELT ultra-low delay codec module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-cepstral
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  @BROKEN
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS Cepstral interface module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS Cepstral interface module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-cidlookup
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS applications mod_cidlookup module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS applications mod_cidlookup module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-cluechoo
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS Framework Demo module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS Framework Demo module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-commands
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS API commands module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS API commands module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-conference
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS Conference room module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS Conference room module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-console
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS Console logger module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS Console logger module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-curl
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  +libcurl
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS HTTP request module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS HTTP request module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-dahdi-codec
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS DAHDI codecs module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS DAHDI codecs module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-dialplan-asterisk
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS Asterisk dialplan parser module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS Asterisk dialplan parser module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-dialplan-directory
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS Dialplan-Directory interface module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS Dialplan-Directory interface module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-dialplan-xml
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS Dialplan-XML interface module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS Dialplan-XML interface module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-dingaling
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  +libgnutls-openssl
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS Jabber interface module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS Jabber interface module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-directory
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS application mod_directory module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS application mod_directory module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-distributor
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS application mod_distributor module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS application mod_distributor module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-dptools
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS Dialplan tools module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS Dialplan tools module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-easyroute
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS DID routing module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS DID routing module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-enum
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS ENUM routing module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS ENUM routing module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-erlang-event
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  @BROKEN
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS Erlang event handler module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS Erlang event handler module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-esf
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS Extra SIP Functionality module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS Extra SIP Functionality module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-event-multicast
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS Multicast event handler module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS Multicast event handler module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-event-socket
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS Socket event handler module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS Socket event handler module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-expr
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS Expression evaluation module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS Expression evaluation module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-fax
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  +libjpeg @(!(powerpc)||BROKEN)
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS Fax module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS Fax module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-fifo
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS FIFO module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS FIFO module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-file-string
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS File streaming module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS File streaming module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-flite
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  @(!(armeb||avr32)||BROKEN)
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS Festival TTS module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS Festival TTS module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-fsv
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS Video module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS Video module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-g723-1
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS G.723.1 codec module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS G.723.1 codec module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-g729
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS G.729 codec module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS G.729 codec module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-h26x
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS H26X linear codec module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS H26X linear codec module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-h323
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  @BROKEN
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS h323 endpoint module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS h323 endpoint module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-java
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  @BROKEN
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS Java language interface module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS Java language interface module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-ilbc
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS ILBC codec module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS ILBC codec module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-lcr
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS Least Cost Routing module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS Least Cost Routing module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-ldap
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  @BROKEN
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS LDAP interface module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS LDAP interface module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-limit
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS Resource limitation module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS Resource limitation module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-local-stream
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS Local streaming module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS Local streaming module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-logfile
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS File logger module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS File logger module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-loopback
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS Loopback endpoint module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS Loopback endpoint module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-lua
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  +libstdcpp
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS Lua language interface module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS Lua language interface module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-managed
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  @BROKEN
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS language mod_managed module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS language mod_managed module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-memcache
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  @BROKEN
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS MemCached interface module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS MemCached interface module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-native-file
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS Native files module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS Native files module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-nibblebill
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS Billing module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS Billing module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-opal
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  @BROKEN
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS Multi-Protocol endpoint module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS Multi-Protocol endpoint module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-openzap
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  +libpcap
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS Zaptel hardware interface module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS Zaptel hardware interface module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-perl
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  +perl @BROKEN
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS Perl language interface module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS Perl language interface module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-pocketsphinx
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  @BROKEN
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS PocketSphinx SR module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS PocketSphinx SR module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-portaudio
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  +alsa-lib
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS Local audio endpoint module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS Local audio endpoint module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-portaudio-stream
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS format mod_portaudio_stream module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS format mod_portaudio_stream module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-python
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  +python @BROKEN
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS Python language interface module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS Python language interface module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-radius-cdr
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  @BROKEN
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS Radius-CDR interface module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS Radius-CDR interface module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-rss
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS RRS feeds via TTS module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS RRS feeds via TTS module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-say-de
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS German say module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS German say module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-say-en
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS English say module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS English say module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-say-es
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS Spanish say module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS Spanish say module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-say-fr
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS French say module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS French say module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-say-it
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS Italian say module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS Italian say module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-say-nl
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS Dutch say module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS Dutch say module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-say-ru
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS Russian say module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS Russian say module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-say-th
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS mod_th say module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS mod_th say module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-say-zh
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS Chineese say module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS Chineese say module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-shell-stream
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS  module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS  module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-shout
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  @BROKEN
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS MP3 and Shoutcast stream module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS MP3 and Shoutcast stream module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-silk
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS codec mod_silk module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS codec mod_silk module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-siren
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  @BROKEN
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS G.722.1 codec module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS G.722.1 codec module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-skinny
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS endpoint mod_skinny module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS endpoint mod_skinny module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-skypopen
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  @BROKEN
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS Skype compatible endpoint module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS Skype compatible endpoint module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-sangoma-codec
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  @BROKEN
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS codec sangoma-codec module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS codec sangoma-codec module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-snapshot
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS application mod_snapshot module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS application mod_snapshot module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-snipe-hunt
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS application mod_snipe_hunt module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS application mod_snipe_hunt module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-sndfile
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS Multi-Format file transcoder module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS Multi-Format file transcoder module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-snom
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS SNOM specific features module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS SNOM specific features module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-sofia
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS SIP module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS SIP module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-soundtouch
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  @BROKEN
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS Sound effects module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS Sound effects module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-speex
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS Speex codec module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS Speex codec module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-spidermonkey
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  @BROKEN
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS JavaScript module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS JavaScript module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-spidermonkey-core_db
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  @BROKEN
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS JavaScript DB module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS JavaScript DB module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-spidermonkey-curl
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  @BROKEN
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS JavaScript Curl module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS JavaScript Curl module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-spidermonkey-odbc
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  @BROKEN
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS JavaScript ODBC module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS JavaScript ODBC module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-spidermonkey-socket
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  @BROKEN
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS JavaScript socket module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS JavaScript socket module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-spidermonkey-teletone
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  @BROKEN
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS JavaScript teletone module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS JavaScript teletone module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-spy
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS User spy module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS User spy module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-stress
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS application mod_stress module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS application mod_stress module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-syslog
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS SysLog logger module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS SysLog logger module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-tone-stream
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS Tone generation stream module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS Tone generation stream module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-unimrcp
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS MRCP interface module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS MRCP interface module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-valet-parking
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS application mod_valet_parking module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS application mod_valet_parking module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-vmd
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS VoiceMail beep detection module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS VoiceMail beep detection module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-voicemail
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS VoiceMail module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS VoiceMail module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-voipcodecs
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  @(!(powerpc)||BROKEN)
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS VoIP codecs module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS VoIP codecs module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-xml-cdr
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  +libcurl
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS XML-CDR handler module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS XML-CDR handler module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-xml-curl
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  +libcurl
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS XML-Curl gateway module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS XML-Curl gateway module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-xml-ldap
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  @BROKEN
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS LDAP-XML gateway module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS LDAP-XML gateway module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-xml-rpc
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS XML-RPC interface module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS XML-RPC interface module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+Package: freeswitch-mod-yaml
+Submenu: Telephony
+Version: 1.0.6-11
+Depends: freeswitch  
+Menu-Depends: 
+Provides: 
+Build-Depends: libtool libintl libiconv
+Section: net
+Category: Network
+Title: FS YAML dialplans module
+Maintainer: OpenWrt Developers Team <openwrt-devel@openwrt.org>
+Source: freeswitch-1.0.6.tar.gz
+Type: ipkg
+Description: FS YAML dialplans module
+http://www.freeswitch.org/
+OpenWrt Developers Team <openwrt-devel@openwrt.org>
+@@
+
+

@@ -1,0 +1,19 @@
+Source-Makefile: feeds/samknows/skwps/Makefile
+Package: skwps
+Version: 1.0-1
+Depends: +libc +SSP_SUPPORT:libssp +USE_GLIBC:librt +USE_GLIBC:libpthread +USE_UCLIBCXX:uclibcxx +USE_LIBSTDCXX:libstdcpp wpa-supplicant
+Conflicts: 
+Menu-Depends: 
+Provides: 
+Section: net
+Category: Network
+Title: wps
+Maintainer: Cristian Morales Vega <cristian@samknows.com>
+Source: skwps-1.0-v1.0.tar.gz
+Type: ipkg
+Description: wps
+https://bitbucket.org/SamKnows/wps.git
+Cristian Morales Vega <cristian@samknows.com>
+@@
+
+

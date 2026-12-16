@@ -1,0 +1,19 @@
+Source-Makefile: feeds/packages/utils/taskwarrior/Makefile
+Package: taskwarrior
+Version: 1.9.4-1
+Depends: +libncurses
+Menu-Depends: 
+Provides: 
+Section: utils
+Category: Utilities
+Title: Taskwarrior - command line task manager
+Maintainer: "Xiangfu Liu" <xiangfu@sharism.cc>
+Source: task-1.9.4.tar.gz
+Type: ipkg
+Description: 	Taskwarrior is an ambitious project to supercharge task with an interactive interface, GTD features, color themes, data synch, dependencies,
+	custom reports, charts, and Lua plugins, all while our international team provides excellent support!
+http://taskwarrior.org/projects/show/taskwarrior
+"Xiangfu Liu" <xiangfu@sharism.cc>
+@@
+
+
