@@ -8,6 +8,8 @@ i co dokładnie SamKnows zmienił względem oficjalnych wersji OpenWrt.
 
 > Analiza statyczna kodu. Niczego nie budowano ani nie uruchamiano. Ścieżki odnoszą się do gałęzi `main`
 > tego repozytorium, a porównania z upstreamem do gałęzi historii opisanych w [README](README.md).
+> Każdy snapshot z publicznym źródłem jest tam podpięty pod dokładny commit upstreamu, więc zmiany SamKnows
+> widać bezpośrednio w diffie ostatniego commitu gałęzi.
 > Kod samych testów pomiarowych i agenta SamKnows **nie jest** w paczkach (patrz rozdział 3), więc część wniosków
 > o ich działaniu to wnioskowanie z konfiguracji. Takie miejsca są oznaczone słowem „prawdopodobnie”.
 
@@ -37,7 +39,7 @@ i co dokładnie SamKnows zmienił względem oficjalnych wersji OpenWrt.
   i odsyła tam wyniki.
 - **OpenWrt jest tu fundamentem, a nie tylko systemem.** Daje toolchain, jądro, sterowniki, system budowania obrazów,
   konfigurację UCI, init (procd), aktualizacje (sysupgrade) i mechanizm feedów. SamKnows dokłada do tego niewiele własnego kodu:
-  od 0 do 55 zmienionych plików upstreamu na wersję firmware'u, plus własny feed pakietów.
+  od 0 do 43 zmienionych lub usuniętych plików upstreamu na wersję firmware'u, kilkanaście dodanych łatek i własny feed pakietów.
   Zamiast profilu „router” używa własnego profilu `DEVICE_TYPE:=samknows`, więc urządzenie
   **nie jest routerem**: nie ma firewalla, NAT, serwera DHCP ani forwardingu.
 - Testy (pomiar prędkości, opóźnień, przeglądania stron, wideo, VoIP) **nie są częścią firmware'u**. Firmware ma tylko
@@ -62,10 +64,10 @@ i co dokładnie SamKnows zmienił względem oficjalnych wersji OpenWrt.
 | `openwrt_wr741ndv4_20130502` / `wr741ndv4` | 2013-05-02 | TP-Link TL-WR741ND v4 | Atheros AR9331 | trunk **r31467** (2012-04-24), `4ef95be` | 3.3.3 |
 | `openwrt_wdr3600_20131104` / `wdr3600` | 2013-11-04 | TP-Link TL-WDR3600 | Atheros AR9344 + przełącznik AR8327 | **12.09 Attitude Adjustment** r35631–r35673 (luty 2013), `1f7d9b7` | 3.3.8 |
 | `openwrt_skwb8_gpl` / `skwb8/samknows_firmware1` | 2017-03-21 | **SamKnows Whitebox 8** (SK-WB8) | MediaTek MT7621 (2× MIPS 1004Kc, 880 MHz), 128 MB RAM, 16 MB SPI NOR, Wi-Fi MT7602 + MT7612 | **15.05 Chaos Calmer** `04d677e` (2016-01-12) + 35 commitów SamKnows | 3.18 |
-| `skwb8_uboot` | 2016-10-25 | Whitebox 8 | MT7621 | U-Boot 1.1.3 z SDK Ralink/MediaTek | – |
+| `skwb8_uboot` / `skwb8_uboot` | 2016-10-25 | Whitebox 8 | MT7621 | U-Boot `U-Boot-1_1_3` (`2893ecb`, 2005) z SDK Ralink/MediaTek | – |
 | `skwb8_v5` / `skwb8_v5` | 2023-09-05 | Whitebox 8, firmware „5” | MT7621 | **LEDE 17.01**, `v17.01.2-48-g66b071f` (2017-08-01) | 4.4 |
 | `skwb9p`, `skwb9p_v2` / `skwb9p` | 2023-06-30, 2023-09-05 | **SamKnows Whitebox 9+** (`samknows,whitebox-v9plus`) | MediaTek MT7622 (2× Cortex-A53), 1 GB RAM, 128 MB SPI-NAND, Wi-Fi 6 MT7915, WAN 2,5 GbE (PHY RTL8221), 4 porty LAN (MT7531) | **OpenWrt main** `c3322cf` (2022-11-02, między 22.03 a 23.05) | 5.15 |
-| `sip_client`, `sip_server` | 2023-03-30 | (dowolne) | – | – | – |
+| `sip_client`, `sip_server` / `sip/pjsip-siprtp` | 2023-03-30 | (dowolne) | – | przykład `siprtp.c` z pjproject SVN r5035 (`b20d77c`) | – |
 | `gpl_linked_tests_20111101` | 2011-11-03 | (starsze Whiteboxy) | – | – | – |
 | `docs/` | 2012, 2024 | – | – | Nota GPL dla Whiteboxa i nota open source „SamKnows Router Agent v6.1” (już pod marką Cisco) | – |
 
@@ -177,8 +179,8 @@ Niewiele. Gałęzie historii w tym repo pokazują to wprost:
 | WR741ND v4 (2013) | 0 | `files/`, `.config` |
 | WDR3600 (2013) | 2 (`netfilter.mk`, `config-3.3`) | `files/`, `feeds.conf` |
 | WB8 (2016) | 35 commitów, opisanych w rozdziale 8 | DTS płytki, feed `samknows` |
-| WB8 v5 (2023) | 55 plików względem LEDE 17.01 | `lmap/`, łatki MT7530, umdns, iproute2 |
-| WB9+ (2023) | 34 pliki względem OpenWrt main | DTS, łatki U-Boot, fstools i Ethernetu |
+| WB8 v5 (2023) | 37 zmienionych i 6 usuniętych względem LEDE 17.01 (plus 12 dodanych łatek i plików) | `lmap/`, łatki MT7530, umdns, iproute2 |
+| WB9+ (2023) | 19 zmienionych względem OpenWrt main (plus 15 dodanych łatek i plików) | DTS, łatki U-Boot, fstools i Ethernetu |
 
 ### Wkład SamKnows z powrotem do OpenWrt
 
@@ -303,7 +305,7 @@ Pełna historia jest w gałęzi `skwb8/samknows_firmware1`. Najważniejsze commi
 
 ### 2023 (WB8 v5, względem LEDE 17.01.2-48)
 
-`git diff` pokazuje 55 plików. Najważniejsze zmiany:
+Poza `files/`, `lmap/` i `.config` `git diff` obejmuje 55 ścieżek (37 zmienionych, 6 usuniętych, 12 dodanych). Najważniejsze zmiany:
 
 - utwardzenie: brak logowania na konsoli (`inittab`), wyłączony failsafe (`preinit`), dropbear na 2222 **tylko z kluczem**
   (`PasswordAuth off`, `RootPasswordAuth off`),
@@ -321,7 +323,7 @@ Pełna historia jest w gałęzi `skwb8/samknows_firmware1`. Najważniejsze commi
 
 ### 2023 (WB9+, względem OpenWrt main c3322cf)
 
-34 pliki:
+Poza `files/` i `.config` diff obejmuje 34 ścieżki (19 zmienionych, 15 dodanych):
 
 - `mt7622-samknows-whitebox-v9plus.dts`, profil obrazu z FIT, UBI i obrazem recovery (initramfs),
 - U-Boot 2022.10: `435-add-samknows-whitebox-v9plus.patch` (środowisko A/B, pstore, menu rozruchu), CPU port MT7531,
@@ -333,6 +335,32 @@ Pełna historia jest w gałęzi `skwb8/samknows_firmware1`. Najważniejsze commi
 - `DEVICE_TYPE:=samknows`, z domyślnych pakietów MT7622 usunięty `wpad-basic-wolfssl`,
 - SDK z `staging_dir/target` do budowania agenta poza drzewem,
 - baner „samknows PERFORMANCE MONITORING, SW: Whitebox 9+ Build” i nazwa hosta `SKWB-<mac>`.
+
+### Feedy pakietów
+
+- **2011–2013, feed `packages` z SVN** (gałęzie `feeds/<urządzenie>/packages`): poza końcami linii (CRLF) w kilku plikach łatek
+  feed jest identyczny z upstreamem. Jedyna prawdziwa zmiana SamKnows jest w WDR3600: `libs/curl/Makefile` dostaje
+  `--with-ca-path=/etc/ssl/certs/`. curl szuka wtedy certyfikatów CA w katalogu, w którym firmware ma `AddTrust_External_Root.pem`
+  i jego dowiązanie po hashu (`157753a5.0`).
+- **2011–2013, feed `luci`**: identyczny z `contrib/package` w openwrt/luci. Różni się tylko rozwiniętym słowem kluczowym `$Id$`.
+- **2016, `openwrt_packages`** (fork na Bitbucket) i **2017–2022, [SamKnows/lede_packages](https://github.com/SamKnows/lede_packages)**
+  (gałęzie `lede_packages/skwb8_v5` i `lede_packages/skwb9p`). Zawartość `feeds/packages` z archiwów 2023 jest identyczna
+  z commitami przypiętymi w `feeds.conf`. Commity SamKnows (wszystkie Cristiana Moralesa Vegi):
+  „Add traceroute”, „Add dropwatch” (2016), „ffmpeg: add FLV and HLS support”, „Fix Boost build”, „Add psmisc package”,
+  „Add jq package” (2017) oraz „curl: remove dependency on the ca-bundle” (2022, WB9+).
+
+### U-Boot WB8 (gałąź `skwb8_uboot`)
+
+Względem upstreamowego U-Boot 1.1.3 z 2005 r. diff ma 87 zmienionych plików, 227 dodanych i 3487 usuniętych.
+To typowy obraz SDK producenta układu: wycięte wszystkie obce płytki i architektury, dodana płytka `rt2880`
+z obsługą MT7621 (DDR3, SPI flash, przełącznik), a konfiguracja w `.config` (`MT7621_ASIC_BOARD`, `MT7621_CPU_880MHZ`,
+`ON_BOARD_1024M_DRAM_COMPONENT`). Nie widać tu logiki `bootcount` ani partycji `recovery`.
+
+### SIP (gałąź `sip/pjsip-siprtp`)
+
+Oba programy powstały z przykładu `pjsip-apps/src/samples/siprtp.c` z pjproject (SVN r5035 z 27 marca 2015 r.; pliki SamKnows
+wciąż mają nagłówek `$Id: siprtp.c 5035 …`). Drugi commit gałęzi pokazuje, co SamKnows dopisał: parsowanie argumentów
+(stare i nowe CLI), kody błędów, TLS/SRTP z mediasec, DSCP, tryb demona serwera, CMake i statystyki jittera i strat.
 
 ## 9. Bezpieczeństwo – obserwacje
 
@@ -377,7 +405,8 @@ Obserwacje z kodu, bez testów na żywym urządzeniu:
   - W paczkach z 2023 r. (`skwb8_v5`, `skwb9p`) **nie ma w ogóle feedu `samknows`** (`samknows-base-files`,
     `samknows_pstore-reporter`, `samknows_recovery-upgrade-nand`). To prawdopodobnie skrypty i konfiguracja, więc GPL może ich
     nie obejmować, ale bez nich obrazu nie da się odtworzyć 1:1.
-- `sip_client` i `sip_server` są wprost na **GPL-2.0**, bo bazują na pjsip, który ma licencję GPL albo komercyjną.
+- `sip_client` i `sip_server` są wprost na **GPL-2.0**. To nie tylko linkowanie z pjsip (licencja GPL albo komercyjna):
+  oba pliki są modyfikacją przykładu `siprtp.c` z pjproject, który sam jest na GPL-2.0+.
   To ten sam powód, dla którego Orange musiał opublikować kod aplikacji „WiFi Calling”.
 - `gpl_linked_tests` (webget, pcap) linkuje z libcurl (licencja MIT) i libpcap (licencja BSD), a pliki nie mają nagłówka licencyjnego.
   Nazwa sugeruje, że SamKnows publikuje je ostrożnościowo, bo na starszych platformach były linkowane z bibliotekami z firmware'u GPL.
@@ -422,26 +451,26 @@ i plik `/etc/samknows/firmwareversion`.
 
 ## 13. Jak odtworzyć porównania
 
-Paczki z lat 2011–2016 są już podpięte pod upstream w gałęziach tego repo:
+Wszystkie snapshoty z publicznym źródłem są podpięte pod upstream w gałęziach tego repo:
 
 ```sh
 git clone https://github.com/olekstomek/samknows-gpl-mirror && cd samknows-gpl-mirror
-git fetch origin wr741nd wr1043nd wr741ndv4 wdr3600 skwb8/samknows_firmware1
-git diff --stat origin/wdr3600~1 origin/wdr3600            # tylko zmiany SamKnows (bez feeds/)
-git log --oneline origin/skwb8/samknows_firmware1 | head -36  # 35 commitów SamKnows na Chaos Calmer
-```
+git fetch origin 'refs/heads/*:refs/remotes/origin/*'
 
-WB8 v5 i WB9+ porównuje się z oficjalnym repozytorium OpenWrt (wystarczy klon bez blobów):
+# firmware: ostatni commit = zmiany SamKnows (bez feeds/)
+git diff --stat origin/wdr3600~1 origin/wdr3600
+git diff --stat origin/skwb8_v5~1 origin/skwb8_v5
+git diff --stat origin/skwb9p~2 origin/skwb9p~1        # skwb9p względem OpenWrt main c3322cf
+git diff --stat origin/skwb9p~1 origin/skwb9p          # skwb9p -> skwb9p_v2
+git log --oneline origin/skwb8/samknows_firmware1 | head -36   # 35 commitów SamKnows na Chaos Calmer
 
-```sh
-git clone --bare --filter=blob:none https://github.com/openwrt/openwrt openwrt.git
-cd openwrt.git
-git fetch https://github.com/olekstomek/samknows-gpl-mirror skwb8_v5:sk/skwb8_v5 skwb9p:sk/skwb9p
-# WB8 v5: LEDE 17.01.2-48
-git diff --stat 66b071fa095ef25a234235228b52a18be92fe1aa sk/skwb8_v5 -- . ':!feeds' ':!files' ':!.config*' ':!lmap'
-# WB9+ (pierwszy commit gałęzi skwb9p, bez v2)
-git diff --stat c3322cf04a1b9ee826dcc56944750b6bbcb716ef sk/skwb9p~1 -- . ':!feeds' ':!files' ':!.config*'
+# feedy, U-Boot i SIP
+git diff origin/feeds/wdr3600/packages~1 origin/feeds/wdr3600/packages -- libs/curl/Makefile
+git log --oneline -i --author=samknows origin/lede_packages/skwb8_v5 origin/lede_packages/skwb9p
+git diff --stat origin/skwb8_uboot~1 origin/skwb8_uboot | tail -1
+git diff -w --stat origin/sip/pjsip-siprtp~1 origin/sip/pjsip-siprtp
 ```
 
 Bazę wyszukano, licząc dla każdego commitu upstreamu w danym okresie liczbę różniących się ścieżek
-(`git diff --no-renames --raw <commit> <snapshot> | wc -l`) i wybierając minimum.
+(`git diff --no-renames --raw <commit> <snapshot> | wc -l`) i wybierając minimum. Dla kopii roboczych SVN punktem
+wyjścia była rewizja z `.svn/entries`, a dla SIP nagłówek `$Id:` w plikach.

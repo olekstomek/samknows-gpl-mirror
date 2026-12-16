@@ -17,16 +17,16 @@ Repozytorium ma dwie warstwy:
 
 | Katalog | Archiwum źródłowe | Data pliku | Co to jest | Gałąź historii |
 |---|---|---|---|---|
-| `openwrt_wr741nd_20110501/` | `openwrt_wr741nd_20110501.tar.gz` | 2011-11-03 | OpenWrt dla TP-Link TL-WR741ND (kopia robocza SVN trunk r26878) | `wr741nd` |
-| `openwrt_wr1043nd_20110501/` | `openwrt_wr1043nd_20110501.tar.gz` | 2011-11-03 | OpenWrt dla TP-Link TL-WR1043ND (SVN trunk r26878) | `wr1043nd` |
-| `openwrt_wr741ndv4_20130502/` | `openwrt_wr741ndv4_20130502.tar.gz` | 2013-05-02 | OpenWrt dla TL-WR741ND v4 (SVN trunk r31467) | `wr741ndv4` |
-| `openwrt_wdr3600_20131104/` | `openwrt_wdr3600_20131104.tar.gz` | 2013-11-04 | OpenWrt Attitude Adjustment dla TL-WDR3600 (SVN branches/attitude_adjustment r35673) | `wdr3600` |
+| `openwrt_wr741nd_20110501/` | `openwrt_wr741nd_20110501.tar.gz` | 2011-11-03 | OpenWrt dla TP-Link TL-WR741ND (kopia robocza SVN trunk r26878) | `wr741nd`, `feeds/wr741nd/packages` |
+| `openwrt_wr1043nd_20110501/` | `openwrt_wr1043nd_20110501.tar.gz` | 2011-11-03 | OpenWrt dla TP-Link TL-WR1043ND (SVN trunk r26878) | `wr1043nd`, `feeds/wr1043nd/packages` |
+| `openwrt_wr741ndv4_20130502/` | `openwrt_wr741ndv4_20130502.tar.gz` | 2013-05-02 | OpenWrt dla TL-WR741ND v4 (SVN trunk r31467) | `wr741ndv4`, `feeds/wr741ndv4/packages` |
+| `openwrt_wdr3600_20131104/` | `openwrt_wdr3600_20131104.tar.gz` | 2013-11-04 | OpenWrt Attitude Adjustment dla TL-WDR3600 (SVN branches/attitude_adjustment r35673) | `wdr3600`, `feeds/wdr3600/packages` |
 | `openwrt_skwb8_gpl/` | `openwrt_skwb8_gpl.tar.xz` | 2017-03-21 | OpenWrt Chaos Calmer dla SamKnows Whitebox 8 (repo git) | `skwb8/samknows_firmware1`, `openwrt_packages/*` |
-| `skwb8_uboot/` | `skwb8_uboot.tar.gz` | 2016-10-25 | U-Boot dla Whitebox 8 | (tylko `main`) |
-| `skwb8_v5/` | `skwb8_v5.tar.gz` | 2023-09-05 | LEDE 17.01 dla Whitebox 8, wersja 5 | `skwb8_v5` |
-| `skwb9p/` | `skwb9p.tar.gz` | 2023-06-30 | OpenWrt dla Whitebox 9 Pro | `skwb9p` |
-| `skwb9p_v2/` | `skwb9p_v2.tar.gz` | 2023-09-05 | OpenWrt dla Whitebox 9 Pro, wersja 2 | `skwb9p` (drugi commit) |
-| `sip_client/`, `sip_server/` | `sip_client.tar.gz`, `sip_server.tar.gz` | 2023-03-30 | Klient i serwer testu SIP/RTP | (tylko `main`) |
+| `skwb8_uboot/` | `skwb8_uboot.tar.gz` | 2016-10-25 | U-Boot dla Whitebox 8 | `skwb8_uboot` |
+| `skwb8_v5/` | `skwb8_v5.tar.gz` | 2023-09-05 | LEDE 17.01 dla Whitebox 8, wersja 5 | `skwb8_v5`, `lede_packages/skwb8_v5` |
+| `skwb9p/` | `skwb9p.tar.gz` | 2023-06-30 | OpenWrt dla Whitebox 9+ | `skwb9p`, `lede_packages/skwb9p` |
+| `skwb9p_v2/` | `skwb9p_v2.tar.gz` | 2023-09-05 | OpenWrt dla Whitebox 9+, wersja 2 | `skwb9p` (drugi commit) |
+| `sip_client/`, `sip_server/` | `sip_client.tar.gz`, `sip_server.tar.gz` | 2023-03-30 | Klient i serwer testu SIP/RTP | `sip/pjsip-siprtp` |
 | `gpl_linked_tests_20111101/` | `gpl_linked_tests_20111101.tar.gz` | 2011-11-03 | Testy linkowane z bibliotekami GPL | (tylko `main`) |
 | `docs/` | `GNU_License.pdf`, `SamKnowsRouterAgent-v61-1728898889.pdf` | | Dokumenty PDF | |
 
@@ -46,13 +46,55 @@ a ich sumy kontrolne z dnia pobrania w [`SHA256SUMS`](SHA256SUMS).
 
 ## Gałęzie historii
 
-| Gałąź | Skąd |
-|---|---|
-| `skwb8/samknows_firmware1` | Oryginalna historia git z `openwrt_skwb8_gpl` (35 commitów SamKnows, 2015–2016). Archiwum zawierało płytką (shallow) kopię; bazę `9d45714` podpięto pod identyczne drzewo upstream OpenWrt Chaos Calmer (`04d677e` z [openwrt/archive](https://github.com/openwrt/archive)), dlatego hashe commitów SamKnows różnią się od oryginalnych, a treść, autorzy i daty są te same. |
-| `openwrt_packages/master`, `openwrt_packages/for-15.05`, `openwrt_packages/samknows_wb8` | Zagnieżdżone repo `feeds/packages` z `openwrt_skwb8_gpl` (fork openwrt/packages, oryginalne hashe). Archiwum było wypakowane na `samknows_wb8`. |
-| `wr741nd`, `wr1043nd`, `wr741ndv4`, `wdr3600` | Commit upstream OpenWrt odpowiadający rewizji SVN kopii roboczej, potem commit z `feeds/`, a na końcu commit ze zmianami SamKnows. Ostatni commit pokazuje więc, co SamKnows zmienił względem upstreamu. |
-| `skwb8_v5` | Snapshot (archiwum nie zawierało historii). |
-| `skwb9p` | Snapshot `skwb9p`, a na nim `skwb9p_v2`, więc diff pokazuje różnice między wersjami. |
+Każdy snapshot, dla którego istnieje publiczne źródło, jest podpięty pod dokładny commit upstreamu.
+Ostatni commit gałęzi (albo dwa ostatnie, jeśli jest osobny commit z `feeds/`) pokazuje więc w diffie
+dokładnie to, co SamKnows zmienił. Bazy wyszukano, porównując drzewa plików z commitami upstreamu
+i wybierając commit z najmniejszą liczbą różnic.
+
+### Firmware
+
+| Gałąź | Baza upstream | Co jest na niej |
+|---|---|---|
+| `wr741nd`, `wr1043nd` | OpenWrt trunk SVN r26878 (`0da640d`) | commit upstream, potem `feeds/`, potem zmiany SamKnows |
+| `wr741ndv4` | OpenWrt trunk SVN r31467 (`4ef95be`) | jak wyżej |
+| `wdr3600` | OpenWrt 12.09 Attitude Adjustment SVN r35631 (`1f7d9b7`), kopia robocza r35673 | jak wyżej |
+| `skwb8/samknows_firmware1` | OpenWrt 15.05 Chaos Calmer `04d677e` | oryginalna historia git z `openwrt_skwb8_gpl` (35 commitów SamKnows, 2015–2016). Archiwum zawierało płytką (shallow) kopię; jej bazę `9d45714` podpięto pod identyczne drzewo upstreamu, dlatego hashe commitów SamKnows różnią się od oryginalnych, a treść, autorzy i daty są te same. |
+| `skwb8_v5` | LEDE 17.01 `66b071f` (`v17.01.2-48`, 2017-08-01) | commit upstream, potem `feeds/`, potem zmiany SamKnows |
+| `skwb9p` | OpenWrt main `c3322cf` (2022-11-02) | commit upstream, potem `feeds/`, potem `skwb9p`, a na końcu `skwb9p_v2` |
+
+Historia upstreamu pochodzi z [openwrt/openwrt](https://github.com/openwrt/openwrt) i [openwrt/archive](https://github.com/openwrt/archive)
+(te same hashe commitów).
+
+### Feedy pakietów
+
+| Gałąź | Baza upstream | Uwagi |
+|---|---|---|
+| `feeds/wr741nd/packages` | OpenWrt packages SVN r26863 (`150cffa`) | różnice to tylko końce linii (CRLF) w 6 plikach łatek |
+| `feeds/wr1043nd/packages` | OpenWrt packages SVN r26800 (`380595b`), kopia robocza r26806 | jak wyżej |
+| `feeds/wr741ndv4/packages` | OpenWrt packages SVN r31254 (`35b9f92`), kopia robocza r31273 | końce linii w 8 plikach |
+| `feeds/wdr3600/packages` | OpenWrt packages_12.09 SVN r35529 (`2363121`), kopia robocza r35673 | końce linii oraz jedna zmiana SamKnows: `libs/curl/Makefile` dostaje `--with-ca-path=/etc/ssl/certs/` |
+| `openwrt_packages/master`, `openwrt_packages/for-15.05`, `openwrt_packages/samknows_wb8` | fork openwrt/packages (oryginalne hashe) | zagnieżdżone repo `feeds/packages` z `openwrt_skwb8_gpl`, wypakowane na `samknows_wb8` |
+| `lede_packages/skwb8_v5` | [SamKnows/lede_packages](https://github.com/SamKnows/lede_packages) `68a506d` (gałąź `skwb8_v2`) | commit przypięty w `feeds.conf` paczki `skwb8_v5`; zawartość `feeds/packages` z archiwum jest z nim identyczna |
+| `lede_packages/skwb9p` | SamKnows/lede_packages `5910cc8` (gałąź `skwb9p`) | jak wyżej, dla `skwb9p` i `skwb9p_v2` |
+
+Źródło historii SVN pakietów: `https://git.openwrt.org/openwrt/svn-archive/packages.git`.
+
+Bez osobnych gałęzi:
+
+- `feeds/luci` (2011–2013) jest identyczny z katalogiem `contrib/package` w [openwrt/luci](https://github.com/openwrt/luci)
+  z tego okresu (np. `0f17de5` dla `wr741nd`). Jedyna różnica to rozwinięte słowo kluczowe SVN `$Id$`.
+  Historia gita LuCI nie zawiera numerów rewizji SVN, a feed to tylko podkatalog repozytorium, więc nie ma sensownej bazy do podpięcia.
+- `feeds/xwrt` (X-Wrt z `x-wrt.googlecode.com`) nie ma publicznego źródła w gicie.
+- Feed `samknows` (`openwrt_skwb8_gpl/feeds/samknows`) pochodzi z prywatnego repozytorium SamKnows.
+
+### Pozostałe
+
+| Gałąź | Baza upstream | Uwagi |
+|---|---|---|
+| `skwb8_uboot` | U-Boot `U-Boot-1_1_3` (`2893ecb`, 2005) z [u-boot/u-boot](https://github.com/u-boot/u-boot) | diff obejmuje zmiany z SDK Ralink/MediaTek (płytka `rt2880`, MT7621) i wycięcie innych płytek |
+| `sip/pjsip-siprtp` | `pjsip-apps/src/samples/siprtp.c` z pjproject SVN r5035 ([`b20d77c`](https://github.com/pjsip/pjproject/blob/b20d77c49ff72195233dc3ba797e4117f3e777b4/pjsip-apps/src/samples/siprtp.c)) | pierwszy commit jest syntetyczny: plik przykładowy pjproject skopiowany w miejsca `siprtpjitter_client.c` i `siprtpjitter_server.c` (oba pliki SamKnows mają nagłówek `$Id: siprtp.c 5035`). Drugi commit to kod SamKnows. |
+
+`gpl_linked_tests` (webget, pcap) nie ma znanego źródła upstream.
 
 Commity snapshotów mają datę pliku archiwum z serwera.
 Archiwa nie zawierały pliku `.gitmodules` ani submodułów.
