@@ -34,6 +34,7 @@ The repository has two layers:
 | `sip_client/`, `sip_server/` | `sip_client.tar.gz`, `sip_server.tar.gz` | 2023-03-30 | Client and server for the SIP/RTP test | `sip/pjsip-siprtp` |
 | `gpl_linked_tests_20111101/` | `gpl_linked_tests_20111101.tar.gz` | 2011-11-03 | Tests linked against GPL libraries | (`main` only) |
 | `docs/` | `GNU_License.pdf`, `SamKnowsRouterAgent-v61-1728898889.pdf` | | PDF documents | |
+| `docs/gpl-source-page/` | (not from the archives) | 2026-12-16 | The state of the source page on the download date, described [below](#source-page-as-of-2026-12-16) | |
 | `docs/smji/` | (not from the SamKnows server) | 2025 | Materials from the UKE probe test described in [SMJI.en.md](SMJI.en.md): photos, results, screenshots, public UKE documents | |
 
 Each directory holds the archive's contents without its single top-level directory
@@ -47,8 +48,26 @@ To keep the repository easy to browse, the directories do **not** contain:
 - `bin/`, `build_dir/`, `staging_dir/`, `tmp/` (build output and temporary files),
 - `.svn/` and `.git/` metadata (the git history is in the branches below).
 
-The complete original archives are at <https://files.samknows.com/~gpl/>,
+The complete original archives are at <https://files.samknows.com/~gpl/> ([page snapshot](#source-page-as-of-2026-12-16)),
 and their checksums from the download date are in [`SHA256SUMS`](SHA256SUMS).
+
+## Source page (as of 2026-12-16)
+
+All the code comes from the public directory <https://files.samknows.com/~gpl/>. It is a plain Apache directory listing
+with the Apaxy theme: 14 files, no descriptions. The page may disappear one day. According to the `GNU_License.pdf` notice,
+SamKnows provides the sources for three years after the last Whitebox shipment, and the company itself has been part of Cisco
+since 2023, so the samknows.com domain already redirects to thousandeyes.com. That is why the state of the page on the download
+date was saved:
+
+<img src="docs/gpl-source-page/files-samknows-gpl-2026-12-16.png" width="780" alt="Listing of files.samknows.com/~gpl/ on 2026-12-16">
+
+- [`files-samknows-gpl-2026-12-16.png`](docs/gpl-source-page/files-samknows-gpl-2026-12-16.png): a screenshot of the page.
+  The dates in the "Last modified" column are in UTC.
+- [`index-2026-12-16.html`](docs/gpl-source-page/index-2026-12-16.html): an HTML copy of the listing fetched the same day
+  (without the stylesheet and icons).
+- [`files-2026-12-16.tsv`](docs/gpl-source-page/files-2026-12-16.tsv): every file with its exact size in bytes, the server's
+  `Last-Modified` header and its SHA-256 sum (the same sums as in [`SHA256SUMS`](SHA256SUMS)).
+- The Internet Archive also has an independent copy of the page, e.g. from 2026-04-15: [web.archive.org](https://web.archive.org/web/20260415110216/https://files.samknows.com/~gpl/).
 
 ## History branches
 
