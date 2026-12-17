@@ -172,12 +172,14 @@ with the original hashes, authors and dates, as `lede_source/<name>` (as of 2026
 
 - [sabyahsan/Youtube-test](https://github.com/sabyahsan/Youtube-test): an academic YouTube quality test in C
   (libcurl + ffmpeg, MIT license), written to run on SamKnows probes for large-scale measurements.
-  It measures stalls, start-up delay and throughput, among others, and only demuxes the media without decoding it.
-  It has a separate `Makefile_wrt` for building for OpenWrt. It is described in: Ahsan, Bajpai, Ott, Schönwälder,
-  "Measuring YouTube from dual-stacked hosts", PAM 2015. **It is not part of the SamKnows GPL code or the firmware** in this mirror
-  and is no longer maintained (last commit in 2019). It does fit the "Adapt ffmpeg to our needs" patch in the `openwrt_packages`
-  fork, which adds FLV and HLS demuxers ([ANALYSIS.en.md](ANALYSIS.en.md)). SamKnows' actual video test lives in the test package,
-  whose code is not public.
+  It measures stalls, start-up delay and throughput, among others, and only demuxes the audio and video without decoding them.
+  It is described in: Ahsan, Bajpai, Ott, Schönwälder, ["Measuring YouTube from dual-stacked hosts"](https://doi.org/10.1007/978-3-319-15509-8_19),
+  PAM 2015. A separate `Makefile_wrt` builds it for OpenWrt through an external `sk-probe/build_system/Makefile` (most likely the SamKnows probe build system, not in the repository)
+  and has CPU settings for, among others, `wr741nd`, `wr741ndv4`, `wr1043nd` and `wdr3600`, the same routers as the archives in this mirror.
+  **It is not part of the SamKnows GPL code or the firmware** in this mirror and is no longer maintained (last commit in 2019).
+  It builds its own ffmpeg 2.2.3 with the MOV, Matroska and FLV demuxers, so it does not use the "Adapt ffmpeg to our needs" patch
+  in the `openwrt_packages` fork (WB8, 2015), which adds FLV and HLS demuxers ([ANALYSIS.en.md](ANALYSIS.en.md)); they share only the topic.
+  SamKnows' actual video test lives in the test package, whose code is not public.
 
 ## License
 
