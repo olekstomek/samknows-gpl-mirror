@@ -168,6 +168,17 @@ with the original hashes, authors and dates, as `lede_source/<name>` (as of 2026
 | `lede_source/skwb9p_v2` | `b8b0bab` | 2023-08-29 |
 | `lede_source/skwb9pv2test` | `45c6529` | 2023-05-17 |
 
+## Related projects (trivia)
+
+- [sabyahsan/Youtube-test](https://github.com/sabyahsan/Youtube-test): an academic YouTube quality test in C
+  (libcurl + ffmpeg, MIT license), written to run on SamKnows probes for large-scale measurements.
+  It measures stalls, start-up delay and throughput, among others, and only demuxes the media without decoding it.
+  It has a separate `Makefile_wrt` for building for OpenWrt. It is described in: Ahsan, Bajpai, Ott, Schönwälder,
+  "Measuring YouTube from dual-stacked hosts", PAM 2015. **It is not part of the SamKnows GPL code or the firmware** in this mirror
+  and is no longer maintained (last commit in 2019). It does fit the "Adapt ffmpeg to our needs" patch in the `openwrt_packages`
+  fork, which adds FLV and HLS demuxers ([ANALYSIS.en.md](ANALYSIS.en.md)). SamKnows' actual video test lives in the test package,
+  whose code is not public.
+
 ## License
 
 The code comes from SamKnows and upstream projects (OpenWrt, LEDE, U-Boot and others)
