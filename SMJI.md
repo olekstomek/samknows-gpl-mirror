@@ -124,6 +124,14 @@ Laptop był wpinany bezpośrednio w sondę tylko na czas Speedtestu i pomiaru po
 z rozdziału 6 do routera, obok sondy. Na ostatnią dobę sonda została przepięta do przełącznika TP-Link wewnątrz sieci domowej,
 żeby odczytać jej liczniki ruchu w Omadzie (rozdział 7). Wtedy nic już przez nią nie płynęło.
 
+Sonda **nie robi NAT-u ani routingu**. Działa jak zwykły, niezarządzalny przełącznik (switch), do którego jest podpięty
+mały komputer. W firmware'ze WB8 (`target/linux/ramips/base-files/etc/board.d/02_network`, płytka `sk-wb8`) wszystkie porty
+przełącznika MT7530 (WAN, LAN i CPU) są w jednej grupie bez VLAN-ów, więc ramki między WAN a LAN przełącza sprzęt.
+Sama sonda jest tylko jednym z hostów w tej sieci i dostaje adres z DHCP routera przed nią (`network.wan.proto='dhcp'`).
+Nie ma w niej firewalla, NAT-u ani serwera DHCP (szczegóły w [ANALYSIS.md, rozdział 5](ANALYSIS.md#5-jak-whitebox-wykrywa-ruch-domowników)).
+Urządzenia za sondą są więc w tej samej sieci co router T-Mobile, jakby sondy nie było. Jeśli sieć za sondą ma własną bramę
+z NAT-em (osobna podsieć, np. 192.168.0.x zamiast 192.168.1.x routera), to tę translację robi ta brama, a nie sonda.
+
 Ciekawostka: ze środków Programu Operacyjnego Polska Cyfrowa (POPC) sfinansowano tu zarówno łącze, jak i sondę. Sieć Fiberhost
 powstała w osi I POPC (sieci szerokopasmowe), a SMJI w osi II (e-usługi publiczne). T-Mobile sprzedaje usługę na cudzej sieci,
 korzystając z dostępu hurtowego. UKE sprawdza, czy ceny hurtowe w sieciach POPC pozwalają na to konkurencji, testem

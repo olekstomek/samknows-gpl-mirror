@@ -125,6 +125,14 @@ The laptop was plugged straight into the probe only for the Speedtest and for me
 in section 6 it went into the router, next to the probe. For the last day the probe was moved to a TP-Link switch inside the home network
 to read its traffic counters in Omada (section 7). From then on nothing flowed through it.
 
+The probe **does no NAT and no routing**. It works like a plain unmanaged switch with a small computer attached. In the WB8 firmware
+(`target/linux/ramips/base-files/etc/board.d/02_network`, board `sk-wb8`) all ports of the MT7530 switch (WAN, LAN and CPU) are
+in one group without VLANs, so frames between WAN and LAN are switched in hardware. The probe itself is just one host on that network
+and gets its address from the DHCP server of the router in front of it (`network.wan.proto='dhcp'`). It has no firewall, NAT or
+DHCP server (details in [ANALYSIS.en.md, section 5](ANALYSIS.en.md#5-how-the-whitebox-detects-household-traffic)). Devices behind the probe are
+therefore on the same network as the T-Mobile router, as if the probe were not there. If the network behind the probe has its own
+gateway with NAT (a separate subnet, e.g. 192.168.0.x instead of the router's 192.168.1.x), that gateway does the translation, not the probe.
+
 Trivia: both the line and the probe here were paid for by the Digital Poland Operational Programme (POPC). The Fiberhost network
 was built under POPC axis I (broadband networks) and SMJI under axis II (public e-services). T-Mobile sells its service on someone
 else's network through wholesale access. UKE checks whether wholesale prices on POPC networks leave room for competitors with
