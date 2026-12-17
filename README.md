@@ -178,7 +178,7 @@ z oryginalnymi hashami, autorami i datami, jako `lede_source/<nazwa>` (stan z 16
   **Nie jest częścią kodu GPL SamKnows ani firmware'u** z tego mirrora i nie jest już rozwijany (ostatni commit z 2019 r.).
   Buduje własne ffmpeg 2.2.3 z demuxerami MOV, Matroska i FLV, więc nie korzysta z łatki „Adapt ffmpeg to our needs”
   w forku `openwrt_packages` (WB8, 2015), która dodaje demuxery FLV i HLS ([ANALYSIS.md](ANALYSIS.md)); łączy je tylko temat.
-  Właściwy test wideo SamKnows jest w paczce testowej, której kod nie jest publiczny.
+  Testy SamKnows, w tym wideo, są w paczce pobieranej z serwera, której kod nie jest publiczny.
 
 ## Licencja
 

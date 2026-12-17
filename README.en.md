@@ -179,7 +179,7 @@ with the original hashes, authors and dates, as `lede_source/<name>` (as of 2026
   **It is not part of the SamKnows GPL code or the firmware** in this mirror and is no longer maintained (last commit in 2019).
   It builds its own ffmpeg 2.2.3 with the MOV, Matroska and FLV demuxers, so it does not use the "Adapt ffmpeg to our needs" patch
   in the `openwrt_packages` fork (WB8, 2015), which adds FLV and HLS demuxers ([ANALYSIS.en.md](ANALYSIS.en.md)); they share only the topic.
-  SamKnows' actual video test lives in the test package, whose code is not public.
+  SamKnows' tests, video included, live in the package downloaded from the server, whose code is not public.
 
 ## License
 
