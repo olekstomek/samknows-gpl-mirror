@@ -521,7 +521,10 @@ As of December 2026, according to the UKE guide and the terms (copies in [`docs/
    but only for the previous day.
 7. **Return and report.** Send the probe back with the return label. The report appears on PUE only after UKE confirms the probe
    came back intact (§ 25). The terms set no return deadline (§ 11: after the measurement period that ended with a report), but UKE's
-   email and return instructions ask for the return 14 days after receiving the parcel. You book the pickup yourself with the courier
+   email and return instructions ask for the return 14 days after receiving the parcel.
+   In this test the probe ran for about 4 weeks (11 Aug – 9 Sep 2025) and UKE did not ask for an earlier return, while the terms
+   require a return after the measurement period or whenever UKE asks (§ 11). So the 14 days look like an organisational request
+   rather than a hard limit, but that is an inference from a single case. You book the pickup yourself with the courier
    Global Express (by phone or by email to zlecenia@globalexpress.pl), at UKE's cost. A PUE email "Odebrano dokument" announces the report.
    You have 14 days to collect it: log in to pue.uke.gov.pl, go to Dokumenty → Odebrane and sign the official proof of delivery (UPD)
    with a Trusted Profile or a qualified signature. Only then can you download the report.

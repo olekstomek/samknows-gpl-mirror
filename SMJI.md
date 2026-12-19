@@ -518,7 +518,10 @@ Stan na grudzień 2026 r., według instrukcji UKE i regulaminu (kopie w [`docs/s
    Wyniki są w panelu [smji.uke.gov.pl](https://smji.uke.gov.pl) po wpisaniu ID z naklejki na sondzie, ale tylko za poprzedni dzień.
 7. **Zwrot i raport.** Odeślij sondę z etykietą zwrotną. Raport pojawi się na PUE dopiero po potwierdzeniu, że sonda wróciła
    cała (§ 25). Regulamin nie podaje terminu zwrotu (§ 11: po okresie pomiarowym zakończonym raportem), ale mail UKE i instrukcja
-   zwrotu proszą o zwrot po 14 dniach od otrzymania przesyłki. Odbiór umawia się samodzielnie z firmą kurierską Global Express
+   zwrotu proszą o zwrot po 14 dniach od otrzymania przesyłki.
+   W tym teście sonda pracowała ok. 4 tygodnie (11.08–9.09.2025) i UKE nie wzywał do wcześniejszego zwrotu, a regulamin
+   wymaga zwrotu po okresie pomiarowym albo na każde wezwanie UKE (§ 11). Termin 14 dni wygląda więc na prośbę organizacyjną,
+   a nie na sztywny limit, ale to wniosek z jednego przypadku. Odbiór umawia się samodzielnie z firmą kurierską Global Express
    (telefonicznie albo mailem na zlecenia@globalexpress.pl), na koszt UKE. O raporcie informuje mail z PUE „Odebrano dokument”.
    Na odbiór jest 14 dni: trzeba zalogować się na pue.uke.gov.pl, wejść w Dokumenty → Odebrane i podpisać urzędowe poświadczenie
    doręczenia (UPD) Profilem Zaufanym albo podpisem kwalifikowanym. Dopiero wtedy można pobrać raport.
