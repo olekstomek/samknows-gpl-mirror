@@ -53,13 +53,15 @@ Jakości Internetu (SMJI). Wszystkie materiały (zdjęcia, zrzuty, dzienne wynik
 | Data (czas polski) | Zdarzenie |
 |---|---|
 | 25.07.2025 | Prezes UKE podpisuje certyfikat SMJI ([`certyfikat_smji.pdf`](docs/smji/dokumenty/certyfikat_smji.pdf)). Formularz wniosku z PUE w materiałach autora ma tę samą datę wygenerowania. |
+| 07.08.2025 | Mail z UKE: wniosek przyjęty, sonda pojedzie kurierem na koszt UKE, zwrot po 14 dniach od otrzymania. W załącznikach regulamin, klauzula informacyjna, instrukcja instalacji i instrukcja zwrotu ([rozdział 10](#10-jak-zamówić-sondę)) |
 | 07.08.2025 | Zdjęcie szafy Fiberhost, do której podłączone jest łącze (rozdział 4) |
 | 11.08.2025, 13:12–13:13 | Pierwsze pomiary w raporcie UKE (wysyłanie 13:12, pobieranie 13:13) |
 | 05.09.2025, 18:12–18:14 | Eksperyment: pobieranie pliku laptopem wpiętym do routera operatora (rozdział 6) |
+| 08.09.2025, 13:39 | Mail do firmy kurierskiej Global Express z prośbą o odbiór paczki i etykietę zwrotną (według instrukcji zwrotu od UKE) |
 | 08.09.2025, ok. 20:40 | Sonda przepięta z routera operatora do przełącznika TP-Link zarządzanego przez Omadę (rozdział 7) |
 | 08–09.09.2025 | Odczyt liczników ruchu sondy w kontrolerze Omada (rozdział 7) |
 | 09.09.2025, 07:13 | Ostatni pomiar, potem zwrot sondy |
-| 11.09.2025 | Raport z certyfikowanych pomiarów i pismo przewodnie od UKE (dzień po zakończeniu okresu pomiarowego, [podgląd raportu](#jak-wygląda-raport-uke)) |
+| 11.09.2025, 12:45 | Powiadomienie z PUE „Odebrano dokument”: raport z certyfikowanych pomiarów i pismo przewodnie od UKE (dzień po zakończeniu okresu pomiarowego, [podgląd raportu](#jak-wygląda-raport-uke)). Na odbiór jest 14 dni. |
 | 11.09.2025 | Panel SMJI pokazuje za 10.09 „Brak danych pomiarowych dla podanego numeru próbnika” ([PDF](docs/smji/pomiary/smji-brak-danych-po-zwrocie.pdf)) |
 
 ## 3. Sprzęt: Whitebox 8+ z bliska
@@ -118,7 +120,9 @@ flowchart LR
 ```
 
 Tak sonda była podłączona przez prawie cały test: portem WAN bezpośrednio do routera operatora, zgodnie z § 30 regulaminu.
-Za sondą, w jej porcie LAN, stała reszta sieci domowej zarządzanej przez Omadę, z wieloma urządzeniami, w tym komputerem
+Tak też każe instrukcja instalacji z przesyłki ([`instrukcja_instalacji_whitebox_8plus.pdf`](docs/smji/dokumenty/instrukcja_instalacji_whitebox_8plus.pdf),
+krok 3): odłączyć od routera wszystkie inne urządzenia przewodowe i wpiąć je do portów LAN1–LAN4 sondy. Port USB jest według
+tej instrukcji wyłączony. Za sondą, w jej porcie LAN, stała reszta sieci domowej zarządzanej przez Omadę, z wieloma urządzeniami, w tym komputerem
 używanym na co dzień. Część urządzeń korzystała też z Wi-Fi routera T-Mobile, a ten ruch sondę omijał.
 Laptop był wpinany bezpośrednio w sondę tylko na czas Speedtestu i pomiaru poboru prądu przy transferze, a w eksperymencie
 z rozdziału 6 do routera, obok sondy. Na ostatnią dobę sonda została przepięta do przełącznika TP-Link wewnątrz sieci domowej,
@@ -168,7 +172,21 @@ Obserwacje:
 - **Nie wszystkie godziny mają pomiar.** Między pierwszym a ostatnim pomiarem było 691 godzinnych terminów, a pomiarów pobierania jest 552 (80%).
   Panel SMJI pokazuje przy tym zawsze „Próby zakończone porażką: 0”, więc pominięty pomiar nie jest liczony jako porażka.
   Najmniej pomiarów było 25–29.08 (8–15 dziennie), a najwięcej w nocy (rozdział 6).
+- **Pobierania zmierzono 552 razy, a wysyłania 559.** Raport nie podaje powodu, ale dane godzinowe pokazują, skąd bierze się różnica 7.
+  W 546 godzinach są oba wyniki. W 13 godzinach jest tylko wysyłanie (zwykle o :12), a pobierania, które powinno przyjść minutę później,
+  brak. W 6 godzinach jest odwrotnie: tylko pobieranie, za każdym razem o :14, czyli minutę później niż zwykle. 13 − 6 = 7.
+  Wynika z tego, że wysyłanie i pobieranie to dwa osobne testy w tym samym cyklu i każdy z nich może zostać przerwany lub pominięty
+  osobno. Najprostsze wyjaśnienie to ten sam mechanizm ruchu obcego (rozdział 6): jeśli ktoś w domu zaczął przesyłać dane między
+  testem wysyłania a pobierania, przepadało tylko pobieranie. Opóźnione o minutę pobieranie w godzinach bez wysyłania pasuje do opisu
+  „pauza i ponowna próba”. To wniosek z danych, bo logika testów jest w zamkniętej paczce `testpackage.tar.gz`.
+  Nie da się też wykluczyć, że część wyników odrzuciła walidacja po stronie serwera.
 - **Najniższy wynik (543,90 Mb/s, 1.09 o 11:13)** nie ma znanej przyczyny. Drugi i trzeci najniższy to eksperyment z rozdziału 6.
+  Według dokumentacji ThousandEyes ruch obcy jest sprawdzany przed testem i w jego trakcie, a test przerywa się po przekroczeniu progu.
+  Sonda widzi jednak tylko ruch, który przez nią przechodzi (rozdział 6). Jeśli w tej minucie zaczęło się pobieranie na urządzeniu
+  za sondą, test powinien zostać przerwany i nie trafiłby do raportu. Pobieranie na urządzeniu z Wi-Fi routera albo podpiętym wprost
+  do routera sonda by przeoczyła i wynik byłby niższy, tak jak w eksperymencie. Możliwe są też przyczyny po stronie operatora albo
+  serwera testowego. Wysyłanie w tej samej godzinie (636,81 Mb/s) jest typowe, więc spadek dotyczył tylko pobierania.
+  Bez logów z tej minuty przyczyny nie da się ustalić.
 
 Zrzuty z panelu SMJI (wykresy Plotly zapisane z przeglądarki i telefonu):
 
@@ -291,6 +309,16 @@ Sonda ma jeszcze dwie możliwe drogi, żeby zobaczyć resztę domu, i żadna nie
 - **Radia Wi-Fi.** W WB8 v5 radia domyślnie pracują w trybie `monitor` (ANALYSIS.md, rozdział 5), więc sonda mogłaby słuchać ruchu
   w eterze. Kabel laptopa jest jednak dla radia tak samo niewidoczny jak dla przełącznika, a w danych nic nie wskazuje,
   żeby sonda reagowała na ruch urządzeń z Wi-Fi routera.
+
+**Czy sonda rozgłasza własną sieć Wi-Fi?** Według kodu GPL nie. W gałęzi `skwb8_v5` SamKnows zmienił domyślną konfigurację
+w `package/kernel/mac80211/files/lib/wifi/mac80211.sh`: usunął punkt dostępowy `mode=ap` z SSID `LEDE` (i przy okazji
+`disabled=1`), a w jego miejsce wpisał `mode=monitor`. Radio jest więc włączone, ale w trybie monitor tylko słucha i nie wysyła
+ramek beacon. Takiej sondy nie widać w analizatorze Wi-Fi, nawet jako sieci ukrytej, bo ukryta sieć też nadaje beacony,
+tylko z pustym SSID. W starszym firmware (`skwb8/samknows_firmware1`, 2017) domyślny interfejs to `mode sta`, czyli klient bez
+skonfigurowanej sieci, który też niczego nie rozgłasza. Jedyna droga do innej konfiguracji to przycisk WPS
+(`files/etc/rc.button/wps`), który przełącza radio w klienta (`mode=sta`) domowego routera i działa tylko wtedy, gdy agent
+utworzy plik `/tmp/samknows/enable_wps`. Obserwacja autora testu, który nie widział w analizatorze nowej sieci, zgadza się z kodem.
+Zastrzeżenie: na sondzie UKE był najpewniej nowszy firmware WB8+ (`skwb8p`), którego źródeł GPL nie ma na stronie SamKnows.
 
 Logika testów jest w zamkniętej paczce `testpackage.tar.gz` pobieranej z serwera, więc z kodu GPL nie da się rozstrzygnąć,
 których z tych źródeł agent naprawdę używa.
@@ -479,13 +507,21 @@ Stan na grudzień 2026 r., według instrukcji UKE i regulaminu (kopie w [`docs/s
    ([`zalacznik_nr_2_do_regulaminu_uslugi_smji.pdf`](docs/smji/dokumenty/zalacznik_nr_2_do_regulaminu_uslugi_smji.pdf))
    i złożyć go osobiście w siedzibie UKE w Warszawie (ul. Giełdowa 7/9), gdzie pracownik sprawdza dowód tożsamości (§ 14 ust. 2 regulaminu z 14.04.2026 r.).
 4. **Przesyłka.** UKE wysyła na swój koszt zestaw: sondę, zasilacz, kabel RJ-45, instrukcję i etykietę zwrotną (§ 15–16).
+   W tym teście potwierdzenie przyszło mailem z UKE, a sondę dowiózł kurier, który wcześniej umawia się na odbiór.
+   Ten sam mail zawierał regulamin i klauzulę informacyjną (identyczne z kopiami w repozytorium, ta sama suma SHA-256), instrukcję
+   instalacji ([`instrukcja_instalacji_whitebox_8plus.pdf`](docs/smji/dokumenty/instrukcja_instalacji_whitebox_8plus.pdf))
+   i instrukcję zwrotu. Pytania techniczne można kierować na smji@uke.gov.pl.
    Jedna osoba może zamówić jeden zestaw (§ 17). Gdy sond brakuje, pierwszeństwo mają osoby zamawiające po raz pierwszy, a potem te, które najdłużej nie mierzyły (§ 19).
 5. **Podłączenie.** Wolny port LAN routera operatora z włączonym DHCP i gniazdko 230 V (§ 30). Tylko łącza stacjonarne
    do 1 Gb/s i przewodowa sieć Ethernet (§ 37–39).
 6. **Pomiar.** Do 24 pomiarów na dobę. Okres pomiarowy to co najmniej dwie doby (§ 1), w tym teście było to 30 dni.
    Wyniki są w panelu [smji.uke.gov.pl](https://smji.uke.gov.pl) po wpisaniu ID z naklejki na sondzie, ale tylko za poprzedni dzień.
 7. **Zwrot i raport.** Odeślij sondę z etykietą zwrotną. Raport pojawi się na PUE dopiero po potwierdzeniu, że sonda wróciła
-   cała (§ 25).
+   cała (§ 25). Regulamin nie podaje terminu zwrotu (§ 11: po okresie pomiarowym zakończonym raportem), ale mail UKE i instrukcja
+   zwrotu proszą o zwrot po 14 dniach od otrzymania przesyłki. Odbiór umawia się samodzielnie z firmą kurierską Global Express
+   (telefonicznie albo mailem na zlecenia@globalexpress.pl), na koszt UKE. O raporcie informuje mail z PUE „Odebrano dokument”.
+   Na odbiór jest 14 dni: trzeba zalogować się na pue.uke.gov.pl, wejść w Dokumenty → Odebrane i podpisać urzędowe poświadczenie
+   doręczenia (UPD) Profilem Zaufanym albo podpisem kwalifikowanym. Dopiero wtedy można pobrać raport.
 8. **Czego nie wolno.** Pożyczać sondy innym (§ 12) ani jej kopiować, modyfikować, dekompilować czy dezasemblować
    jej oprogramowania (§ 29). Kod w tym repozytorium pochodzi ze strony GPL SamKnows, a nie z urządzenia.
 
@@ -533,11 +569,11 @@ Praktyczne wskazówki z testu:
 | [`docs/smji/zrzuty/`](docs/smji/zrzuty/) | Menedżer zadań Windows (eksperyment), Omada (liczniki sondy), wykresy z panelu SMJI, okno Streamlit, trzy strony raportu UKE z zakrytymi danymi osobowymi |
 | [`docs/smji/pomiary/`](docs/smji/pomiary/) | 18 dziennych zestawień z panelu SMJI (PDF), wynik „brak danych” po zwrocie i `raport-godzinowy-utc.csv` (1111 wyników z raportu UKE) |
 | [`docs/smji/wykresy/`](docs/smji/wykresy/) | Wykresy SVG z tego dokumentu (PL i EN), generowane z pliku CSV: wyniki godzinowe i kalendarz pomiarów |
-| [`docs/smji/dokumenty/`](docs/smji/dokumenty/) | Publiczne dokumenty UKE: regulamin z 17.09.2024 r. (PDF; obecna wersja z 14.04.2026 r. jest na stronie UKE tylko jako HTML i różni się dodaniem § 14 ust. 2 o wniosku papierowym, numeracja paragrafów jest ta sama) z załącznikami nr 1 i 2 (wzór wniosku papierowego z kwietnia 2026 r.), klauzula informacyjna, formularz wniosku, instrukcja zamawiania, informacje o projekcie, certyfikat SMJI, pusty rejestr, opis testu margin squeeze POPC i dokument jakości usług NASK |
+| [`docs/smji/dokumenty/`](docs/smji/dokumenty/) | Publiczne dokumenty UKE: regulamin z 17.09.2024 r. (PDF; obecna wersja z 14.04.2026 r. jest na stronie UKE tylko jako HTML i różni się dodaniem § 14 ust. 2 o wniosku papierowym, numeracja paragrafów jest ta sama) z załącznikami nr 1 i 2 (wzór wniosku papierowego z kwietnia 2026 r.), klauzula informacyjna, formularz wniosku, instrukcja zamawiania, instrukcja instalacji Whitebox 8+ z przesyłki (PL/EN, 2 strony), informacje o projekcie, certyfikat SMJI, pusty rejestr, opis testu margin squeeze POPC i dokument jakości usług NASK |
 
 Ze względu na prywatność:
 
-- **Nie publikujemy** pisma przewodniego UKE, pełnego raportu z certyfikowanych pomiarów ani pliku podpisu (`.xades`).
+- **Nie publikujemy** maili od UKE i do firmy kurierskiej (zawierają dane osobowe i numer sprawy; opisano tylko ich treść), instrukcji zwrotu (dane kontaktowe pracownika UKE), pisma przewodniego UKE, pełnego raportu z certyfikowanych pomiarów ani pliku podpisu (`.xades`).
   Raport zawiera imię i nazwisko, adres świadczenia usługi, publiczny adres IP i numer sprawy. Z raportu wzięto wyniki pomiarów
   (CSV i tabela w rozdziale 5) oraz zrzuty trzech stron, na których te dane są zakryte jednolitym szarym polem
   (nie pikselizacją, której nie da się w pełni zaufać przy tekście).

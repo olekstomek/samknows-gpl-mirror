@@ -54,13 +54,15 @@ daily results, UKE documents) are in [`docs/smji/`](docs/smji/). The UKE documen
 | Date (Polish time) | Event |
 |---|---|
 | 25 Jul 2025 | The President of UKE signs the SMJI certificate ([`certyfikat_smji.pdf`](docs/smji/dokumenty/certyfikat_smji.pdf)). The application form from the PUE portal in the author's materials was generated on the same day. |
+| 7 Aug 2025 | Email from UKE: application accepted, the probe will come by courier at UKE's cost, return 14 days after receipt. Attached: terms, privacy notice, installation guide and return instructions ([section 10](#10-how-to-order-a-probe)) |
 | 7 Aug 2025 | Photo of the Fiberhost cabinet the line is connected to (section 4) |
 | 11 Aug 2025, 13:12–13:13 | First measurements in the UKE report (upload 13:12, download 13:13) |
 | 5 Sep 2025, 18:12–18:14 | Experiment: downloading a file on a laptop plugged into the operator's router (section 6) |
+| 8 Sep 2025, 13:39 | Email to the Global Express courier asking for a pickup and a return label (as UKE's return instructions say) |
 | 8 Sep 2025, about 20:40 | The probe is moved from the operator's router to a TP-Link switch managed by Omada (section 7) |
 | 8–9 Sep 2025 | Reading the probe's traffic counters in the Omada controller (section 7) |
 | 9 Sep 2025, 07:13 | Last measurement, then the probe is returned |
-| 11 Sep 2025 | Certified measurement report and cover letter from UKE (one day after the measurement period ended, [report preview](#what-the-uke-report-looks-like)) |
+| 11 Sep 2025, 12:45 | PUE notification "Odebrano dokument" (document received): the certified measurement report and cover letter from UKE (one day after the measurement period ended, [report preview](#what-the-uke-report-looks-like)). It must be collected within 14 days. |
 | 11 Sep 2025 | The SMJI panel shows "no measurement data for this probe number" for 10 Sep ([PDF](docs/smji/pomiary/smji-brak-danych-po-zwrocie.pdf)) |
 
 ## 3. Hardware: the Whitebox 8+ up close
@@ -119,7 +121,9 @@ flowchart LR
 ```
 
 This is how the probe was connected for almost the whole test: its WAN port straight into the operator's router, as § 30 of the terms
-requires. Behind the probe, in its LAN port, sat the rest of the home network managed by Omada, with many devices, including the
+requires. The installation guide in the box says the same ([`instrukcja_instalacji_whitebox_8plus.pdf`](docs/smji/dokumenty/instrukcja_instalacji_whitebox_8plus.pdf),
+step 3): unplug all other wired devices from the router and plug them into the probe's LAN1–LAN4 ports. According to the guide,
+the USB port is disabled. Behind the probe, in its LAN port, sat the rest of the home network managed by Omada, with many devices, including the
 computer used day to day. Some devices also used the T-Mobile router's Wi-Fi, and that traffic bypassed the probe.
 The laptop was plugged straight into the probe only for the Speedtest and for measuring power draw during a transfer; for the experiment
 in section 6 it went into the router, next to the probe. For the last day the probe was moved to a TP-Link switch inside the home network
@@ -169,7 +173,21 @@ Observations:
 - **Not every hour has a test.** There were 691 hourly slots between the first and the last test, and 552 download tests (80%).
   The SMJI panel always shows "Failed attempts: 0", so a skipped test does not count as a failure. The fewest tests were on
   25–29 Aug (8–15 per day), and most were at night (section 6).
+- **Download was measured 552 times and upload 559 times.** The report gives no reason, but the hourly data shows where the gap of 7 comes from.
+  546 hours have both results. 13 hours have only upload (usually at :12), and the download that should follow a minute later
+  is missing. 6 hours are the other way round: only download, each time at :14, a minute later than usual. 13 − 6 = 7.
+  So upload and download are two separate tests in the same cycle, and each can be stopped or skipped on its own.
+  The simplest explanation is the same cross-traffic mechanism (section 6): if someone at home started a transfer between the upload
+  and the download test, only the download was lost. A download delayed by one minute in hours without an upload fits the
+  "pause and retry" description. This is an inference from the data, because the test logic is in the closed `testpackage.tar.gz`.
+  Server-side validation discarding some results cannot be ruled out either.
 - **The lowest result (543.90 Mb/s, 1 Sep at 11:13)** has no known cause. The second and third lowest come from the experiment in section 6.
+  According to the ThousandEyes documentation, cross-traffic is checked before and during a test, and the test stops once it crosses
+  the threshold. The probe only sees traffic that passes through it, though (section 6). Had a download started on a device behind
+  the probe in that minute, the test should have stopped and would not be in the report. A download on a device on the router's Wi-Fi
+  or plugged straight into the router would go unnoticed and lower the result, as in the experiment. Causes on the operator's or
+  the test server's side are also possible. The upload in the same hour (636.81 Mb/s) is typical, so only the download dropped.
+  Without logs from that minute the cause cannot be established.
 
 Screenshots from the SMJI panel (Plotly charts saved from a browser and a phone):
 
@@ -292,6 +310,16 @@ The probe has two more possible ways to see the rest of the home, and neither wo
 - **Wi-Fi radios.** On WB8 v5 the radios run in `monitor` mode by default (ANALYSIS.en.md, section 5), so the probe could listen to
   traffic on the air. The laptop's cable is just as invisible to the radio as it is to the switch, and nothing in the data suggests
   that the probe reacted to devices on the router's Wi-Fi.
+
+**Does the probe broadcast its own Wi-Fi network?** According to the GPL code, no. In the `skwb8_v5` branch SamKnows changed the default
+configuration in `package/kernel/mac80211/files/lib/wifi/mac80211.sh`: it removed the `mode=ap` access point with SSID `LEDE`
+(and `disabled=1` along with it) and put `mode=monitor` in its place. So the radio is on, but in monitor mode it only listens and
+sends no beacon frames. Such a probe does not show up in a Wi-Fi analyser, not even as a hidden network, because a hidden network
+also sends beacons, just with an empty SSID. In the older firmware (`skwb8/samknows_firmware1`, 2017) the default interface is
+`mode sta`, a client with no network configured, which broadcasts nothing either. The only way to another configuration is the WPS
+button (`files/etc/rc.button/wps`), which turns the radio into a client (`mode=sta`) of the home router and works only when the agent
+creates the file `/tmp/samknows/enable_wps`. The test author's observation, with no new network in the analyser, matches the code.
+Caveat: the UKE probe most likely ran newer WB8+ firmware (`skwb8p`), whose GPL sources are not on the SamKnows site.
 
 The test logic lives in the closed `testpackage.tar.gz` downloaded from the server, so the GPL code cannot settle which of these
 sources the agent really uses.
@@ -481,6 +509,10 @@ As of December 2026, according to the UKE guide and the terms (copies in [`docs/
    ([`zalacznik_nr_2_do_regulaminu_uslugi_smji.pdf`](docs/smji/dokumenty/zalacznik_nr_2_do_regulaminu_uslugi_smji.pdf)),
    handed in in person at UKE's head office in Warsaw (ul. Giełdowa 7/9), where an employee checks your ID (§ 14(2) of the terms of 14 Apr 2026).
 4. **Shipping.** UKE sends the kit at its own cost: probe, power supply, RJ-45 cable, instructions and a return label (§ 15–16).
+   In this test the confirmation came by email from UKE, and the probe was delivered by a courier who arranges the delivery first.
+   The same email carried the terms and the privacy notice (identical to the copies in this repository, same SHA-256), the installation
+   guide ([`instrukcja_instalacji_whitebox_8plus.pdf`](docs/smji/dokumenty/instrukcja_instalacji_whitebox_8plus.pdf))
+   and the return instructions. Technical questions can go to smji@uke.gov.pl.
    One person can order one kit (§ 17). When probes run short, first-time applicants go first, then those who have gone longest without a measurement (§ 19).
 5. **Connection.** A free LAN port on the operator's router with DHCP enabled, and a 230 V socket (§ 30). Fixed lines only,
    up to 1 Gb/s, over a wired Ethernet network (§ 37–39).
@@ -488,7 +520,11 @@ As of December 2026, according to the UKE guide and the terms (copies in [`docs/
    Results are in the [smji.uke.gov.pl](https://smji.uke.gov.pl) panel after entering the ID from the sticker on the probe,
    but only for the previous day.
 7. **Return and report.** Send the probe back with the return label. The report appears on PUE only after UKE confirms the probe
-   came back intact (§ 25).
+   came back intact (§ 25). The terms set no return deadline (§ 11: after the measurement period that ended with a report), but UKE's
+   email and return instructions ask for the return 14 days after receiving the parcel. You book the pickup yourself with the courier
+   Global Express (by phone or by email to zlecenia@globalexpress.pl), at UKE's cost. A PUE email "Odebrano dokument" announces the report.
+   You have 14 days to collect it: log in to pue.uke.gov.pl, go to Dokumenty → Odebrane and sign the official proof of delivery (UPD)
+   with a Trusted Profile or a qualified signature. Only then can you download the report.
 8. **What is not allowed.** Lending the probe to others (§ 12), or copying, modifying, decompiling or disassembling its software (§ 29).
    The code in this repository comes from SamKnows' GPL page, not from the device.
 
@@ -538,11 +574,11 @@ Practical tips from the test:
 | [`docs/smji/zrzuty/`](docs/smji/zrzuty/) | Windows Task Manager (experiment), Omada (probe counters), charts from the SMJI panel, the Streamlit dialog, three pages of the UKE report with personal data covered |
 | [`docs/smji/pomiary/`](docs/smji/pomiary/) | 18 daily summaries from the SMJI panel (PDF), the "no data" page after the return, and `raport-godzinowy-utc.csv` (1,111 results from the UKE report) |
 | [`docs/smji/wykresy/`](docs/smji/wykresy/) | SVG charts from this document (PL and EN), generated from the CSV file: hourly results and the test calendar |
-| [`docs/smji/dokumenty/`](docs/smji/dokumenty/) | Public UKE documents: terms of 17 Sep 2024 (PDF; the current version of 14 Apr 2026 is on the UKE site only as HTML and adds § 14(2) on paper applications, with the same paragraph numbering) with Annexes 1 and 2 (the paper application form of April 2026), privacy notice, application form, ordering guide, project information, SMJI certificate, the empty register, the POPC margin squeeze test description and NASK's service quality statement |
+| [`docs/smji/dokumenty/`](docs/smji/dokumenty/) | Public UKE documents: terms of 17 Sep 2024 (PDF; the current version of 14 Apr 2026 is on the UKE site only as HTML and adds § 14(2) on paper applications, with the same paragraph numbering) with Annexes 1 and 2 (the paper application form of April 2026), privacy notice, application form, ordering guide, the Whitebox 8+ installation guide from the box (PL/EN, 2 pages), project information, SMJI certificate, the empty register, the POPC margin squeeze test description and NASK's service quality statement |
 
 For privacy:
 
-- **Not published:** the UKE cover letter, the full certified measurement report and the signature file (`.xades`).
+- **Not published:** the emails from UKE and to the courier (they contain personal data and the case number; only their content is described), the return instructions (a UKE employee's contact details), the UKE cover letter, the full certified measurement report and the signature file (`.xades`).
   The report contains the subscriber's name, the service address, the public IP address and the case number. Taken from it were
   the measurement results (the CSV and the table in section 5) and screenshots of three pages, with those details covered by a solid
   grey box (not pixelation, which cannot be fully trusted for text).
