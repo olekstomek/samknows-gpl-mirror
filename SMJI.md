@@ -2,6 +2,8 @@
 
 [English version](SMJI.en.md) · [Analiza kodu GPL](ANALYSIS.md)
 
+> Opis może zawierać błędy. Uwagi i poprawki: [issues](https://github.com/olekstomek/samknows-gpl-mirror/issues) albo pull request (szczegóły w [README](README.md#uwagi-i-poprawki)).
+
 [ANALYSIS.md](ANALYSIS.md) opisuje kod, który SamKnows publikuje na licencji GPL. Ten dokument dotyczy tego samego sprzętu
 oglądanego od strony użytkownika. To zapis 30-dniowego testu sondy pożyczonej od UKE w sierpniu i wrześniu 2025 r.,
 eksperymentu z próbą „zaniżenia” pomiaru oraz podsumowanie kosztów, popularności i opinii o Systemie Monitorowania

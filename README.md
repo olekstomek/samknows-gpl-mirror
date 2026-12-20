@@ -12,6 +12,9 @@ Analiza techniczna (jak działa sonda, rola OpenWrt, zmiany względem upstreamu)
 Sonda UKE w praktyce (30-dniowy test Whitebox 8+, próba zmanipulowania pomiaru, limit 1 Gb/s, koszty, opinie i jak zamówić sondę):
 [SMJI.md](SMJI.md) (PL), [SMJI.en.md](SMJI.en.md) (EN).
 
+> Opisy i analiza w tym repozytorium mogą zawierać błędy. Uwagi i poprawki są mile widziane,
+> szczegóły w sekcji [Uwagi i poprawki](#uwagi-i-poprawki).
+
 Repozytorium ma dwie warstwy:
 
 1. **Gałąź `main`**: każde archiwum rozpakowane do osobnego katalogu, wygodne do przeglądania.
@@ -179,6 +182,17 @@ z oryginalnymi hashami, autorami i datami, jako `lede_source/<nazwa>` (stan z 16
   Buduje własne ffmpeg 2.2.3 z demuxerami MOV, Matroska i FLV, więc nie korzysta z łatki „Adapt ffmpeg to our needs”
   w forku `openwrt_packages` (WB8, 2015), która dodaje demuxery FLV i HLS ([ANALYSIS.md](ANALYSIS.md)); łączy je tylko temat.
   Testy SamKnows, w tym wideo, są w paczce pobieranej z serwera, której kod nie jest publiczny.
+
+## Uwagi i poprawki
+
+Analiza kodu ([ANALYSIS.md](ANALYSIS.md)) i opis testu sondy ([SMJI.md](SMJI.md)) powstały na podstawie samodzielnego
+przeglądu kodu, dokumentów i jednego testu. Mogą zawierać błędy, nieścisłości albo nieaktualne informacje, a część wniosków
+to wnioskowanie (oznaczone słowem „prawdopodobnie”). Jeśli coś się nie zgadza, czegoś brakuje albo znasz lepsze źródło:
+
+- zgłoś to w [issues](https://github.com/olekstomek/samknows-gpl-mirror/issues), najlepiej z linkiem do pliku, commitu albo źródła,
+- albo otwórz [pull request](https://github.com/olekstomek/samknows-gpl-mirror/pulls) z poprawką.
+
+Mile widziane są też informacje od osób, które testowały sondę UKE albo znają oprogramowanie SamKnows od środka.
 
 ## Licencja
 

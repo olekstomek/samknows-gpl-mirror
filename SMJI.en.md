@@ -2,6 +2,8 @@
 
 [Wersja polska](SMJI.md) · [GPL code analysis](ANALYSIS.en.md)
 
+> This write-up may contain mistakes. Comments and corrections: [issues](https://github.com/olekstomek/samknows-gpl-mirror/issues) or a pull request (details in the [README](README.en.md#feedback-and-corrections)).
+
 [ANALYSIS.en.md](ANALYSIS.en.md) describes the code SamKnows publishes under the GPL. This document looks at the same hardware
 from the user's side. It records a 30-day test of a probe borrowed from UKE (the Polish telecoms regulator) in August and
 September 2025, an experiment that tried to "drag down" a measurement, and a summary of the costs, uptake and reception of the
