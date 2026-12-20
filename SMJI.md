@@ -178,7 +178,7 @@ Obserwacje:
   W 546 godzinach są oba wyniki. W 13 godzinach jest tylko wysyłanie (zwykle o :12), a pobierania, które powinno przyjść minutę później,
   brak. W 6 godzinach jest odwrotnie: tylko pobieranie, za każdym razem o :14, czyli minutę później niż zwykle. 13 − 6 = 7.
   Wynika z tego, że wysyłanie i pobieranie to dwa osobne testy w tym samym cyklu i każdy z nich może zostać przerwany lub pominięty
-  osobno. Najprostsze wyjaśnienie to ten sam mechanizm ruchu obcego (rozdział 6): jeśli ktoś w domu zaczął przesyłać dane między
+  osobno. Najprostsze wyjaśnienie to ten sam mechanizm [ruchu obcego](GLOSSARY.md#cross-traffic) (rozdział 6): jeśli ktoś w domu zaczął przesyłać dane między
   testem wysyłania a pobierania, przepadało tylko pobieranie. Opóźnione o minutę pobieranie w godzinach bez wysyłania pasuje do opisu
   „pauza i ponowna próba”. To wniosek z danych, bo logika testów jest w zamkniętej paczce `testpackage.tar.gz`.
   Nie da się też wykluczyć, że część wyników odrzuciła walidacja po stronie serwera.

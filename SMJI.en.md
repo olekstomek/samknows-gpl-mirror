@@ -133,7 +133,7 @@ to read its traffic counters in Omada (section 7). From then on nothing flowed t
 
 The probe **does no [NAT](GLOSSARY.en.md#nat) and no routing**. It works like a plain unmanaged switch with a small computer attached. In the WB8 firmware
 (`target/linux/ramips/base-files/etc/board.d/02_network`, board `sk-wb8`) all ports of the MT7530 switch (WAN, LAN and CPU) are
-in one group without VLANs, so frames between WAN and LAN are switched in hardware. The probe itself is just one host on that network
+in one group without [VLANs](GLOSSARY.en.md#vlan), so frames between WAN and LAN are switched in hardware. The probe itself is just one host on that network
 and gets its address from the [DHCP](GLOSSARY.en.md#dhcp) server of the router in front of it (`network.wan.proto='dhcp'`). It has no firewall, NAT or
 DHCP server (details in [ANALYSIS.en.md, section 5](ANALYSIS.en.md#5-how-the-whitebox-detects-household-traffic)). Devices behind the probe are
 therefore on the same network as the T-Mobile router, as if the probe were not there. If the network behind the probe has its own
@@ -266,8 +266,8 @@ lets through (~622.8 Mb/s, section 5). The line was full and the probe took abou
    a connection to a more distant server.
 
 The laptop's dips last about 9–12 s, roughly how long one test runs at full speed according to the Omada counters (section 7).
-The screenshots show at least two such windows. One of them may be the upload test: when the probe saturates the [upstream](GLOSSARY.en.md#upstream) direction,
-the laptop's TCP acknowledgements (ACKs) wait in the router queue and its download slows down too.
+The screenshots show at least two such windows. One of them may be the upload test: when the probe saturates the upstream direction,
+the laptop's TCP acknowledgements ([ACKs](GLOSSARY.en.md#ack)) wait in the router queue and its download slows down too.
 
 QoS on the operator's side, for example priority for the test servers' addresses, is possible, but this experiment neither needs it
 nor can tell it apart from plain TCP. The laptop was downloading one file and did not fill the line on its own (about 300–350 Mb/s
@@ -465,7 +465,7 @@ In practice:
 | 31 Oct 2024 | Certified PRO Speed Test ends (a month before the certificate expired). Since 2018: 356,000 certified and over 3.2 million uncertified tests. | [Telepolis](https://www.telepolis.pl/wiadomosci/speed-test-juz-nie-bedzie-mierzyl-internetu-dla-uke) |
 | 25 Jul 2025 | SMJI certificate. According to the available sources, Poland had no certified measurement mechanism for almost 9 months. | [`certyfikat_smji.pdf`](docs/smji/dokumenty/certyfikat_smji.pdf), [UKE](https://uke.gov.pl/en/newsroom/the-president-of-uke-signed-the-smji-certificate,411.html) |
 | 25 Jul – 31 Dec 2025 | **51 kits** for private individuals, **4,581** for NASK (tests in OSE schools), 12 for the National Institute of Telecommunications. Download below 80% of the declared value in 4 cases, upload in 8. | [TELKO.in](https://www.telko.in/zapedy-uke-do-budowy-systemu-do-monitoringu-internetu-kosztowne-dla-podatnikow), [GSMONLINE](https://www.gsmonline.pl/artykuly/uke-wydal-16-mln-zl-z-unii-z-systemu-skorzystalo-51-internautow) |
-| 22 Dec 2025 – 20 Apr 2026 | The Ombudsman asks why applications can only be filed electronically. UKE replies that POPC requires it (project durability until 7 May 2029) and, from 14 Apr 2026, allows paper applications in exceptional cases. | [Ombudsman](https://bip.brpo.gov.pl/sites/default/files/2026-01/Do_UKE__internet_jakosc_uslug_22_12_2025.pdf), [UKE 13 Jan](https://bip.brpo.gov.pl/sites/default/files/2026-01/Odpowiedz_UKE_internet_jakosc_uslug_13_01_2026.pdf), [UKE 20 Apr](https://bip.brpo.gov.pl/sites/default/files/2026-04/Odpowiedz_UKE_internet_jakosc_uslug_20_04_2026.pdf) |
+| 22 Dec 2025 – 20 Apr 2026 | The [Ombudsman](GLOSSARY.en.md#rpo) asks why applications can only be filed electronically. UKE replies that POPC requires it (project durability until 7 May 2029) and, from 14 Apr 2026, allows paper applications in exceptional cases. | [Ombudsman](https://bip.brpo.gov.pl/sites/default/files/2026-01/Do_UKE__internet_jakosc_uslug_22_12_2025.pdf), [UKE 13 Jan](https://bip.brpo.gov.pl/sites/default/files/2026-01/Odpowiedz_UKE_internet_jakosc_uslug_13_01_2026.pdf), [UKE 20 Apr](https://bip.brpo.gov.pl/sites/default/files/2026-04/Odpowiedz_UKE_internet_jakosc_uslug_20_04_2026.pdf) |
 | 4–12 May 2026 | Critical articles in the trade press (below) | |
 
 ### Money

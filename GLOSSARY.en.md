@@ -199,7 +199,7 @@ where the term matters for this repository. In both documents the first occurren
   *Analogy:* a letterbox: anyone can drop a letter in, but only the owner has the key. Where: [ANALYSIS 3][A3].
 - <a id="hash"></a>**Hash, SHA-1, SHA-256, MD5-crypt**: a hash function turns data into a short "fingerprint". This repo uses SHA-256 to
   check that files are identical (`SHA256SUMS`). SHA-1 is too weak for signatures today, and MD5-crypt (`$1$…`) for storing
-  passwords, because a graphics card tries billions of candidates. Where: [ANALYSIS 9][A9], [SMJI 11][S11].
+  passwords, because a single graphics card tries tens of millions of passwords per second. Where: [ANALYSIS 9][A9], [SMJI 11][S11].
 - <a id="ssh"></a>**SSH, dropbear, authorized_keys**: SSH is an encrypted remote terminal, dropbear is its lightweight implementation in
   OpenWrt, and `authorized_keys` lists the public keys that may log in without a password. The probes use port 2222 instead of the
   standard 22. Where: [ANALYSIS 8][A8], [ANALYSIS 9][A9].
@@ -244,7 +244,7 @@ where the term matters for this repository. In both documents the first occurren
 - <a id="upstream"></a>**Upstream, fork, diff**: upstream is the original project (here OpenWrt), a fork is a copy developed separately,
   and a diff is the difference between them. The branches in this repo sit on upstream commits, so the diff shows only the SamKnows
   changes. Where: [ANALYSIS 8][A8], [README](README.en.md#history-branches).
-- <a id="svn"></a>**SVN, git, trunk, revision**: version control systems. OpenWrt used SVN until 2015, where the main branch is called
+- <a id="svn"></a>**SVN, git, trunk, revision**: version control systems. OpenWrt used SVN until 2016, where the main branch is called
   trunk and every change has a revision number (for example r26878). Where: [ANALYSIS 2][A2].
 - <a id="buildroot"></a>**Buildroot and toolchain**: the OpenWrt build system (`make world`) first builds the compiler (the toolchain,
   for example GCC), then the kernel, the packages and the finished image. *Analogy:* Maven with a plugin that builds a Docker image
@@ -322,7 +322,7 @@ where the term matters for this repository. In both documents the first occurren
 - <a id="voip"></a>**VoIP, SIP, RTP, SRTP**: VoIP is calls over the internet. SIP sets up and ends the call, RTP carries the audio, and
   SRTP is encrypted RTP. *Analogy:* SIP is arranging the meeting, RTP is the conversation itself. Where: [ANALYSIS 6][A6].
 - <a id="ims"></a>**IMS, mediasec**: IMS is the architecture of mobile operators' voice services (VoLTE, Wi-Fi Calling). mediasec
-  (3GPP, RFC 3329) is a way of negotiating media security in SIP. Where: [ANALYSIS 6][A6].
+  is a 3GPP extension of the RFC 3329 mechanism (security agreement in SIP) that the phone and the network use to agree on media protection. Where: [ANALYSIS 6][A6].
 - <a id="pjsip"></a>**pjsip, pjproject**: an open SIP and media library under the GPL or a commercial licence. The SamKnows SIP client
   and server grew out of its `siprtp.c` sample. Where: [ANALYSIS 8, SIP][A8-sip].
 - <a id="hls"></a>**HLS, FLV, demuxer, ffmpeg**: HLS and FLV are video streaming formats, a demuxer splits a stream into video and audio,

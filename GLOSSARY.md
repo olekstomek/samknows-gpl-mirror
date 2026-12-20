@@ -200,7 +200,7 @@ ma znaczenie dla tego repozytorium. W obu dokumentach pierwsze wystąpienie has�
   parę kluczy RSA urządzenia. *Analogia:* skrzynka pocztowa: każdy może wrzucić list, ale tylko właściciel ma klucz. Gdzie: [ANALYSIS 3][A3].
 - <a id="hash"></a>**Hash, SHA-1, SHA-256, MD5-crypt**: funkcja skrótu zamienia dane w krótki „odcisk palca”. SHA-256 służy w repo
   do sprawdzania, czy pliki są identyczne (`SHA256SUMS`). SHA-1 jest dziś za słaby do podpisów, a MD5-crypt (`$1$…`) do
-  przechowywania haseł, bo karta graficzna sprawdza miliardy kandydatów. Gdzie: [ANALYSIS 9][A9], [SMJI 11][S11].
+  przechowywania haseł, bo jedna karta graficzna sprawdza dziesiątki milionów haseł na sekundę. Gdzie: [ANALYSIS 9][A9], [SMJI 11][S11].
 - <a id="ssh"></a>**SSH, dropbear, authorized_keys**: SSH to szyfrowany zdalny terminal, dropbear to jego lekka implementacja
   w OpenWrt, a `authorized_keys` to lista kluczy publicznych, które mogą się zalogować bez hasła. Sondy używają portu 2222
   zamiast standardowego 22. Gdzie: [ANALYSIS 8][A8], [ANALYSIS 9][A9].
@@ -246,7 +246,7 @@ ma znaczenie dla tego repozytorium. W obu dokumentach pierwsze wystąpienie has�
 - <a id="upstream"></a>**Upstream, fork, diff**: upstream to oryginalny projekt (tu OpenWrt), fork to jego kopia rozwijana osobno,
   a diff to różnica między nimi. Gałęzie w tym repo są podpięte pod commity upstreamu, więc diff pokazuje tylko zmiany SamKnows.
   Gdzie: [ANALYSIS 8][A8], [README](README.md#gałęzie-historii).
-- <a id="svn"></a>**SVN, git, trunk, rewizja**: systemy kontroli wersji. OpenWrt do 2015 r. był w SVN, gdzie główna gałąź to trunk,
+- <a id="svn"></a>**SVN, git, trunk, rewizja**: systemy kontroli wersji. OpenWrt do 2016 r. był w SVN, gdzie główna gałąź to trunk,
   a każda zmiana ma numer rewizji (np. r26878). Gdzie: [ANALYSIS 2][A2].
 - <a id="buildroot"></a>**Buildroot i toolchain**: system budowania OpenWrt (`make world`) najpierw buduje kompilator (toolchain,
   np. GCC), potem jądro, pakiety i gotowy obraz. *Analogia:* Maven z pluginem, który na końcu buduje obraz Dockera.
@@ -325,7 +325,7 @@ ma znaczenie dla tego repozytorium. W obu dokumentach pierwsze wystąpienie has�
 - <a id="voip"></a>**VoIP, SIP, RTP, SRTP**: VoIP to rozmowy przez internet. SIP zestawia i kończy połączenie, RTP przenosi dźwięk,
   a SRTP to szyfrowany RTP. *Analogia:* SIP to umówienie spotkania, a RTP to sama rozmowa. Gdzie: [ANALYSIS 6][A6].
 - <a id="ims"></a>**IMS, mediasec**: IMS to architektura usług głosowych operatorów komórkowych (VoLTE, WiFi Calling). mediasec
-  (3GPP, RFC 3329) to sposób uzgadniania zabezpieczeń mediów w SIP. Gdzie: [ANALYSIS 6][A6].
+  to rozszerzenie 3GPP mechanizmu z RFC 3329 (uzgadnianie zabezpieczeń w SIP), którym telefon i sieć ustalają ochronę mediów. Gdzie: [ANALYSIS 6][A6].
 - <a id="pjsip"></a>**pjsip, pjproject**: otwarta biblioteka SIP i mediów na licencji GPL lub komercyjnej. Klient i serwer SIP
   SamKnows powstały z jej przykładu `siprtp.c`. Gdzie: [ANALYSIS 8, SIP][A8-sip].
 - <a id="hls"></a>**HLS, FLV, demuxer, ffmpeg**: HLS i FLV to formaty strumieniowania wideo, demuxer rozdziela strumień na obraz
