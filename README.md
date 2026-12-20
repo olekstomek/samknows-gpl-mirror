@@ -12,6 +12,8 @@ Analiza techniczna (jak działa sonda, rola OpenWrt, zmiany względem upstreamu)
 Sonda UKE w praktyce (30-dniowy test Whitebox 8+, próba zmanipulowania pomiaru, limit 1 Gb/s, koszty, opinie i jak zamówić sondę):
 [SMJI.md](SMJI.md) (PL), [SMJI.en.md](SMJI.en.md) (EN).
 
+Słownik pojęć (NAT, UPnP, TLS, RTC, OLT/ONT, GPL i inne, w kategoriach, z analogiami): [GLOSSARY.md](GLOSSARY.md) (PL), [GLOSSARY.en.md](GLOSSARY.en.md) (EN).
+
 > Opisy i analiza w tym repozytorium mogą zawierać błędy. Uwagi i poprawki są mile widziane,
 > szczegóły w sekcji [Uwagi i poprawki](#uwagi-i-poprawki).
 
@@ -200,5 +202,5 @@ Kod pochodzi od SamKnows i projektów upstream (OpenWrt, LEDE, U-Boot i inne)
 i jest objęty licencjami podanymi w poszczególnych katalogach, głównie GPL-2.0.
 
 Mirror nie jest powiązany z SamKnows, Cisco ani UKE. Nazwy produktów i znaki towarowe należą do ich właścicieli.
-Opisy (README, ANALYSIS, SMJI), zdjęcia i zrzuty ekranu w `docs/smji/` są autorstwa właściciela tego repozytorium.
+Opisy (README, ANALYSIS, SMJI, GLOSSARY), zdjęcia i zrzuty ekranu w `docs/smji/` są autorstwa właściciela tego repozytorium.
 Dokumenty w `docs/smji/dokumenty/` to publicznie udostępnione dokumenty UKE i NASK, wrzucone bez zmian.

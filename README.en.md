@@ -12,6 +12,8 @@ Technical analysis (how the probe works, the role of OpenWrt, changes compared w
 The UKE probe in practice (a 30-day test of a Whitebox 8+, an attempt to manipulate a measurement, the 1 Gb/s limit, costs, opinions and how to order a probe):
 [SMJI.en.md](SMJI.en.md) (EN), [SMJI.md](SMJI.md) (PL).
 
+Glossary (NAT, UPnP, TLS, RTC, OLT/ONT, GPL and more, by category, with analogies): [GLOSSARY.en.md](GLOSSARY.en.md) (EN), [GLOSSARY.md](GLOSSARY.md) (PL).
+
 > The write-ups and analysis in this repository may contain mistakes. Comments and corrections are welcome,
 > see [Feedback and corrections](#feedback-and-corrections).
 
@@ -201,5 +203,5 @@ The code comes from SamKnows and upstream projects (OpenWrt, LEDE, U-Boot and ot
 and is covered by the licenses stated in the individual directories, mainly GPL-2.0.
 
 This mirror is not affiliated with SamKnows, Cisco or UKE. Product names and trademarks belong to their owners.
-The write-ups (README, ANALYSIS, SMJI), photos and screenshots in `docs/smji/` are by the owner of this repository.
+The write-ups (README, ANALYSIS, SMJI, GLOSSARY), photos and screenshots in `docs/smji/` are by the owner of this repository.
 The documents in `docs/smji/dokumenty/` are publicly released UKE and NASK documents, included unchanged.
