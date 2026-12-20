@@ -12,6 +12,9 @@ Technical analysis (how the probe works, the role of OpenWrt, changes compared w
 The UKE probe in practice (a 30-day test of a Whitebox 8+, an attempt to manipulate a measurement, the 1 Gb/s limit, costs, opinions and how to order a probe):
 [SMJI.en.md](SMJI.en.md) (EN), [SMJI.md](SMJI.md) (PL).
 
+> The write-ups and analysis in this repository may contain mistakes. Comments and corrections are welcome,
+> see [Feedback and corrections](#feedback-and-corrections).
+
 The repository has two layers:
 
 1. **The `main` branch**: each archive unpacked into its own directory, convenient for browsing.
@@ -180,6 +183,17 @@ with the original hashes, authors and dates, as `lede_source/<name>` (as of 2026
   It builds its own ffmpeg 2.2.3 with the MOV, Matroska and FLV demuxers, so it does not use the "Adapt ffmpeg to our needs" patch
   in the `openwrt_packages` fork (WB8, 2015), which adds FLV and HLS demuxers ([ANALYSIS.en.md](ANALYSIS.en.md)); they share only the topic.
   SamKnows' tests, video included, live in the package downloaded from the server, whose code is not public.
+
+## Feedback and corrections
+
+The code analysis ([ANALYSIS.en.md](ANALYSIS.en.md)) and the probe test write-up ([SMJI.en.md](SMJI.en.md)) are based on a
+review of the code, documents and a single test. They may contain mistakes, inaccuracies or outdated information,
+and some conclusions are inferences (marked with the word "probably"). If something is wrong, missing, or you know a better source:
+
+- report it in the [issues](https://github.com/olekstomek/samknows-gpl-mirror/issues), ideally with a link to the file, commit or source,
+- or open a [pull request](https://github.com/olekstomek/samknows-gpl-mirror/pulls) with a fix.
+
+Input from people who have tested a UKE probe or know the SamKnows software from the inside is welcome too.
 
 ## License
 

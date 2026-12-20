@@ -12,6 +12,8 @@ i co dokładnie SamKnows zmienił względem oficjalnych wersji OpenWrt.
 > widać bezpośrednio w diffie ostatniego commitu gałęzi.
 > Kod samych testów pomiarowych i agenta SamKnows **nie jest** w paczkach (patrz rozdział 3), więc część wniosków
 > o ich działaniu to wnioskowanie z konfiguracji. Takie miejsca są oznaczone słowem „prawdopodobnie”.
+>
+> Analiza może zawierać błędy. Uwagi i poprawki: [issues](https://github.com/olekstomek/samknows-gpl-mirror/issues) albo pull request (szczegóły w [README](README.md#uwagi-i-poprawki)).
 
 ## Spis treści
 

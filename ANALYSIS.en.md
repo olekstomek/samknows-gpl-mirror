@@ -12,6 +12,8 @@ and exactly what SamKnows changed compared with the official OpenWrt releases.
 > show up directly in the diff of the branch's last commit.
 > The code of the measurement tests and of the SamKnows agent is **not** in the archives (see section 3), so some
 > conclusions about them are inferred from configuration. Those places are marked with the word "probably".
+>
+> The analysis may contain mistakes. Comments and corrections: [issues](https://github.com/olekstomek/samknows-gpl-mirror/issues) or a pull request (details in the [README](README.en.md#feedback-and-corrections)).
 
 ## Table of contents
 
