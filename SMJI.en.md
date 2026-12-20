@@ -1,6 +1,6 @@
 # The UKE probe (SMJI) in practice: a Whitebox 8+ on a T-Mobile line over the Fiberhost network
 
-[Wersja polska](SMJI.md) · [GPL code analysis](ANALYSIS.en.md)
+[Wersja polska](SMJI.md) · [GPL code analysis](ANALYSIS.en.md) · [Glossary](GLOSSARY.en.md)
 
 > This write-up may contain mistakes. Comments and corrections: [issues](https://github.com/olekstomek/samknows-gpl-mirror/issues) or a pull request (details in the [README](README.en.md#feedback-and-corrections)).
 
@@ -28,26 +28,26 @@ daily results, UKE documents) are in [`docs/smji/`](docs/smji/). The UKE documen
 
 ## 1. Summary
 
-- **Test:** 11 August to 10 September 2025, a T-Mobile fibre service on the Fiberhost network built under the POPC programme,
+- **Test:** 11 August to 10 September 2025, a T-Mobile fibre service on the Fiberhost network built under the [POPC](GLOSSARY.en.md#popc) programme,
   with a 600/600 Mb/s contract (now 940/940 Mb/s with the same operator). The probe was borrowed out of curiosity and for testing,
   not as part of a dispute with the operator.
 - **Result:** on average **620.42 Mb/s** download and **637.02 Mb/s** upload; the "normally available" speed (reached 80% of the time)
   was 617.74 and 637.07 Mb/s. The line delivered more than the contract promises in 1,108 of 1,111 tests. The three tests below
   600 Mb/s are two results from the experiment described below and one with an unknown cause.
-- **Hardware:** a SamKnows Whitebox 8+ (model SK-WB8+, FCC ID 2AGPP-SKWB8V3). It belongs to the WB8 family on a MediaTek MT7621,
+- **Hardware:** a SamKnows Whitebox 8+ (model SK-WB8+, [FCC ID](GLOSSARY.en.md#fcc) 2AGPP-SKWB8V3). It belongs to the WB8 family on a MediaTek MT7621,
   and the closest code in this repository is the `skwb8_v5` branch (profile `sk-wb8`).
-- **Answer to the experiment's question:** yes, the probe has a mechanism against household traffic. The UKE terms require that
-  foreign traffic on the probe's WAN interface stays below 200 kb/s, otherwise the test is postponed. The mechanism only sees
+- **Answer to the experiment's question:** yes, the probe has a mechanism against household traffic. The [UKE](GLOSSARY.en.md#uke) terms require that
+  foreign traffic on the probe's [WAN](GLOSSARY.en.md#wan) interface stays below 200 kb/s, otherwise the test is postponed. The mechanism only sees
   traffic that passes through the probe, though. Downloading a file on a laptop plugged into the operator's router next to the probe
   pulled the result from a typical ~622 down to **567.78 Mb/s**, and the probe did not notice. The drop was small because the probe's
-  test opens many TCP connections and took about 90% of the line from the laptop. Operator QoS is not needed to explain this,
+  test opens many [TCP](GLOSSARY.en.md#tcp) connections and took about 90% of the line from the laptop. Operator [QoS](GLOSSARY.en.md#qos) is not needed to explain this,
   although one experiment cannot rule it out. Traffic that does flow through the probe is handled as the terms say: the home
   network plugged in behind the probe caused long blocks without tests on working days.
-- **1 Gb/s limit:** the terms allow measuring lines up to 1 Gb/s, and the probe has 1 GbE ports. Such a port carries at most
+- **1 Gb/s limit:** the terms allow measuring lines up to 1 Gb/s, and the probe has 1 [GbE](GLOSSARY.en.md#gbe) ports. Such a port carries at most
   about 941 Mb/s of TCP data, so a 940/940 line cannot be measured with any headroom, and faster lines not at all.
 - **Costs and uptake:** the project cost PLN 20.95 million, including a PLN 12.6 million (net) single-source contract with SamKnows.
   The plans were 4,000 and later 20,000 probes. From July to December 2025, **51 private individuals** borrowed one
-  (plus 4,581 kits for schools via NASK). The trade press is critical of the project.
+  (plus 4,581 kits for schools via [NASK](GLOSSARY.en.md#nask)). The trade press is critical of the project.
 - **Cost to the user:** the probe, shipping and return are free. The probe draws about 4 W and, on a 600/600 line, moves on the order
   of 1 TB of data per month.
 
@@ -55,13 +55,13 @@ daily results, UKE documents) are in [`docs/smji/`](docs/smji/). The UKE documen
 
 | Date (Polish time) | Event |
 |---|---|
-| 25 Jul 2025 | The President of UKE signs the SMJI certificate ([`certyfikat_smji.pdf`](docs/smji/dokumenty/certyfikat_smji.pdf)). The application form from the PUE portal in the author's materials was generated on the same day. |
+| 25 Jul 2025 | The President of UKE signs the [SMJI](GLOSSARY.en.md#smji) certificate ([`certyfikat_smji.pdf`](docs/smji/dokumenty/certyfikat_smji.pdf)). The application form from the [PUE](GLOSSARY.en.md#pue) portal in the author's materials was generated on the same day. |
 | 7 Aug 2025 | Email from UKE: application accepted, the probe will come by courier at UKE's cost, return 14 days after receipt. Attached: terms, privacy notice, installation guide and return instructions ([section 10](#10-how-to-order-a-probe)) |
 | 7 Aug 2025 | Photo of the Fiberhost cabinet the line is connected to (section 4) |
 | 11 Aug 2025, 13:12–13:13 | First measurements in the UKE report (upload 13:12, download 13:13) |
 | 5 Sep 2025, 18:12–18:14 | Experiment: downloading a file on a laptop plugged into the operator's router (section 6) |
 | 8 Sep 2025, 13:39 | Email to the Global Express courier asking for a pickup and a return label (as UKE's return instructions say) |
-| 8 Sep 2025, about 20:40 | The probe is moved from the operator's router to a TP-Link switch managed by Omada (section 7) |
+| 8 Sep 2025, about 20:40 | The probe is moved from the operator's router to a TP-Link [switch](GLOSSARY.en.md#switch) managed by Omada (section 7) |
 | 8–9 Sep 2025 | Reading the probe's traffic counters in the Omada controller (section 7) |
 | 9 Sep 2025, 07:13 | Last measurement, then the probe is returned |
 | 11 Sep 2025, 12:45 | PUE notification "Odebrano dokument" (document received): the certified measurement report and cover letter from UKE (one day after the measurement period ended, [report preview](#what-the-uke-report-looks-like)). It must be collected within 14 days. |
@@ -72,26 +72,26 @@ daily results, UKE documents) are in [`docs/smji/`](docs/smji/). The UKE documen
 | | |
 |---|---|
 | <img src="docs/smji/img/01-front.jpg" width="420" alt="Whitebox 8+ front"> | <img src="docs/smji/img/02-top.jpg" width="300" alt="Whitebox 8+ from above, four antennas"> |
-| Front: POPC/EU stickers, SamKnows and UKE logos, LEDs (power, 2.4 and 5 GHz Wi-Fi, WPS, LAN/WAN, USB). The UKE asset sticker is blurred. | Four external antennas |
+| Front: POPC/EU stickers, SamKnows and UKE logos, LEDs (power, 2.4 and 5 GHz Wi-Fi, [WPS](GLOSSARY.en.md#wps), [LAN](GLOSSARY.en.md#lan)/WAN, USB). The UKE asset sticker is blurred. | Four external antennas |
 | <img src="docs/smji/img/03-rear-ports.jpg" width="420" alt="Rear: ports"> | <img src="docs/smji/img/04-rear-ports-close.jpg" width="420" alt="Rear: ports close up"> |
 | Rear: USB 2.0, WPS, Reset, LAN1–LAN4, WAN, power, on/off switch. WAN (green), LAN1 (white) and power are connected. | All Ethernet ports are 1 GbE |
 | <img src="docs/smji/img/05-bottom-label.jpg" width="420" alt="Bottom: rating label"> | <img src="docs/smji/img/06-box-labels.jpg" width="420" alt="Box labels"> |
-| Label: "Samknows Whitebox 8.0, Model: SK-WB8+, DC 12 V 2 A", FCC ID 2AGPP-SKWB8V3, IC 20838-SKWB8V3, HVIN AP-MSM001-0034. S/N and MAC blurred. | Box: model SK-WB8+ and the UKE sticker "SMJI-Whitebox 8+". MAC, S/N and probe ID blurred. |
+| Label: "Samknows Whitebox 8.0, Model: SK-WB8+, DC 12 V 2 A", FCC ID 2AGPP-SKWB8V3, IC 20838-SKWB8V3, HVIN AP-MSM001-0034. S/N and [MAC](GLOSSARY.en.md#mac) blurred. | Box: model SK-WB8+ and the UKE sticker "SMJI-Whitebox 8+". MAC, S/N and probe ID blurred. |
 | <img src="docs/smji/img/07-psu-on-device.jpg" width="300" alt="Power supply on the probe"> | <img src="docs/smji/img/08-psu-label.jpg" width="300" alt="Power supply close up"> |
 | Power supply YJS024W-1202000E (12 V, 2 A) with an interchangeable plug: US pins plus a European adapter | Power supply in the socket |
 
 What this tells us:
 
 - **Model and platform.** The label says "Whitebox 8.0"; the box and UKE call it "Whitebox 8+". The SamKnows blog announced
-  this model as "Same Whitebox, new antennas" (the page now redirects to ThousandEyes, so this could not be re-checked). The ThousandEyes
+  this model as "Same Whitebox, new antennas" (the page now redirects to [ThousandEyes](GLOSSARY.en.md#thousandeyes), so this could not be re-checked). The ThousandEyes
   help pages list the Whitebox 8+ as model code `skwb8p`, released in 2022, measuring up to 1 Gb/s in both directions
   ([Whitebox Model Specs](https://docs.volunteers.thousandeyes.com/help-center/your-whitebox/whitebox-model-specs)). The older SK-WB8 (FCC ID 2AGPP-SK-WB8V2) has a MediaTek MT7621A
-  (2 MIPS cores, 880 MHz), 128 MiB RAM, 16 MiB flash, MT7603E (2.4 GHz) and MT7612E (5 GHz) Wi-Fi, 1×WAN and 4×LAN 1 GbE
+  (2 [MIPS](GLOSSARY.en.md#mips-arm) cores, 880 MHz), 128 MiB [RAM](GLOSSARY.en.md#ram-flash), 16 MiB flash, MT7603E (2.4 GHz) and MT7612E (5 GHz) Wi-Fi, 1×WAN and 4×LAN 1 GbE
   and USB 2.0 ([TechInfoDepot](https://techinfodepot.shoutwiki.com/wiki/SamKnows_SK-WB8), [fcc.report](https://fcc.report/FCC-ID/2AGPP-SK-WB8V2)).
-  SamKnows' own 2016 code (`CONFIG_RT_FIRST_CARD=7602` in the `MT7612E_LinuxSTA` driver) and the author of WB8 support in OpenWrt
+  SamKnows' own 2016 code (`CONFIG_RT_FIRST_CARD=7602` in the `MT7612E_LinuxSTA` driver) and the author of WB8 support in [OpenWrt](GLOSSARY.en.md#openwrt)
   ("MT7602EN device ID (shows up as 7612)") point to an MT7602 for 2.4 GHz rather than an MT7603E, though.
   The port layout in the photos is the same. The `skwb8_v5` branch has exactly one profile for this family:
-  `Device/sk-wb8` in `target/linux/ramips/image/mt7621.mk` with the DTS file `SK-WB8.dts`.
+  `Device/sk-wb8` in `target/linux/ramips/image/mt7621.mk` with the [DTS](GLOSSARY.en.md#dts) file `SK-WB8.dts`.
   The firmware version the UKE probe ran cannot be determined from the outside, but the closest code is `skwb8_v5`
   (see [ANALYSIS.en.md, section 12](ANALYSIS.en.md#12-context-uke-and-smji)).
 - **Manufacturer.** The probe's MAC prefix (`24:0B:88`) belongs to Taicang T&W Electronics ([maclookup](https://maclookup.app/macaddress/240b88)),
@@ -105,7 +105,7 @@ What this tells us:
 | | |
 |---|---|
 | <img src="docs/smji/img/13-fiberhost-cabinet.jpg" width="300" alt="Fiberhost cabinet"> | <img src="docs/smji/img/12-setup-tmobile-fiberhost.jpg" width="420" alt="T-Mobile router, probe and Fiberhost ONT"> |
-| A Fiberhost street cabinet. According to the author of the test, this is the OLT serving the line. | From the left: T-Mobile router, Whitebox 8+ and the Fiberhost ONT (black box with the fibre input) |
+| A Fiberhost street cabinet. According to the author of the test, this is the [OLT](GLOSSARY.en.md#olt-ont) serving the line. | From the left: T-Mobile router, Whitebox 8+ and the Fiberhost ONT (black box with the fibre input) |
 
 <img src="docs/smji/img/11-speedtest-laptop.jpg" width="320" alt="Speedtest on a laptop">
 
@@ -131,18 +131,18 @@ The laptop was plugged straight into the probe only for the Speedtest and for me
 in section 6 it went into the router, next to the probe. For the last day the probe was moved to a TP-Link switch inside the home network
 to read its traffic counters in Omada (section 7). From then on nothing flowed through it.
 
-The probe **does no NAT and no routing**. It works like a plain unmanaged switch with a small computer attached. In the WB8 firmware
+The probe **does no [NAT](GLOSSARY.en.md#nat) and no routing**. It works like a plain unmanaged switch with a small computer attached. In the WB8 firmware
 (`target/linux/ramips/base-files/etc/board.d/02_network`, board `sk-wb8`) all ports of the MT7530 switch (WAN, LAN and CPU) are
 in one group without VLANs, so frames between WAN and LAN are switched in hardware. The probe itself is just one host on that network
-and gets its address from the DHCP server of the router in front of it (`network.wan.proto='dhcp'`). It has no firewall, NAT or
+and gets its address from the [DHCP](GLOSSARY.en.md#dhcp) server of the router in front of it (`network.wan.proto='dhcp'`). It has no firewall, NAT or
 DHCP server (details in [ANALYSIS.en.md, section 5](ANALYSIS.en.md#5-how-the-whitebox-detects-household-traffic)). Devices behind the probe are
 therefore on the same network as the T-Mobile router, as if the probe were not there. If the network behind the probe has its own
 gateway with NAT (a separate subnet, e.g. 192.168.0.x instead of the router's 192.168.1.x), that gateway does the translation, not the probe.
 
 Trivia: both the line and the probe here were paid for by the Digital Poland Operational Programme (POPC). The Fiberhost network
 was built under POPC axis I (broadband networks) and SMJI under axis II (public e-services). T-Mobile sells its service on someone
-else's network through wholesale access. UKE checks whether wholesale prices on POPC networks leave room for competitors with
-a "margin squeeze" test (tool description from 2021:
+else's network through [wholesale access](GLOSSARY.en.md#hurt). UKE checks whether wholesale prices on POPC networks leave room for competitors with
+a "[margin squeeze](GLOSSARY.en.md#margin-squeeze)" test (tool description from 2021:
 [`test_margin_squeeze_popc_opis_narzedzia_2021.pdf`](docs/smji/dokumenty/test_margin_squeeze_popc_opis_narzedzia_2021.pdf)).
 
 ## 5. Measurement results
@@ -165,10 +165,10 @@ and the daily summaries from the SMJI panel are in [`docs/smji/pomiary/`](docs/s
 Observations:
 
 - **The operator gives some headroom.** Download tops out at ~622.8 Mb/s and upload at ~637.2 Mb/s, 3.8% and 6.2% above the contract.
-  That is typical: the speed limiter (shaper) is set a little above the contract value so that, after protocol overhead,
+  That is typical: the speed limiter ([shaper](GLOSSARY.en.md#shaper)) is set a little above the contract value so that, after protocol overhead,
   the customer sees the full 600 in Speedtest. Upload is remarkably flat (half of the tests fall within a 0.06 Mb/s range).
 - **Test order.** In most hours the upload test ends at :12 and the download test at :13 (the end time of the test).
-- **The report's times are UTC, although nothing says so.** The experiment's result from 18:14 Polish time appears in the report
+- **The report's times are [UTC](GLOSSARY.en.md#utc), although nothing says so.** The experiment's result from 18:14 Polish time appears in the report
   and on the panel chart as 16:14. Annex 1 to the terms says the time is recorded "according to the measuring device's local time".
   OpenWrt sets the time zone to `UTC` by default (`package/base-files/files/bin/config_generate` in the `skwb8_v5` branch),
   so the "device's local time" is UTC. The charts in this document are converted to Polish time.
@@ -179,7 +179,7 @@ Observations:
   546 hours have both results. 13 hours have only upload (usually at :12), and the download that should follow a minute later
   is missing. 6 hours are the other way round: only download, each time at :14, a minute later than usual. 13 − 6 = 7.
   So upload and download are two separate tests in the same cycle, and each can be stopped or skipped on its own.
-  The simplest explanation is the same cross-traffic mechanism (section 6): if someone at home started a transfer between the upload
+  The simplest explanation is the same [cross-traffic](GLOSSARY.en.md#cross-traffic) mechanism (section 6): if someone at home started a transfer between the upload
   and the download test, only the download was lost. A download delayed by one minute in hours without an upload fits the
   "pause and retry" description. This is an inference from the data, because the test logic is in the closed `testpackage.tar.gz`.
   Server-side validation discarding some results cannot be ruled out either.
@@ -261,12 +261,12 @@ lets through (~622.8 Mb/s, section 5). The line was full and the probe took abou
    Annex 1 to the terms). TCP shares a link roughly equally between connections, not between devices. An analogy from a payment system:
    if a pool of 9 database connections serves queries in turn and the settlement service holds 8 of them, settlement gets about
    8/9 of the throughput even though nobody gave it priority.
-2. **Latency (RTT).** According to the OPZ, SMJI test servers sit at Polish internet exchange points (the terms say "a neutral point of the network"), a few milliseconds from the subscriber. A connection
+2. **Latency ([RTT](GLOSSARY.en.md#rtt)).** According to the [OPZ](GLOSSARY.en.md#opz), SMJI test servers sit at Polish [internet exchange points](GLOSSARY.en.md#ixp) (the terms say "a neutral point of the network"), a few milliseconds from the subscriber. A connection
    with a shorter RTT grows its TCP window faster and recovers faster after each packet loss, so it wins the router queue against
    a connection to a more distant server.
 
 The laptop's dips last about 9–12 s, roughly how long one test runs at full speed according to the Omada counters (section 7).
-The screenshots show at least two such windows. One of them may be the upload test: when the probe saturates the upstream direction,
+The screenshots show at least two such windows. One of them may be the upload test: when the probe saturates the [upstream](GLOSSARY.en.md#upstream) direction,
 the laptop's TCP acknowledgements (ACKs) wait in the router queue and its download slows down too.
 
 QoS on the operator's side, for example priority for the test servers' addresses, is possible, but this experiment neither needs it
@@ -305,7 +305,7 @@ on only one instance behind a load balancer. Traffic arriving through another en
 
 The probe has two more possible ways to see the rest of the home, and neither worked:
 
-- **UPnP IGD.** The firmware contains `libminiupnpc` (ANALYSIS.en.md, section 6), so the probe could ask the router for whole-line
+- **[UPnP](GLOSSARY.en.md#upnp) IGD.** The firmware contains `libminiupnpc` (ANALYSIS.en.md, section 6), so the probe could ask the router for whole-line
   counters. UPnP was most likely on (by default) on the T-Mobile router. Had the agent used those counters, the test with the laptop
   pulling several hundred Mb/s would have been postponed, yet it ran. So it looks like the agent does not use UPnP to detect traffic
   (or the router does not report line counters over IGD).
@@ -313,10 +313,10 @@ The probe has two more possible ways to see the rest of the home, and neither wo
   traffic on the air. The laptop's cable is just as invisible to the radio as it is to the switch, and nothing in the data suggests
   that the probe reacted to devices on the router's Wi-Fi.
 
-**Does the probe broadcast its own Wi-Fi network?** According to the GPL code, no. In the `skwb8_v5` branch SamKnows changed the default
-configuration in `package/kernel/mac80211/files/lib/wifi/mac80211.sh`: it removed the `mode=ap` access point with SSID `LEDE`
-(and `disabled=1` along with it) and put `mode=monitor` in its place. So the radio is on, but in monitor mode it only listens and
-sends no beacon frames. Such a probe does not show up in a Wi-Fi analyser, not even as a hidden network, because a hidden network
+**Does the probe broadcast its own Wi-Fi network?** According to the [GPL](GLOSSARY.en.md#gpl) code, no. In the `skwb8_v5` branch SamKnows changed the default
+configuration in `package/kernel/mac80211/files/lib/wifi/mac80211.sh`: it removed the `mode=ap` access point with [SSID](GLOSSARY.en.md#ssid) `LEDE`
+(and `disabled=1` along with it) and put `mode=monitor` in its place. So the radio is on, but in [monitor mode](GLOSSARY.en.md#tryby-wifi) it only listens and
+sends no [beacon](GLOSSARY.en.md#beacon) frames. Such a probe does not show up in a Wi-Fi analyser, not even as a hidden network, because a hidden network
 also sends beacons, just with an empty SSID. In the older firmware (`skwb8/samknows_firmware1`, 2017) the default interface is
 `mode sta`, a client with no network configured, which broadcasts nothing either. The only way to another configuration is the WPS
 button (`files/etc/rc.button/wps`), which turns the radio into a client (`mode=sta`) of the home router and works only when the agent
@@ -410,7 +410,7 @@ At night one hourly cycle averages about **0.73 GB down and 0.51 GB up**. At ~62
 and 6–7 s of upload. The 2022 tender specification required a test of at least 15 s in each direction (OPZ, WMP-6 item 8), but the contract
 was later awarded without a tender (section 9). Besides, it is unclear whether Omada counts GB or GiB, and switch counters are not
 a measuring instrument. Traffic was higher in the evening (3.92 GB in the first 1.5 h, i.e. two cycles), probably because of other
-tests from the SamKnows catalogue (video, CDN, games, section 11).
+tests from the SamKnows catalogue (video, [CDN](GLOSSARY.en.md#cdn), games, section 11).
 
 Over a month this is **on the order of 1 TB** on a 600/600 line (from ~0.9 TB at the night-time rate to ~1.2 TB at the rate over the full 10 h).
 A 940/940 line would use proportionally more. Fibre plans usually have no data caps, but it is worth knowing.
@@ -433,7 +433,7 @@ The limit comes from three places at once:
 3. **The hardware:** every Whitebox 8+ port is 1 GbE.
 
 How much actually fits through a 1 GbE port? An Ethernet frame carrying a 1500 B packet takes 1538 B on the wire (preamble, header,
-checksum and inter-frame gap), and it carries 1448 B of TCP payload (IPv4 with TCP timestamps).
+checksum and inter-frame gap), and it carries 1448 B of TCP payload ([IPv4](GLOSSARY.en.md#ip) with TCP timestamps).
 1000 Mb/s × 1448/1538 ≈ **941 Mb/s**, or about 929 Mb/s over IPv6. It is like motorway toll gates: a lane can take 1000 cars per hour,
 but the gaps between the cars take up room too.
 
@@ -444,8 +444,8 @@ In practice:
   but will not show the headroom the operator gives on the 600/600 line (+3.8% and +6.2%).
   On top of that, the dual-core 880 MHz MIPS handles all the test's TCP connections itself, so at ~940 Mb/s it probably runs close
   to its limits. Any slowdown on the probe's side immediately pushes the result below the contract value.
-- **Lines of 2 Gb/s and faster** (increasingly common on XGS-PON) cannot be verified by SMJI in its current form.
-- **Hardware for faster lines already exists.** The Whitebox 9+ in this repository (branch `skwb9p`) has a 2.5 GbE WAN port (RTL8221 PHY),
+- **Lines of 2 Gb/s and faster** (increasingly common on [XGS-PON](GLOSSARY.en.md#pon)) cannot be verified by SMJI in its current form.
+- **Hardware for faster lines already exists.** The Whitebox 9+ in this repository (branch `skwb9p`) has a 2.5 GbE WAN port (RTL8221 [PHY](GLOSSARY.en.md#phy)),
   although its LAN switch connects to the CPU over a 1 Gb/s link ([ANALYSIS.en.md, section 5](ANALYSIS.en.md#5-how-the-whitebox-detects-household-traffic)).
   As of December 2026 the UKE terms still say 1 Gb/s and nothing suggests the probes will be replaced. If a different device arrives
   with the next loan, the WB9+ is the most likely candidate, but that is only a guess.
@@ -488,7 +488,7 @@ In practice:
 - **TELKO.in** (4 May 2026): the tool is not "user friendly", and the school measurements serve as UKE's "alibi". The author asks
   whether this was "burning EU funds" ([TELKO.in](https://www.telko.in/zapedy-uke-do-budowy-systemu-do-monitoringu-internetu-kosztowne-dla-podatnikow)).
 - **TELKO.in, a telecom operator's opinion** (6 May 2026): unclear instructions, the probe does not tell you whether it is connected
-  correctly (on error, results simply do not appear), and on FTTH networks problems usually lie in the home network
+  correctly (on error, results simply do not appear), and on [FTTH](GLOSSARY.en.md#ftth) networks problems usually lie in the home network
   (Wi-Fi, router placement), which the probe does not examine ([TELKO.in](https://www.telko.in/system-monitorowania-jakosci-internetu-uke-na-cenzurze-to-zadna-pomoc-dla-uzytkownika-internetu)).
 - **UKE's arguments:** a certified measurement within the meaning of Article 4(4) of EU Regulation 2015/2120 (grounds for a complaint
   and a court case), free, automatic and independent of the user's computer (load, Wi-Fi, background apps).
@@ -505,14 +505,14 @@ As of December 2026, according to the UKE guide and the terms (copies in [`docs/
    "Twoje konto" (your account).
 2. **Application.** Find the form "Wniosek o udostępnienie próbnika konsumenckiego w celu dokonania pomiaru jakości usługi dostępu
    do sieci Internet" (Consumer → SMJI tab). Enter the service address, shipping address, operator, contract speeds and medium.
-   Tick the consents and sign with a Trusted Profile (Profil Zaufany) or a qualified or personal signature, then send it.
+   Tick the consents and sign with a Trusted Profile ([Profil Zaufany](GLOSSARY.en.md#profil-zaufany)) or a qualified or personal signature, then send it.
    Guide with screenshots: [`jak_zamowic_urzadzenie_pomiarowe...pdf`](docs/smji/dokumenty/jak_zamowic_urzadzenie_pomiarowe_do_weryfikacji_jakosci_uslug_dostepu_do_internetu.pdf).
 3. **Without a Trusted Profile.** Since 14 Apr 2026, in exceptional cases a paper application is possible
    ([`zalacznik_nr_2_do_regulaminu_uslugi_smji.pdf`](docs/smji/dokumenty/zalacznik_nr_2_do_regulaminu_uslugi_smji.pdf)),
    handed in in person at UKE's head office in Warsaw (ul. Giełdowa 7/9), where an employee checks your ID (§ 14(2) of the terms of 14 Apr 2026).
-4. **Shipping.** UKE sends the kit at its own cost: probe, power supply, RJ-45 cable, instructions and a return label (§ 15–16).
+4. **Shipping.** UKE sends the kit at its own cost: probe, power supply, [RJ-45](GLOSSARY.en.md#rj45) cable, instructions and a return label (§ 15–16).
    In this test the confirmation came by email from UKE, and the probe was delivered by a courier who arranges the delivery first.
-   The same email carried the terms and the privacy notice (identical to the copies in this repository, same SHA-256), the installation
+   The same email carried the terms and the privacy notice (identical to the copies in this repository, same [SHA-256](GLOSSARY.en.md#hash)), the installation
    guide ([`instrukcja_instalacji_whitebox_8plus.pdf`](docs/smji/dokumenty/instrukcja_instalacji_whitebox_8plus.pdf))
    and the return instructions. Technical questions can go to smji@uke.gov.pl.
    One person can order one kit (§ 17). When probes run short, first-time applicants go first, then those who have gone longest without a measurement (§ 19).
@@ -560,7 +560,7 @@ Practical tips from the test:
   holds only two header rows (location, contract data, measurement results). The file downloaded on 16 Dec 2026 is byte-for-byte identical
   to the copy from August 2025 (SHA-256 `c3d529d7…`, [copy](docs/smji/dokumenty/rejestr_smji_29_12_2023.xlsx)).
 - **The test catalogue is broad.** Annex 1 to the terms describes over 40 kinds of result files. Besides speed there are latency under load,
-  DNS, web browsing, CDN, video conferencing, social media, YouTube, Netflix and latency to the servers of 23 games
+  [DNS](GLOSSARY.en.md#dns), web browsing, CDN, video conferencing, social media, YouTube, Netflix and latency to the servers of 23 games
   (from Among Us to World of Warcraft). The file names (`curr_httpgetmt`, `curr_webget`, `curr_dlping`) are SamKnows test names.
   This matches [ANALYSIS.en.md](ANALYSIS.en.md#6-tests-and-measurement-tools-visible-in-the-code): the tests do not live in the firmware
   but arrive in a package from the server.
@@ -590,7 +590,7 @@ For privacy:
 - **Blurred or hidden:** the probe ID (in photos and PDFs, because it works as a PIN), the MAC address, the serial number,
   the probe's IPv6 address (it contains the MAC) and the switch MAC in Omada. The barcode on the box label (it encodes the MAC) and the
   power supply S/N with its barcode are covered by a solid grey box, as is the small bottom label in the close-up photo of the ports.
-- **EXIF metadata removed**, including the GPS coordinates found in three phone photos.
+- **[EXIF](GLOSSARY.en.md#exif) metadata removed**, including the GPS coordinates found in three phone photos.
 - The panel PDFs were converted to images (110 dpi), so they no longer contain a text layer with the ID.
 
 ## 13. Sources

@@ -1,6 +1,6 @@
 # Sonda UKE (SMJI) w praktyce: Whitebox 8+ na łączu T-Mobile w sieci Fiberhost
 
-[English version](SMJI.en.md) · [Analiza kodu GPL](ANALYSIS.md)
+[English version](SMJI.en.md) · [Analiza kodu GPL](ANALYSIS.md) · [Słownik pojęć](GLOSSARY.md)
 
 > Opis może zawierać błędy. Uwagi i poprawki: [issues](https://github.com/olekstomek/samknows-gpl-mirror/issues) albo pull request (szczegóły w [README](README.md#uwagi-i-poprawki)).
 
@@ -27,26 +27,26 @@ Jakości Internetu (SMJI). Wszystkie materiały (zdjęcia, zrzuty, dzienne wynik
 
 ## 1. W skrócie
 
-- **Test:** od 11.08 do 10.09.2025, łącze światłowodowe T-Mobile w sieci Fiberhost zbudowanej w ramach POPC,
+- **Test:** od 11.08 do 10.09.2025, łącze światłowodowe T-Mobile w sieci Fiberhost zbudowanej w ramach [POPC](GLOSSARY.md#popc),
   umowa 600/600 Mb/s (dziś 940/940 Mb/s u tego samego operatora). Sondę wypożyczono z ciekawości i dla testu,
   a nie w ramach sporu z operatorem.
 - **Wynik:** średnio **620,42 Mb/s** pobierania i **637,02 Mb/s** wysyłania, a prędkość „zwykle dostępna” (przez 80% czasu)
   wyniosła 617,74 i 637,07 Mb/s. Łącze dawało więcej, niż obiecuje umowa, w 1108 z 1111 pomiarów. Trzy pomiary poniżej 600 Mb/s
   to dwa wyniki z eksperymentu opisanego niżej i jeden o nieznanej przyczynie.
-- **Sprzęt:** SamKnows Whitebox 8+ (model SK-WB8+, FCC ID 2AGPP-SKWB8V3). To rodzina WB8 na MediaTek MT7621,
+- **Sprzęt:** SamKnows Whitebox 8+ (model SK-WB8+, [FCC ID](GLOSSARY.md#fcc) 2AGPP-SKWB8V3). To rodzina WB8 na MediaTek MT7621,
   dla której najbliższym kodem w tym repozytorium jest gałąź `skwb8_v5` (profil `sk-wb8`).
-- **Odpowiedź na pytanie z eksperymentu:** tak, sonda ma mechanizm ochrony przed ruchem domowników. Regulamin UKE wymaga,
-  żeby obcy ruch na interfejsie WAN sondy nie przekraczał 200 kb/s, a w przeciwnym razie test jest odkładany.
+- **Odpowiedź na pytanie z eksperymentu:** tak, sonda ma mechanizm ochrony przed ruchem domowników. Regulamin [UKE](GLOSSARY.md#uke) wymaga,
+  żeby obcy ruch na interfejsie [WAN](GLOSSARY.md#wan) sondy nie przekraczał 200 kb/s, a w przeciwnym razie test jest odkładany.
   Mechanizm widzi jednak tylko ruch, który przechodzi przez sondę. Pobieranie pliku laptopem wpiętym obok sondy do routera
   operatora obniżyło wynik z typowych ~622 do **567,78 Mb/s** i sonda tego nie zauważyła. Spadek był mały, bo test sondy
-  otwiera wiele połączeń TCP i zabrał laptopowi ok. 90% łącza. QoS operatora nie jest do tego potrzebny, choć jeden
+  otwiera wiele połączeń [TCP](GLOSSARY.md#tcp) i zabrał laptopowi ok. 90% łącza. [QoS](GLOSSARY.md#qos) operatora nie jest do tego potrzebny, choć jeden
   eksperyment go nie wyklucza. Ruch, który przez sondę płynie, działa za to zgodnie z regulaminem: domowa sieć wpięta za sondą
   powodowała w dni robocze długie bloki bez pomiarów.
-- **Limit 1 Gb/s:** regulamin dopuszcza pomiary łączy do 1 Gb/s, a sonda ma porty 1 GbE. Przez taki port przejdzie najwyżej
+- **Limit 1 Gb/s:** regulamin dopuszcza pomiary łączy do 1 Gb/s, a sonda ma porty 1 [GbE](GLOSSARY.md#gbe). Przez taki port przejdzie najwyżej
   ok. 941 Mb/s danych TCP, więc łącza 940/940 nie da się zmierzyć z zapasem, a szybszych w ogóle.
 - **Koszty i popularność:** projekt kosztował 20,95 mln zł, w tym umowa z SamKnows na 12,6 mln zł netto zawarta z wolnej ręki.
   Planowano 4 tys., a potem 20 tys. sond. Od lipca do grudnia 2025 r. wypożyczyło je **51 osób prywatnych**
-  (plus 4581 zestawów dla szkół przez NASK). Media branżowe oceniają projekt krytycznie.
+  (plus 4581 zestawów dla szkół przez [NASK](GLOSSARY.md#nask)). Media branżowe oceniają projekt krytycznie.
 - **Koszt dla użytkownika:** sonda, wysyłka i zwrot są bezpłatne. Sonda pobiera ok. 4 W, a na łączu 600/600
   przesyła rzędu 1 TB danych miesięcznie.
 
@@ -54,13 +54,13 @@ Jakości Internetu (SMJI). Wszystkie materiały (zdjęcia, zrzuty, dzienne wynik
 
 | Data (czas polski) | Zdarzenie |
 |---|---|
-| 25.07.2025 | Prezes UKE podpisuje certyfikat SMJI ([`certyfikat_smji.pdf`](docs/smji/dokumenty/certyfikat_smji.pdf)). Formularz wniosku z PUE w materiałach autora ma tę samą datę wygenerowania. |
+| 25.07.2025 | Prezes UKE podpisuje certyfikat [SMJI](GLOSSARY.md#smji) ([`certyfikat_smji.pdf`](docs/smji/dokumenty/certyfikat_smji.pdf)). Formularz wniosku z [PUE](GLOSSARY.md#pue) w materiałach autora ma tę samą datę wygenerowania. |
 | 07.08.2025 | Mail z UKE: wniosek przyjęty, sonda pojedzie kurierem na koszt UKE, zwrot po 14 dniach od otrzymania. W załącznikach regulamin, klauzula informacyjna, instrukcja instalacji i instrukcja zwrotu ([rozdział 10](#10-jak-zamówić-sondę)) |
 | 07.08.2025 | Zdjęcie szafy Fiberhost, do której podłączone jest łącze (rozdział 4) |
 | 11.08.2025, 13:12–13:13 | Pierwsze pomiary w raporcie UKE (wysyłanie 13:12, pobieranie 13:13) |
 | 05.09.2025, 18:12–18:14 | Eksperyment: pobieranie pliku laptopem wpiętym do routera operatora (rozdział 6) |
 | 08.09.2025, 13:39 | Mail do firmy kurierskiej Global Express z prośbą o odbiór paczki i etykietę zwrotną (według instrukcji zwrotu od UKE) |
-| 08.09.2025, ok. 20:40 | Sonda przepięta z routera operatora do przełącznika TP-Link zarządzanego przez Omadę (rozdział 7) |
+| 08.09.2025, ok. 20:40 | Sonda przepięta z routera operatora do [przełącznika](GLOSSARY.md#switch) TP-Link zarządzanego przez Omadę (rozdział 7) |
 | 08–09.09.2025 | Odczyt liczników ruchu sondy w kontrolerze Omada (rozdział 7) |
 | 09.09.2025, 07:13 | Ostatni pomiar, potem zwrot sondy |
 | 11.09.2025, 12:45 | Powiadomienie z PUE „Odebrano dokument”: raport z certyfikowanych pomiarów i pismo przewodnie od UKE (dzień po zakończeniu okresu pomiarowego, [podgląd raportu](#jak-wygląda-raport-uke)). Na odbiór jest 14 dni. |
@@ -71,26 +71,26 @@ Jakości Internetu (SMJI). Wszystkie materiały (zdjęcia, zrzuty, dzienne wynik
 | | |
 |---|---|
 | <img src="docs/smji/img/01-front.jpg" width="420" alt="Whitebox 8+ od przodu"> | <img src="docs/smji/img/02-top.jpg" width="300" alt="Whitebox 8+ z góry, cztery anteny"> |
-| Przód: naklejki POPC/UE, logo SamKnows i UKE, diody (zasilanie, Wi-Fi 2,4 i 5 GHz, WPS, LAN/WAN, USB). Naklejka inwentarzowa UKE jest zamazana. | Cztery zewnętrzne anteny |
+| Przód: naklejki POPC/UE, logo SamKnows i UKE, diody (zasilanie, Wi-Fi 2,4 i 5 GHz, [WPS](GLOSSARY.md#wps), [LAN](GLOSSARY.md#lan)/WAN, USB). Naklejka inwentarzowa UKE jest zamazana. | Cztery zewnętrzne anteny |
 | <img src="docs/smji/img/03-rear-ports.jpg" width="420" alt="Tył: porty"> | <img src="docs/smji/img/04-rear-ports-close.jpg" width="420" alt="Tył: porty z bliska"> |
 | Tył: USB 2.0, WPS, Reset, LAN1–LAN4, WAN, zasilanie, włącznik. Podłączone są WAN (zielony), LAN1 (biały) i zasilanie. | Wszystkie porty Ethernet są 1 GbE |
 | <img src="docs/smji/img/05-bottom-label.jpg" width="420" alt="Spód: tabliczka znamionowa"> | <img src="docs/smji/img/06-box-labels.jpg" width="420" alt="Pudełko: etykiety"> |
-| Tabliczka: „Samknows Whitebox 8.0, Model: SK-WB8+, DC 12 V 2 A”, FCC ID 2AGPP-SKWB8V3, IC 20838-SKWB8V3, HVIN AP-MSM001-0034. S/N i MAC zamazane. | Pudełko: model SK-WB8+ i naklejka UKE „SMJI-Whitebox 8+”. MAC, S/N i ID próbnika zamazane. |
+| Tabliczka: „Samknows Whitebox 8.0, Model: SK-WB8+, DC 12 V 2 A”, FCC ID 2AGPP-SKWB8V3, IC 20838-SKWB8V3, HVIN AP-MSM001-0034. S/N i [MAC](GLOSSARY.md#mac) zamazane. | Pudełko: model SK-WB8+ i naklejka UKE „SMJI-Whitebox 8+”. MAC, S/N i ID próbnika zamazane. |
 | <img src="docs/smji/img/07-psu-on-device.jpg" width="300" alt="Zasilacz na sondzie"> | <img src="docs/smji/img/08-psu-label.jpg" width="300" alt="Zasilacz z bliska"> |
 | Zasilacz YJS024W-1202000E (12 V, 2 A) z wymienną wtyczką: amerykańskie bolce plus nakładka europejska | Zasilacz w gniazdku |
 
 Co z tego wynika:
 
 - **Model i platforma.** Na tabliczce jest „Whitebox 8.0”, a na pudełku i w nazwie UKE „Whitebox 8+”. Blog SamKnows
-  zapowiadał ten model hasłem „Same Whitebox, new antennas” (strona przekierowuje dziś na ThousandEyes, więc tego nie dało się
+  zapowiadał ten model hasłem „Same Whitebox, new antennas” (strona przekierowuje dziś na [ThousandEyes](GLOSSARY.md#thousandeyes), więc tego nie dało się
   ponownie sprawdzić). Pomoc ThousandEyes podaje dla Whitebox 8+ kod modelu `skwb8p`, rok 2022 i pomiar do 1 Gb/s w obu kierunkach
   ([Whitebox Model Specs](https://docs.volunteers.thousandeyes.com/help-center/your-whitebox/whitebox-model-specs)). Starsza wersja SK-WB8 (FCC ID 2AGPP-SK-WB8V2) ma MediaTek MT7621A
-  (2 rdzenie MIPS, 880 MHz), 128 MiB RAM, 16 MiB flash, Wi-Fi MT7603E (2,4 GHz) i MT7612E (5 GHz), 1×WAN i 4×LAN 1 GbE
+  (2 rdzenie [MIPS](GLOSSARY.md#mips-arm), 880 MHz), 128 MiB [RAM](GLOSSARY.md#ram-flash), 16 MiB flash, Wi-Fi MT7603E (2,4 GHz) i MT7612E (5 GHz), 1×WAN i 4×LAN 1 GbE
   oraz USB 2.0 ([TechInfoDepot](https://techinfodepot.shoutwiki.com/wiki/SamKnows_SK-WB8), [fcc.report](https://fcc.report/FCC-ID/2AGPP-SK-WB8V2)).
-  Kod SamKnows z 2016 r. (`CONFIG_RT_FIRST_CARD=7602` w sterowniku `MT7612E_LinuxSTA`) i autor obsługi WB8 w OpenWrt
+  Kod SamKnows z 2016 r. (`CONFIG_RT_FIRST_CARD=7602` w sterowniku `MT7612E_LinuxSTA`) i autor obsługi WB8 w [OpenWrt](GLOSSARY.md#openwrt)
   („MT7602EN device ID (shows up as 7612)”) wskazują jednak dla 2,4 GHz układ MT7602, a nie MT7603E.
   Układ portów na zdjęciach jest ten sam. W gałęzi `skwb8_v5` jest dokładnie jeden profil tej rodziny:
-  `Device/sk-wb8` w `target/linux/ramips/image/mt7621.mk` z plikiem DTS `SK-WB8.dts`.
+  `Device/sk-wb8` w `target/linux/ramips/image/mt7621.mk` z plikiem [DTS](GLOSSARY.md#dts) `SK-WB8.dts`.
   Nie da się stwierdzić z zewnątrz, którą wersję firmware'u miała sonda UKE, ale najbliższy kod to `skwb8_v5`
   (patrz [ANALYSIS.md, rozdział 12](ANALYSIS.md#12-kontekst-uke-i-smji)).
 - **Producent.** Prefiks MAC sondy (`24:0B:88`) należy do Taicang T&W Electronics ([maclookup](https://maclookup.app/macaddress/240b88)),
@@ -104,7 +104,7 @@ Co z tego wynika:
 | | |
 |---|---|
 | <img src="docs/smji/img/13-fiberhost-cabinet.jpg" width="300" alt="Szafa Fiberhost"> | <img src="docs/smji/img/12-setup-tmobile-fiberhost.jpg" width="420" alt="Router T-Mobile, sonda i ONT Fiberhost"> |
-| Szafa uliczna Fiberhost. Według autora testu to OLT obsługujący to łącze. | Od lewej: router T-Mobile, Whitebox 8+ i ONT Fiberhost (czarne pudełko z wejściem światłowodu) |
+| Szafa uliczna Fiberhost. Według autora testu to [OLT](GLOSSARY.md#olt-ont) obsługujący to łącze. | Od lewej: router T-Mobile, Whitebox 8+ i ONT Fiberhost (czarne pudełko z wejściem światłowodu) |
 
 <img src="docs/smji/img/11-speedtest-laptop.jpg" width="320" alt="Speedtest na laptopie">
 
@@ -130,18 +130,18 @@ Laptop był wpinany bezpośrednio w sondę tylko na czas Speedtestu i pomiaru po
 z rozdziału 6 do routera, obok sondy. Na ostatnią dobę sonda została przepięta do przełącznika TP-Link wewnątrz sieci domowej,
 żeby odczytać jej liczniki ruchu w Omadzie (rozdział 7). Wtedy nic już przez nią nie płynęło.
 
-Sonda **nie robi NAT-u ani routingu**. Działa jak zwykły, niezarządzalny przełącznik (switch), do którego jest podpięty
+Sonda **nie robi [NAT](GLOSSARY.md#nat)-u ani routingu**. Działa jak zwykły, niezarządzalny przełącznik (switch), do którego jest podpięty
 mały komputer. W firmware'ze WB8 (`target/linux/ramips/base-files/etc/board.d/02_network`, płytka `sk-wb8`) wszystkie porty
-przełącznika MT7530 (WAN, LAN i CPU) są w jednej grupie bez VLAN-ów, więc ramki między WAN a LAN przełącza sprzęt.
-Sama sonda jest tylko jednym z hostów w tej sieci i dostaje adres z DHCP routera przed nią (`network.wan.proto='dhcp'`).
+przełącznika MT7530 (WAN, LAN i CPU) są w jednej grupie bez [VLAN](GLOSSARY.md#vlan)-ów, więc ramki między WAN a LAN przełącza sprzęt.
+Sama sonda jest tylko jednym z hostów w tej sieci i dostaje adres z [DHCP](GLOSSARY.md#dhcp) routera przed nią (`network.wan.proto='dhcp'`).
 Nie ma w niej firewalla, NAT-u ani serwera DHCP (szczegóły w [ANALYSIS.md, rozdział 5](ANALYSIS.md#5-jak-whitebox-wykrywa-ruch-domowników)).
 Urządzenia za sondą są więc w tej samej sieci co router T-Mobile, jakby sondy nie było. Jeśli sieć za sondą ma własną bramę
 z NAT-em (osobna podsieć, np. 192.168.0.x zamiast 192.168.1.x routera), to tę translację robi ta brama, a nie sonda.
 
 Ciekawostka: ze środków Programu Operacyjnego Polska Cyfrowa (POPC) sfinansowano tu zarówno łącze, jak i sondę. Sieć Fiberhost
 powstała w osi I POPC (sieci szerokopasmowe), a SMJI w osi II (e-usługi publiczne). T-Mobile sprzedaje usługę na cudzej sieci,
-korzystając z dostępu hurtowego. UKE sprawdza, czy ceny hurtowe w sieciach POPC pozwalają na to konkurencji, testem
-„margin squeeze” (opis narzędzia z 2021 r.:
+korzystając z [dostępu hurtowego](GLOSSARY.md#hurt). UKE sprawdza, czy ceny hurtowe w sieciach POPC pozwalają na to konkurencji, testem
+„[margin squeeze](GLOSSARY.md#margin-squeeze)” (opis narzędzia z 2021 r.:
 [`test_margin_squeeze_popc_opis_narzedzia_2021.pdf`](docs/smji/dokumenty/test_margin_squeeze_popc_opis_narzedzia_2021.pdf)).
 
 ## 5. Wyniki pomiarów
@@ -164,10 +164,10 @@ a dzienne zestawienia z panelu SMJI w [`docs/smji/pomiary/`](docs/smji/pomiary/)
 Obserwacje:
 
 - **Operator daje zapas.** Pobieranie zatrzymuje się na ~622,8 Mb/s, a wysyłanie na ~637,2 Mb/s, czyli 3,8% i 6,2% powyżej umowy.
-  To typowe: ogranicznik prędkości (shaper) ustawia się trochę wyżej niż wartość z umowy, żeby po odjęciu narzutu protokołów
+  To typowe: ogranicznik prędkości ([shaper](GLOSSARY.md#shaper)) ustawia się trochę wyżej niż wartość z umowy, żeby po odjęciu narzutu protokołów
   klient w Speedteście widział pełne 600. Wysyłanie jest wyjątkowo równe (połowa pomiarów mieści się w przedziale 0,06 Mb/s).
 - **Kolejność testów.** W większości godzin wysyłanie kończy się o :12, a pobieranie o :13 (czas zakończenia testu).
-- **Czas w raporcie to UTC, choć nigdzie tego nie napisano.** Wynik eksperymentu z 18:14 czasu polskiego jest w raporcie i na
+- **Czas w raporcie to [UTC](GLOSSARY.md#utc), choć nigdzie tego nie napisano.** Wynik eksperymentu z 18:14 czasu polskiego jest w raporcie i na
   wykresie panelu jako 16:14. Załącznik nr 1 do regulaminu podaje, że czas jest zapisywany „wg czasu lokalnego urządzenia
   pomiarowego”. OpenWrt domyślnie ustawia strefę `UTC` (`package/base-files/files/bin/config_generate` w gałęzi `skwb8_v5`),
   więc „lokalny czas urządzenia” to UTC. Na wykresach w tym dokumencie czas jest przeliczony na polski.
@@ -260,13 +260,13 @@ Spadek był mały, choć laptop pobierał setki Mb/s. Rachunek zgadza się jedna
    do regulaminu). TCP dzieli łącze mniej więcej po równo między połączenia, a nie między urządzenia. Analogia z systemu płatności:
    jeśli pula 9 połączeń do bazy obsługuje zapytania po kolei, a 8 z nich trzyma serwis rozliczeń, to rozliczenia dostaną
    ok. 8/9 przepustowości, choć nikt nie ustawił im priorytetu.
-2. **Opóźnienie (RTT).** Według OPZ serwery testowe SMJI stoją w polskich punktach wymiany ruchu (regulamin mówi o „neutralnym punkcie sieci”), kilka milisekund od abonenta.
+2. **Opóźnienie ([RTT](GLOSSARY.md#rtt)).** Według [OPZ](GLOSSARY.md#opz) serwery testowe SMJI stoją w polskich [punktach wymiany ruchu](GLOSSARY.md#ixp) (regulamin mówi o „neutralnym punkcie sieci”), kilka milisekund od abonenta.
    Połączenie z krótszym RTT szybciej rozpędza okno TCP i po każdej stracie pakietu szybciej wraca do pełnej prędkości,
    więc w kolejce routera wygrywa z połączeniem do dalszego serwera.
 
 Zapadnięcia u laptopa trwają ok. 9–12 s, czyli mniej więcej tyle, ile według liczników Omady trwa jeden test pełną
 prędkością (rozdział 7). Na zrzutach widać co najmniej dwa takie okna. Możliwe, że jedno z nich to test wysyłania:
-gdy sonda zapycha kierunek w górę, potwierdzenia TCP (ACK) laptopa czekają w kolejce routera i jego pobieranie też zwalnia.
+gdy sonda zapycha kierunek w górę, potwierdzenia TCP ([ACK](GLOSSARY.md#ack)) laptopa czekają w kolejce routera i jego pobieranie też zwalnia.
 
 QoS po stronie operatora, np. priorytet dla adresów serwerów testowych, jest możliwy, ale ten eksperyment go nie potrzebuje
 i nie potrafi go odróżnić od zwykłego TCP. Laptop pobierał jeden plik i sam nie zapełniał łącza (średnio ok. 300–350 Mb/s),
@@ -304,7 +304,7 @@ za load balancerem. Ruch przychodzący innym wejściem w ogóle do niego nie tra
 
 Sonda ma jeszcze dwie możliwe drogi, żeby zobaczyć resztę domu, i żadna nie zadziałała:
 
-- **UPnP IGD.** Firmware zawiera `libminiupnpc` (ANALYSIS.md, rozdział 6), więc sonda mogłaby pytać router o liczniki całego łącza.
+- **[UPnP](GLOSSARY.md#upnp) IGD.** Firmware zawiera `libminiupnpc` (ANALYSIS.md, rozdział 6), więc sonda mogłaby pytać router o liczniki całego łącza.
   Na routerze T-Mobile UPnP było najpewniej włączone (domyślnie). Gdyby agent korzystał z tych liczników, test przy kilkuset Mb/s
   ruchu laptopa zostałby odłożony, a się wykonał. Wygląda więc na to, że agent nie używa UPnP do wykrywania ruchu
   (albo router nie podaje przez IGD liczników łącza).
@@ -312,10 +312,10 @@ Sonda ma jeszcze dwie możliwe drogi, żeby zobaczyć resztę domu, i żadna nie
   w eterze. Kabel laptopa jest jednak dla radia tak samo niewidoczny jak dla przełącznika, a w danych nic nie wskazuje,
   żeby sonda reagowała na ruch urządzeń z Wi-Fi routera.
 
-**Czy sonda rozgłasza własną sieć Wi-Fi?** Według kodu GPL nie. W gałęzi `skwb8_v5` SamKnows zmienił domyślną konfigurację
-w `package/kernel/mac80211/files/lib/wifi/mac80211.sh`: usunął punkt dostępowy `mode=ap` z SSID `LEDE` (i przy okazji
-`disabled=1`), a w jego miejsce wpisał `mode=monitor`. Radio jest więc włączone, ale w trybie monitor tylko słucha i nie wysyła
-ramek beacon. Takiej sondy nie widać w analizatorze Wi-Fi, nawet jako sieci ukrytej, bo ukryta sieć też nadaje beacony,
+**Czy sonda rozgłasza własną sieć Wi-Fi?** Według kodu [GPL](GLOSSARY.md#gpl) nie. W gałęzi `skwb8_v5` SamKnows zmienił domyślną konfigurację
+w `package/kernel/mac80211/files/lib/wifi/mac80211.sh`: usunął punkt dostępowy `mode=ap` z [SSID](GLOSSARY.md#ssid) `LEDE` (i przy okazji
+`disabled=1`), a w jego miejsce wpisał `mode=monitor`. Radio jest więc włączone, ale w [trybie monitor](GLOSSARY.md#tryby-wifi) tylko słucha i nie wysyła
+ramek [beacon](GLOSSARY.md#beacon). Takiej sondy nie widać w analizatorze Wi-Fi, nawet jako sieci ukrytej, bo ukryta sieć też nadaje beacony,
 tylko z pustym SSID. W starszym firmware (`skwb8/samknows_firmware1`, 2017) domyślny interfejs to `mode sta`, czyli klient bez
 skonfigurowanej sieci, który też niczego nie rozgłasza. Jedyna droga do innej konfiguracji to przycisk WPS
 (`files/etc/rc.button/wps`), który przełącza radio w klienta (`mode=sta`) domowego routera i działa tylko wtedy, gdy agent
@@ -408,7 +408,7 @@ W nocy jeden godzinny cykl to średnio ok. **0,73 GB pobrania i 0,51 GB wysyłan
 pełnej prędkości pobierania i 6–7 s wysyłania. Specyfikacja z przetargu z 2022 r. wymagała testu trwającego co najmniej 15 s
 w każdym kierunku (OPZ, WMP-6 pkt 8), ale umowę zawarto później z wolnej ręki (rozdział 9). Poza tym nie wiadomo,
 czy Omada liczy GB czy GiB, a liczniki przełącznika nie są przyrządem pomiarowym. Wieczorem ruch był większy
-(3,92 GB w pierwszych 1,5 h, czyli przy dwóch cyklach), prawdopodobnie przez inne testy z katalogu SamKnows (wideo, CDN, gry, rozdział 11).
+(3,92 GB w pierwszych 1,5 h, czyli przy dwóch cyklach), prawdopodobnie przez inne testy z katalogu SamKnows (wideo, [CDN](GLOSSARY.md#cdn), gry, rozdział 11).
 
 W skali miesiąca daje to **rzędu 1 TB** przy łączu 600/600 (od ~0,9 TB przy samych nocnych cyklach do ~1,2 TB przy tempie z całych 10 h).
 Przy łączu 940/940 będzie proporcjonalnie więcej. Na światłowodzie zwykle nie ma limitów, ale warto o tym wiedzieć.
@@ -431,7 +431,7 @@ Limit wynika z trzech miejsc naraz:
 3. **Sprzęt:** wszystkie porty Whitebox 8+ to 1 GbE.
 
 Ile realnie przejdzie przez port 1 GbE? Ramka Ethernet z pakietem 1500 B zajmuje na kablu 1538 B (preambuła, nagłówek, suma
-kontrolna i przerwa międzyramkowa), a danych użytkowych TCP jest w niej 1448 B (IPv4 i znaczniki czasu TCP).
+kontrolna i przerwa międzyramkowa), a danych użytkowych TCP jest w niej 1448 B ([IPv4](GLOSSARY.md#ip) i znaczniki czasu TCP).
 1000 Mb/s × 1448/1538 ≈ **941 Mb/s**, a z IPv6 ok. 929 Mb/s. To jak bramki na autostradzie: przepustowość pasa to 1000 samochodów
 na godzinę, ale odstępy między samochodami też zajmują miejsce.
 
@@ -442,8 +442,8 @@ Co to znaczy w praktyce:
   ale nie pokaże zapasu, jaki operator daje na łączu 600/600 (+3,8% i +6,2%).
   Do tego dwurdzeniowy MIPS 880 MHz sam obsługuje wszystkie połączenia TCP testu, więc przy ~940 Mb/s pracuje prawdopodobnie
   blisko swoich możliwości. Każde spowolnienie po stronie sondy od razu spycha wynik poniżej wartości z umowy.
-- **Łączy 2 Gb/s i szybszych** (coraz częstszych na XGS-PON) SMJI w obecnej formie nie zweryfikuje.
-- **Sprzęt na szybsze łącza już istnieje.** Whitebox 9+ z tego repozytorium (gałąź `skwb9p`) ma port WAN 2,5 GbE (PHY RTL8221),
+- **Łączy 2 Gb/s i szybszych** (coraz częstszych na [XGS-PON](GLOSSARY.md#pon)) SMJI w obecnej formie nie zweryfikuje.
+- **Sprzęt na szybsze łącza już istnieje.** Whitebox 9+ z tego repozytorium (gałąź `skwb9p`) ma port WAN 2,5 GbE ([PHY](GLOSSARY.md#phy) RTL8221),
   choć jego przełącznik LAN jest podłączony do procesora łączem 1 Gb/s ([ANALYSIS.md, rozdział 5](ANALYSIS.md#5-jak-whitebox-wykrywa-ruch-domowników)).
   Na grudzień 2026 r. regulamin UKE nadal mówi o 1 Gb/s i nic nie wskazuje na wymianę sond. Jeśli przy kolejnym wypożyczeniu
   przyjdzie inne urządzenie, najprawdopodobniej to będzie właśnie WB9+, ale to tylko przypuszczenie.
@@ -486,7 +486,7 @@ Co to znaczy w praktyce:
 - **TELKO.in** (4.05.2026): narzędzie nie jest „user friendly”, a pomiary w szkołach mają być dla UKE „alibi”. Autor pyta,
   czy to nie było „przepalenie unijnych funduszy” ([TELKO.in](https://www.telko.in/zapedy-uke-do-budowy-systemu-do-monitoringu-internetu-kosztowne-dla-podatnikow)).
 - **TELKO.in, opinia przedsiębiorcy telekomunikacyjnego** (6.05.2026): niejasna instrukcja, sonda nie informuje, czy jest dobrze
-  podłączona (przy błędzie wyniki po prostu się nie pojawiają), a w sieciach FTTH problemy zwykle leżą po stronie domowej sieci
+  podłączona (przy błędzie wyniki po prostu się nie pojawiają), a w sieciach [FTTH](GLOSSARY.md#ftth) problemy zwykle leżą po stronie domowej sieci
   (Wi-Fi, położenie routera), której sonda nie bada ([TELKO.in](https://www.telko.in/system-monitorowania-jakosci-internetu-uke-na-cenzurze-to-zadna-pomoc-dla-uzytkownika-internetu)).
 - **Argumenty UKE:** pomiar certyfikowany w rozumieniu art. 4 ust. 4 rozporządzenia UE 2015/2120 (podstawa do reklamacji
   i sporu sądowego), bezpłatny, automatyczny i niezależny od komputera użytkownika (obciążenie, Wi-Fi, aplikacje w tle).
@@ -503,14 +503,14 @@ Stan na grudzień 2026 r., według instrukcji UKE i regulaminu (kopie w [`docs/s
    i uzupełnij dane w „Twoje konto”.
 2. **Wniosek.** Znajdź formularz „Wniosek o udostępnienie próbnika konsumenckiego w celu dokonania pomiaru jakości usługi
    dostępu do sieci Internet” (zakładka Konsument → SMJI). Podaj adres usługi, adres wysyłki, operatora, prędkości z umowy i medium.
-   Zaznacz zgody i podpisz wniosek Profilem Zaufanym albo podpisem kwalifikowanym lub osobistym, a potem wyślij.
+   Zaznacz zgody i podpisz wniosek [Profilem Zaufanym](GLOSSARY.md#profil-zaufany) albo podpisem kwalifikowanym lub osobistym, a potem wyślij.
    Instrukcja ze zrzutami: [`jak_zamowic_urzadzenie_pomiarowe...pdf`](docs/smji/dokumenty/jak_zamowic_urzadzenie_pomiarowe_do_weryfikacji_jakosci_uslug_dostepu_do_internetu.pdf).
 3. **Bez Profilu Zaufanego.** Od 14.04.2026 r. w wyjątkowych przypadkach można złożyć wniosek papierowy
    ([`zalacznik_nr_2_do_regulaminu_uslugi_smji.pdf`](docs/smji/dokumenty/zalacznik_nr_2_do_regulaminu_uslugi_smji.pdf))
    i złożyć go osobiście w siedzibie UKE w Warszawie (ul. Giełdowa 7/9), gdzie pracownik sprawdza dowód tożsamości (§ 14 ust. 2 regulaminu z 14.04.2026 r.).
-4. **Przesyłka.** UKE wysyła na swój koszt zestaw: sondę, zasilacz, kabel RJ-45, instrukcję i etykietę zwrotną (§ 15–16).
+4. **Przesyłka.** UKE wysyła na swój koszt zestaw: sondę, zasilacz, kabel [RJ-45](GLOSSARY.md#rj45), instrukcję i etykietę zwrotną (§ 15–16).
    W tym teście potwierdzenie przyszło mailem z UKE, a sondę dowiózł kurier, który wcześniej umawia się na odbiór.
-   Ten sam mail zawierał regulamin i klauzulę informacyjną (identyczne z kopiami w repozytorium, ta sama suma SHA-256), instrukcję
+   Ten sam mail zawierał regulamin i klauzulę informacyjną (identyczne z kopiami w repozytorium, ta sama suma [SHA-256](GLOSSARY.md#hash)), instrukcję
    instalacji ([`instrukcja_instalacji_whitebox_8plus.pdf`](docs/smji/dokumenty/instrukcja_instalacji_whitebox_8plus.pdf))
    i instrukcję zwrotu. Pytania techniczne można kierować na smji@uke.gov.pl.
    Jedna osoba może zamówić jeden zestaw (§ 17). Gdy sond brakuje, pierwszeństwo mają osoby zamawiające po raz pierwszy, a potem te, które najdłużej nie mierzyły (§ 19).
@@ -555,7 +555,7 @@ Praktyczne wskazówki z testu:
   ma tylko dwa wiersze nagłówka (lokalizacja, dane z umowy, wyniki pomiaru). Plik pobrany 16.12.2026 r. jest bajt w bajt identyczny
   z kopią z sierpnia 2025 r. (SHA-256 `c3d529d7…`, [kopia](docs/smji/dokumenty/rejestr_smji_29_12_2023.xlsx)).
 - **Katalog testów jest szeroki.** Załącznik nr 1 do regulaminu opisuje ponad 40 rodzajów plików z wynikami. Oprócz prędkości
-  są tam opóźnienie pod obciążeniem, DNS, przeglądanie stron, CDN, wideokonferencje, media społecznościowe, YouTube, Netflix
+  są tam opóźnienie pod obciążeniem, [DNS](GLOSSARY.md#dns), przeglądanie stron, CDN, wideokonferencje, media społecznościowe, YouTube, Netflix
   i opóźnienia do serwerów 23 gier (od Among Us po World of Warcraft). Nazwy plików (`curr_httpgetmt`, `curr_webget`, `curr_dlping`)
   to nazwy testów SamKnows. To pasuje do [ANALYSIS.md](ANALYSIS.md#6-testy-i-narzędzia-pomiarowe-widoczne-w-kodzie): testy nie siedzą
   w firmwarze, tylko przychodzą w paczce z serwera.
@@ -585,7 +585,7 @@ Ze względu na prywatność:
 - **Zamazano lub ukryto:** ID próbnika (na zdjęciach i w PDF-ach, bo działa jak PIN), adres MAC, numer seryjny,
   adres IPv6 sondy (zawiera MAC) i MAC przełącznika w Omadzie. Kod kreskowy na etykiecie pudełka (koduje MAC) i S/N z kodem kreskowym
   na zasilaczu zakryto jednolitym szarym polem, podobnie jak drobną, nieczytelną etykietę na spodzie w zdjęciu portów z bliska.
-- **Usunięto metadane EXIF**, w tym współrzędne GPS, które były w trzech zdjęciach z telefonu.
+- **Usunięto metadane [EXIF](GLOSSARY.md#exif)**, w tym współrzędne GPS, które były w trzech zdjęciach z telefonu.
 - PDF-y z panelu zostały zamienione na obrazy (110 dpi), więc nie zawierają już warstwy tekstowej z ID.
 
 ## 13. Źródła
@@ -611,7 +611,7 @@ Dodatkowe:
 - UKE, certyfikat SMJI: https://uke.gov.pl/en/newsroom/the-president-of-uke-signed-the-smji-certificate,411.html
 - Telepolis, koniec certyfikacji PRO Speed Test (31.10.2024): https://www.telepolis.pl/wiadomosci/speed-test-juz-nie-bedzie-mierzyl-internetu-dla-uke
 - GSMONLINE, „UKE wydał 16 mln zł z Unii – z systemu skorzystało 51 internautów” (4.05.2026): https://www.gsmonline.pl/artykuly/uke-wydal-16-mln-zl-z-unii-z-systemu-skorzystalo-51-internautow
-- RPO i UKE, korespondencja o wnioskach papierowych: https://bip.brpo.gov.pl/sites/default/files/2026-01/Do_UKE__internet_jakosc_uslug_22_12_2025.pdf, https://bip.brpo.gov.pl/sites/default/files/2026-01/Odpowiedz_UKE_internet_jakosc_uslug_13_01_2026.pdf, https://bip.brpo.gov.pl/sites/default/files/2026-04/Odpowiedz_UKE_internet_jakosc_uslug_20_04_2026.pdf
+- [RPO](GLOSSARY.md#rpo) i UKE, korespondencja o wnioskach papierowych: https://bip.brpo.gov.pl/sites/default/files/2026-01/Do_UKE__internet_jakosc_uslug_22_12_2025.pdf, https://bip.brpo.gov.pl/sites/default/files/2026-01/Odpowiedz_UKE_internet_jakosc_uslug_13_01_2026.pdf, https://bip.brpo.gov.pl/sites/default/files/2026-04/Odpowiedz_UKE_internet_jakosc_uslug_20_04_2026.pdf
 - ThousandEyes, „Test interruption: cross traffic”: https://docs.volunteers.thousandeyes.com/help-center/your-whitebox/test-interruption-cross-traffic
 - SamKnows, „What to do if your Whitebox isn't collecting data: Cross traffic”: https://samknows.zendesk.com/hc/en-gb/articles/360001852117-What-to-do-if-your-Whitebox-isn-t-collecting-data-Cross-traffic
 - ThousandEyes, „Whitebox Model Specs”: https://docs.volunteers.thousandeyes.com/help-center/your-whitebox/whitebox-model-specs
