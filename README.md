@@ -185,8 +185,8 @@ z oryginalnymi hashami, autorami i datami, jako `lede_source/<nazwa>` (stan z 16
 
 ## Uwagi i poprawki
 
-Analiza kodu ([ANALYSIS.md](ANALYSIS.md)) i opis testu sondy ([SMJI.md](SMJI.md)) powstały na podstawie samodzielnego
-przeglądu kodu, dokumentów i jednego testu. Mogą zawierać błędy, nieścisłości albo nieaktualne informacje, a część wniosków
+Analiza kodu ([ANALYSIS.md](ANALYSIS.md)) i opis testu sondy ([SMJI.md](SMJI.md)) powstały na podstawie przeglądu
+kodu, dokumentów i jednego testu. Mogą zawierać błędy, nieścisłości albo nieaktualne informacje, a część wniosków
 to wnioskowanie (oznaczone słowem „prawdopodobnie”). Jeśli coś się nie zgadza, czegoś brakuje albo znasz lepsze źródło:
 
 - zgłoś to w [issues](https://github.com/olekstomek/samknows-gpl-mirror/issues), najlepiej z linkiem do pliku, commitu albo źródła,

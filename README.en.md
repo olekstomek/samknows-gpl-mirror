@@ -186,8 +186,8 @@ with the original hashes, authors and dates, as `lede_source/<name>` (as of 2026
 
 ## Feedback and corrections
 
-The code analysis ([ANALYSIS.en.md](ANALYSIS.en.md)) and the probe test write-up ([SMJI.en.md](SMJI.en.md)) are based on an
-independent review of the code, documents and a single test. They may contain mistakes, inaccuracies or outdated information,
+The code analysis ([ANALYSIS.en.md](ANALYSIS.en.md)) and the probe test write-up ([SMJI.en.md](SMJI.en.md)) are based on a
+review of the code, documents and a single test. They may contain mistakes, inaccuracies or outdated information,
 and some conclusions are inferences (marked with the word "probably"). If something is wrong, missing, or you know a better source:
 
 - report it in the [issues](https://github.com/olekstomek/samknows-gpl-mirror/issues), ideally with a link to the file, commit or source,
